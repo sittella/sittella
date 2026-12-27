@@ -24,6 +24,7 @@ import {
     type InitialState,
     newChatAction,
     ideOpenHotKeys,
+    ideOpenChatInBrowser,
     ideOpenFile,
     ideNewFileAction,
     ideOpenSettingsAction,
@@ -47,25 +48,23 @@ import {
     ideAskQuestions,
     sanitizeEngineBaseUrl,
     ideSwitchToThread
-} from "refact-chat-js/dist/events";
+} from "sittella-chat-js/dist/events";
 import { diff_paste_back } from "./chatTab";
 import { execFile } from "child_process";
 import * as estate from './estate';
 import { animation_start } from "./interactiveDiff";
 import {
-    REFACT_DIFF_SCHEME,
-    buildRefactDiffBeforeUri,
-    closeRefactDiffTabsForUri,
-    disposeRefactDiffBeforeUri,
+    SITTELLA_DIFF_SCHEME,
+    buildSittellaDiffBeforeUri,
+    closeSittellaDiffTabsForUri,
+    disposeSittellaDiffBeforeUri,
 } from "./nativeDiff";
-import { backendConfigForStatus, effectiveLspPortForStatus, type RefactBackendConfig } from "./backendStatus";
+import { backendConfigForStatus, effectiveLspPortForStatus, type SittellaBackendConfig } from "./backendStatus";
 import { webviewEndpointConfig } from "./sidebarConfig";
 import { getIdeLogSnapshot } from "./ideLogBuffer";
 import { HostDecisionNotifications } from "./hostDecisions";
 import { emptyRuntimeVersions, type RuntimeVersions } from "./runtimeVersions";
 import { BUS_CANCEL_OPEN_MESSAGE, BUS_CONTROL_MESSAGE, BUS_DISPOSE_MESSAGE, BUS_FRAME_MESSAGE, BUS_OPENED_MESSAGE, BUS_ATTACHMENT_MESSAGE, BUS_READY_MESSAGE, isBusRequest, type ViewRelay } from "./eventBus/relay";
-
-const OPEN_CHAT_IN_BROWSER_EVENT = "ide/openChatInBrowser";
 
 type QueuedWebviewMessage = {
     generation: number;
@@ -131,7 +130,7 @@ export class PanelWebview implements vscode.WebviewViewProvider {
 
     _disposables: vscode.Disposable[] = [];
 
-    public static readonly viewType = "refactai-toolbox";
+    public static readonly viewType = "sittella-toolbox";
 
     constructor(public readonly context: vscode.ExtensionContext) {
         // this.chatHistoryProvider = undefined;
@@ -152,12 +151,12 @@ export class PanelWebview implements vscode.WebviewViewProvider {
 
         this._disposables.push(vscode.workspace.onDidChangeConfiguration(event => {
             if(
-                event.affectsConfiguration("refactai.ast") ||
-                event.affectsConfiguration("refactai.codegraph") ||
-                event.affectsConfiguration("refactai.submitChatWithShiftEnter") ||
-                event.affectsConfiguration("refactai.xperimental") ||
-                event.affectsConfiguration("refactai.daemonPort") ||
-                event.affectsConfiguration("refactai.browserHost")
+                event.affectsConfiguration("sittella.ast") ||
+                event.affectsConfiguration("sittella.codegraph") ||
+                event.affectsConfiguration("sittella.submitChatWithShiftEnter") ||
+                event.affectsConfiguration("sittella.xperimental") ||
+                event.affectsConfiguration("sittella.daemonPort") ||
+                event.affectsConfiguration("sittella.browserHost")
             ) {
                 this.handleSettingsChange();
             }
@@ -391,10 +390,10 @@ export class PanelWebview implements vscode.WebviewViewProvider {
     }
 
     private runtimeVersionsConfig(): RuntimeVersions {
-        return global.rust_binary_blob?.runtime_versions?.() ?? emptyRuntimeVersions(vscode.extensions.getExtension("smallcloud.codify")?.packageJSON?.version);
+        return global.rust_binary_blob?.runtime_versions?.() ?? emptyRuntimeVersions(vscode.extensions.getExtension("sittella.sittella")?.packageJSON?.version);
     }
 
-    private backendConfig(): RefactBackendConfig {
+    private backendConfig(): SittellaBackendConfig {
         return backendConfigForStatus(
             global.rust_binary_blob?.backend_status?.() ?? "connecting",
             global.rust_binary_blob?.connection_issue?.() ?? null,
@@ -411,17 +410,17 @@ export class PanelWebview implements vscode.WebviewViewProvider {
         const ast =
             vscode.workspace
                 .getConfiguration()
-                ?.get<boolean>("refactai.ast") ?? false;
+                ?.get<boolean>("sittella.ast") ?? false;
 
         const codegraph =
             vscode.workspace
                 .getConfiguration()
-                ?.get<boolean>("refactai.codegraph") ?? false;
+                ?.get<boolean>("sittella.codegraph") ?? false;
 
 
         const rawPort = global.rust_binary_blob?.get_port();
         const port = this.backendLspPort(rawPort);
-        const submitChatWithShiftEnter = vscode.workspace.getConfiguration()?.get<boolean>("refactai.submitChatWithShiftEnter")?? false;
+        const submitChatWithShiftEnter = vscode.workspace.getConfiguration()?.get<boolean>("sittella.submitChatWithShiftEnter")?? false;
 
         const currentActiveWorkspaceName = this.getActiveWorkspace();
 
@@ -562,17 +561,13 @@ export class PanelWebview implements vscode.WebviewViewProvider {
         //     break;
         // }
         // case "privacy": {
-        //     vscode.commands.executeCommand("refactaicmd.privacySettings");
+        //     vscode.commands.executeCommand("sittellacmd.privacySettings");
         //     break;
         // }
         case "openSettings": {
-            vscode.commands.executeCommand("refactaicmd.openSettings");
+            vscode.commands.executeCommand("sittellacmd.openSettings");
             break;
         }
-        // case "openKeys": {
-        //     vscode.commands.executeCommand("workbench.action.openGlobalKeybindings", "Refact.ai");
-        //     break;
-        // }
         // case "restore_chat": {
         //     const chat_id = data.chat_id;
         //     if (!chat_id) {
@@ -621,7 +616,7 @@ export class PanelWebview implements vscode.WebviewViewProvider {
     private async openChatInBrowser() {
         const url = global.rust_binary_blob?.browser_url?.() ?? "";
         if (!url) {
-            vscode.window.showWarningMessage("Refact engine is not running yet.");
+            vscode.window.showWarningMessage("Sittella engine is not running yet.");
             return;
         }
         await vscode.env.openExternal(vscode.Uri.parse(url));
@@ -644,7 +639,7 @@ export class PanelWebview implements vscode.WebviewViewProvider {
             await vscode.env.openExternal(vscode.Uri.parse(e.payload.url));
         }
 
-        if(e.type === OPEN_CHAT_IN_BROWSER_EVENT) {
+        if(ideOpenChatInBrowser.match(e)) {
             return this.openChatInBrowser();
         }
 
@@ -661,11 +656,11 @@ export class PanelWebview implements vscode.WebviewViewProvider {
         }
 
         if(ideOpenHotKeys.match(e)) {
-            return vscode.commands.executeCommand("workbench.action.openGlobalKeybindings", "refact.ai");
+            return vscode.commands.executeCommand("workbench.action.openGlobalKeybindings", "@ext:sittella.sittella");
         }
 
         if(ideOpenSettingsAction.match(e)) {
-            return vscode.commands.executeCommand("workbench.action.openSettings", "refactai");
+            return vscode.commands.executeCommand("sittellacmd.openSettings");
         }
 
         if(ideOpenFile.match(e)) {
@@ -733,8 +728,8 @@ export class PanelWebview implements vscode.WebviewViewProvider {
     //     }
 
     //     const panel = vscode.window.createWebviewPanel(
-    //         "refact-chat-tab",
-    //         truncate(`Refact.ai ${chat_thread.title}`, 24),
+    //         "sittella-chat-tab",
+    //         truncate(`Sittella ${chat_thread.title}`, 24),
     //         vscode.ViewColumn.One,
     //         {
     //             enableScripts: true,
@@ -865,8 +860,8 @@ export class PanelWebview implements vscode.WebviewViewProvider {
         }
 
         const shortName = basename(fileName);
-        const beforeUri = buildRefactDiffBeforeUri(shortName, originalContent);
-        const title = `${shortName}: Original \u2194 Refact changes (save to apply)`;
+        const beforeUri = buildSittellaDiffBeforeUri(shortName, originalContent);
+        const title = `${shortName}: Original \u2194 Sittella changes (save to apply)`;
         await vscode.commands.executeCommand(
             "vscode.diff",
             beforeUri,
@@ -921,13 +916,13 @@ export class PanelWebview implements vscode.WebviewViewProvider {
             decided = true;
             disposables.forEach((d) => d.dispose());
             this.sendToolEditDecision(pending, accepted);
-            disposeRefactDiffBeforeUri(beforeUri);
+            disposeSittellaDiffBeforeUri(beforeUri);
         };
 
         const saveDisposable = vscode.workspace.onDidSaveTextDocument((savedDoc) => {
             if (savedDoc.uri.toString() === uri.toString()) {
                 finish(true);
-                void closeRefactDiffTabsForUri(uri);
+                void closeSittellaDiffTabsForUri(uri);
             }
         });
         disposables.push(saveDisposable);
@@ -940,7 +935,7 @@ export class PanelWebview implements vscode.WebviewViewProvider {
                 const input = tab.input;
                 if (
                     input instanceof vscode.TabInputTextDiff &&
-                    input.original.scheme === REFACT_DIFF_SCHEME &&
+                    input.original.scheme === SITTELLA_DIFF_SCHEME &&
                     input.modified.fsPath === uri.fsPath
                 ) {
                     void this.revertStagedEdit(uri, originalContent).then(() => finish(false));
@@ -980,7 +975,7 @@ export class PanelWebview implements vscode.WebviewViewProvider {
 
     async handleCurrentChatPage(page: string) {
         this.context.globalState.update("chat_page", JSON.stringify(page));
-        vscode.commands.executeCommand("setContext", "refactai.chat_page", page);
+        vscode.commands.executeCommand("setContext", "sittella.chat_page", page);
     }
 
     async handleStreamingChange(state: boolean) {
@@ -1020,7 +1015,7 @@ export class PanelWebview implements vscode.WebviewViewProvider {
     }
 
     private switchToChat(chatId: string) {
-        vscode.commands.executeCommand('workbench.view.extension.refact-toolbox-pane');
+        vscode.commands.executeCommand('workbench.view.extension.sittella-toolbox-pane');
         const action = ideSwitchToThread({ chatId });
         this.postMessageToChat(action);
     }
@@ -1059,7 +1054,7 @@ export class PanelWebview implements vscode.WebviewViewProvider {
     }
 
     private warnRejectedFilePath(fileName: string) {
-        const message = `Refact skipped file operation outside workspace: ${fileName}`;
+        const message = `Sittella skipped file operation outside workspace: ${fileName}`;
         console.warn(message);
         void vscode.window.showWarningMessage(message);
     }
@@ -1150,11 +1145,11 @@ export class PanelWebview implements vscode.WebviewViewProvider {
         const fontSize = vscode.workspace.getConfiguration().get<number>("editor.fontSize") ?? 12;
         const scaling = fontSize < 14 ? "90%" : "100%";
         const activeColorTheme = this.getColorTheme();
-        const ast = vscode.workspace.getConfiguration()?.get<boolean>("refactai.ast") ?? false;
-        const codegraph = vscode.workspace.getConfiguration()?.get<boolean>("refactai.codegraph") ?? false;
+        const ast = vscode.workspace.getConfiguration()?.get<boolean>("sittella.ast") ?? false;
+        const codegraph = vscode.workspace.getConfiguration()?.get<boolean>("sittella.codegraph") ?? false;
         const rawPort = global.rust_binary_blob?.get_port();
         const port = this.backendLspPort(rawPort);
-        const shiftEnterToSubmit = vscode.workspace.getConfiguration()?.get<boolean>("refactai.submitChatWithShiftEnter")?? false;
+        const shiftEnterToSubmit = vscode.workspace.getConfiguration()?.get<boolean>("sittella.submitChatWithShiftEnter")?? false;
 
         const currentActiveWorkspaceName = this.getActiveWorkspace();
         const currentProject = this.getCurrentProjectInfo();
@@ -1246,11 +1241,11 @@ export class PanelWebview implements vscode.WebviewViewProvider {
         // TODO: add send immediately flag for context menu and toolbar
         const extensionUri = this.context.extensionUri;
         const scriptUri = webview.asWebviewUri(
-            vscode.Uri.joinPath(extensionUri, "node_modules", "refact-chat-js", "dist", "chat", "index.umd.cjs")
+            vscode.Uri.joinPath(extensionUri, "node_modules", "sittella-chat-js", "dist", "chat", "index.umd.cjs")
         );
 
         const styleMainUri = webview.asWebviewUri(
-            vscode.Uri.joinPath(extensionUri, "node_modules", "refact-chat-js", "dist", "chat", "style.css")
+            vscode.Uri.joinPath(extensionUri, "node_modules", "sittella-chat-js", "dist", "chat", "style.css")
         );
 
         const styleOverride = webview.asWebviewUri(
@@ -1277,12 +1272,12 @@ export class PanelWebview implements vscode.WebviewViewProvider {
                 } 'unsafe-inline'; img-src 'self' data: https: http://127.0.0.1:*; script-src 'nonce-${nonce}' 'wasm-unsafe-eval'; worker-src blob:; style-src-attr 'sha256-tQhKwS01F0Bsw/EwspVgMAqfidY8gpn/+DKLIxQ65hg=' 'unsafe-hashes';">
                 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 
-                <title>Refact.ai Chat</title>
+                <title>Sittella Chat</title>
                 <link href="${styleMainUri}" rel="stylesheet">
                 <link href="${styleOverride}" rel="stylesheet">
             </head>
             <body>
-                <div id="refact-chat"></div>
+                <div id="sittella-chat"></div>
 
                 <script nonce="${nonce}">
                 (() => {
@@ -1309,9 +1304,9 @@ export class PanelWebview implements vscode.WebviewViewProvider {
                 const initialState = ${stringifiedInitialState};
                 window.__INITIAL_STATE__ = initialState;
                 window.onload = function() {
-                    const root = document.getElementById("refact-chat");
+                    const root = document.getElementById("sittella-chat");
                     // TODO: config no longer needs to passed to the component like this.np
-                    RefactChat.render(root, initialState.config);
+                    SittellaChat.render(root, initialState.config);
                 }
                 </script>
                 <script nonce="${nonce}" src="${scriptUri}"></script>
@@ -1333,7 +1328,7 @@ export class PanelWebview implements vscode.WebviewViewProvider {
         this._view = undefined;
         this.clearBusRelay();
         this.decisionNotifications.dispose();
-        vscode.commands.executeCommand("setContext", "refactai.chat_page", "");
+        vscode.commands.executeCommand("setContext", "sittella.chat_page", "");
         this._disposables.forEach(d => d.dispose());
     }
 }

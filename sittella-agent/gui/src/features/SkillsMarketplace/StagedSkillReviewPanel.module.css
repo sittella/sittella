@@ -1,0 +1,60 @@
+.panel {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-section-gap);
+  overflow-wrap: anywhere;
+}
+
+.panel p,
+.panel h2,
+.panel h3,
+.panel h4 {
+  margin: 0;
+}
+
+.provenance {
+  margin: var(--st-space-1) 0;
+}
+
+.provenance dt {
+  font-weight: var(--st-weight-semibold);
+}
+
+.provenance dd {
+  margin: 0 0 var(--st-space-1);
+}
+
+.list {
+  display: grid;
+  gap: var(--st-space-1);
+  margin: var(--st-space-1) 0 0;
+  padding-inline-start: var(--st-space-4);
+}
+
+.inventory,
+.update {
+  display: grid;
+  gap: var(--st-space-1);
+}
+
+.warning {
+  color: var(--st-color-warning);
+}
+
+.summary {
+  cursor: pointer;
+}
+
+.summary:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: var(--st-focus-ring-offset);
+}
+
+.preview {
+  margin: var(--st-space-1) 0;
+  padding: var(--st-space-2);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-chip);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

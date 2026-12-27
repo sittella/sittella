@@ -1,0 +1,13 @@
+[package]
+name = "sittella-codehealth"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-codegraph-parsers = { path = "../sittella-codegraph-parsers" }
+sittella-core = { path = "../sittella-core" }
+tree-sitter.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

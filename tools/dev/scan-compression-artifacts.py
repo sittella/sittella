@@ -403,7 +403,7 @@ def write_json(path: Path, messages: list[dict[str, Any]]) -> None:
 
 def self_test() -> int:
     with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp) / ".refact"
+        root = Path(tmp) / ".sittella"
         write_json(
             root / "trajectories" / "bad.json",
             [
@@ -554,9 +554,9 @@ def self_test() -> int:
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Scan local .refact trajectories/tasks for bad compression artifacts."
+        description="Scan local .sittella trajectories/tasks for bad compression artifacts."
     )
-    parser.add_argument("root", nargs="?", default=".refact", help="Path to the .refact directory")
+    parser.add_argument("root", nargs="?", default=".sittella", help="Path to the .sittella directory")
     parser.add_argument("--since-days", type=float, default=None, help="Only scan files modified in the last N days")
     parser.add_argument("--fail-on-findings", action="store_true", help="Return non-zero when any finding is present")
     parser.add_argument("--max-examples", type=int, default=5, help="Maximum examples to print per finding")

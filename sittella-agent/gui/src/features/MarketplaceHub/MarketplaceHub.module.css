@@ -1,0 +1,30 @@
+.pageStack,
+.tabsRoot,
+.tabsList,
+.tabPanel {
+  min-width: 0;
+}
+
+.pageStack,
+.tabsRoot,
+.tabPanel {
+  display: flex;
+  flex-direction: column;
+}
+
+.pageStack {
+  gap: var(--st-space-4);
+}
+
+.tabsRoot {
+  gap: var(--st-space-4);
+}
+
+.tabsList {
+  width: 100%;
+  max-width: 100%;
+}
+
+.tabPanel {
+  gap: var(--st-space-4);
+}

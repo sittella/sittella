@@ -6,7 +6,7 @@ import {
     scopeDecisionState,
     shouldAnnounceDecision,
     type DecisionScope,
-} from "refact-chat-js/dist/events";
+} from "sittella-chat-js/dist/events";
 
 /** Host lifecycle adapter only. All decision semantics live in GUI's built contract. */
 export class HostDecisionNotifications {

@@ -1,0 +1,23 @@
+.control {
+  width: 100%;
+  max-width: var(--st-input-max, var(--st-setting-item-control-max, 360px));
+  min-width: 0;
+}
+
+.status,
+.error {
+  margin: 0;
+  padding: var(--st-space-2) var(--st-space-3);
+  border-radius: var(--st-radius-ctl);
+  background: var(--st-surface-1);
+  font-size: var(--st-text-2);
+  line-height: var(--st-line-2);
+}
+
+.status {
+  color: var(--st-color-muted);
+}
+
+.error {
+  color: var(--st-color-danger);
+}

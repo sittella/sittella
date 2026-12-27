@@ -5,12 +5,12 @@ else
     set -eu
 fi
 
-repo_url="https://github.com/JegernOUTT/refact"
-api_url="https://api.github.com/repos/JegernOUTT/refact"
+repo_url="https://github.com/sittella/sittella"
+api_url="https://api.github.com/repos/sittella/sittella"
 version="${VERSION:-}"
 binary_path=""
 modify_path=1
-install_dir="${HOME:-}/.refact/bin"
+install_dir="${HOME:-}/.sittella/bin"
 modified_path_files=""
 path_update_warning=0
 link_dir=""
@@ -19,16 +19,16 @@ link_status="none"
 
 usage() {
     cat <<'EOF'
-Install Refact into ~/.refact/bin.
+Install Sittella into ~/.sittella/bin.
 
 Usage:
   install.sh [--version <v>] [--binary <path>] [--no-modify-path]
 
 Options:
-  --version <v>       Install a specific Refact version. VERSION env is also honored.
-  --binary <path>     Install from a local refact binary instead of GitHub Releases.
-  --no-modify-path    Do not add ~/.refact/bin to shell startup files and do not
-                      link refact into a directory already on PATH.
+  --version <v>       Install a specific Sittella version. VERSION env is also honored.
+  --binary <path>     Install from a local sittella binary instead of GitHub Releases.
+  --no-modify-path    Do not add ~/.sittella/bin to shell startup files and do not
+                      link sittella into a directory already on PATH.
   -h, --help          Show this help.
 EOF
 }
@@ -162,10 +162,10 @@ esac
 
 if [ "$os" = "windows" ]; then
     archive_ext=".zip"
-    executable_name="refact.exe"
+    executable_name="sittella.exe"
 else
     archive_ext=".tar.gz"
-    executable_name="refact"
+    executable_name="sittella"
 fi
 
 install_path="$install_dir/$executable_name"
@@ -214,8 +214,8 @@ install_binary() {
     mv "$temp_target" "$install_path"
 }
 
-block_begin_marker='# >>> Refact installer >>>'
-block_end_marker='# <<< Refact installer <<<'
+block_begin_marker='# >>> Sittella installer >>>'
+block_end_marker='# <<< Sittella installer <<<'
 
 select_profile() {
     profile_shell=$(basename "${SHELL:-sh}")
@@ -262,21 +262,21 @@ upsert_path_block() {
 
     if [ "$begin_count" -ne 0 ] || [ "$end_count" -ne 0 ]; then
         if [ "$begin_count" -ne 1 ] || [ "$end_count" -ne 1 ]; then
-            err "found malformed Refact installer markers in $profile_file; leaving it untouched"
+            err "found malformed Sittella installer markers in $profile_file; leaving it untouched"
             path_update_warning=1
             return 0
         fi
         begin_line=$(awk -v marker="$block_begin_marker" '{ sub(/\r$/, "") } $0 == marker { print NR; exit }' "$profile_file")
         end_line=$(awk -v marker="$block_end_marker" '{ sub(/\r$/, "") } $0 == marker { print NR; exit }' "$profile_file")
         if [ "$end_line" -le "$begin_line" ]; then
-            err "found reversed Refact installer markers in $profile_file; leaving it untouched"
+            err "found reversed Sittella installer markers in $profile_file; leaving it untouched"
             path_update_warning=1
             return 0
         fi
     fi
 
     if [ "$begin_count" -ne "$end_count" ]; then
-        err "found an unbalanced Refact installer block in $profile_file; leaving it untouched"
+        err "found an unbalanced Sittella installer block in $profile_file; leaving it untouched"
         path_update_warning=1
         return 0
     fi
@@ -319,8 +319,8 @@ update_shell_path() {
         return 0
     fi
 
-    export_line='export PATH="$HOME/.refact/bin:$PATH"'
-    fish_line='fish_add_path "$HOME/.refact/bin"'
+    export_line='export PATH="$HOME/.sittella/bin:$PATH"'
+    fish_line='fish_add_path "$HOME/.sittella/bin"'
     profile_file=$(select_profile)
     profile_shell=$(basename "${SHELL:-sh}")
 
@@ -378,7 +378,7 @@ link_into_path_dir() {
     link_dir=$candidate_dir
     link_path=$candidate_path
 
-    temp_link="$candidate_dir/.refact.link.$$"
+    temp_link="$candidate_dir/.sittella.link.$$"
     if ln -s "$install_path" "$temp_link" 2>/dev/null; then
         if mv "$temp_link" "$candidate_path" 2>/dev/null; then
             link_status="linked"
@@ -394,7 +394,7 @@ link_into_path_dir() {
 
 install_from_release() {
     resolved_version=$(resolve_version)
-    archive_name="refact-$resolved_version-$target$archive_ext"
+    archive_name="sittella-$resolved_version-$target$archive_ext"
     release_base="$repo_url/releases/download/engine/v$resolved_version"
     archive_url="$release_base/$archive_name"
     checksum_url="$archive_url.sha256"
@@ -408,7 +408,7 @@ install_from_release() {
     need_cmd awk
     need_cmd tr
 
-    tmp_dir=$(mktemp -d 2>/dev/null || mktemp -d -t refact-install)
+    tmp_dir=$(mktemp -d 2>/dev/null || mktemp -d -t sittella-install)
     archive_path="$tmp_dir/$archive_name"
     checksum_path="$tmp_dir/$archive_name.sha256"
     extract_dir="$tmp_dir/extract"
@@ -452,10 +452,10 @@ fi
 link_into_path_dir
 update_shell_path
 
-refact_ready=0
+sittella_ready=0
 if path_contains_dir "$install_dir" ||
     { [ "$link_status" = "linked" ] && path_contains_dir "$link_dir"; }; then
-    refact_ready=1
+    sittella_ready=1
 fi
 
 registered_for_new_terminals=0
@@ -463,7 +463,7 @@ if [ "$modify_path" -eq 1 ] && [ "$path_update_warning" -eq 0 ]; then
     registered_for_new_terminals=1
 fi
 
-info "Refact installed successfully at $install_path"
+info "Sittella installed successfully at $install_path"
 
 case "$link_status" in
     linked)
@@ -473,36 +473,36 @@ case "$link_status" in
         info "Left $link_path untouched because this installer did not create it."
         ;;
     failed)
-        info "Could not link $link_path; run refact from $install_path instead."
+        info "Could not link $link_path; run sittella from $install_path instead."
         ;;
 esac
 
 if [ "$modify_path" -eq 0 ]; then
-    info "PATH was not modified. Add $install_dir to PATH to run refact from anywhere."
+    info "PATH was not modified. Add $install_dir to PATH to run sittella from anywhere."
 elif [ "$path_update_warning" -eq 1 ]; then
-    info "PATH was not changed because the selected shell profile contains malformed Refact installer markers."
+    info "PATH was not changed because the selected shell profile contains malformed Sittella installer markers."
 elif [ -n "$modified_path_files" ]; then
     info "Added $install_dir to PATH in: $modified_path_files"
 else
     info "$install_dir is already configured in PATH startup files."
 fi
 
-if [ "$refact_ready" -eq 0 ]; then
+if [ "$sittella_ready" -eq 0 ]; then
     activation_shell=$(basename "${SHELL:-sh}")
     case "$activation_shell" in
-        fish) activation_line="fish_add_path \"\$HOME/.refact/bin\"; refact --background" ;;
-        *) activation_line="export PATH=\"\$HOME/.refact/bin:\$PATH\" && refact --background" ;;
+        fish) activation_line="fish_add_path \"\$HOME/.sittella/bin\"; sittella --background" ;;
+        *) activation_line="export PATH=\"\$HOME/.sittella/bin:\$PATH\" && sittella --background" ;;
     esac
     info "Run this in your current terminal:"
     info "  $activation_line"
     if [ "$registered_for_new_terminals" -eq 1 ]; then
-        info "New terminals pick it up automatically. Open Refact with:"
+        info "New terminals pick it up automatically. Open Sittella with:"
     else
-        info "Or add $install_dir to PATH yourself, then open Refact with:"
+        info "Or add $install_dir to PATH yourself, then open Sittella with:"
     fi
 else
-    info "Open Refact with:"
+    info "Open Sittella with:"
 fi
-info "  refact --background"
-info "Update Refact with:"
-info "  refact self-update"
+info "  sittella --background"
+info "Update Sittella with:"
+info "  sittella self-update"

@@ -1,0 +1,87 @@
+.host {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--st-bg);
+}
+
+.host [data-target-line="true"] {
+  background: var(--st-color-accent-soft);
+  box-shadow: inset var(--st-focus-ring-w) 0 0 var(--st-color-accent);
+}
+
+.host [data-live-change="true"] {
+  background: var(--st-color-accent-soft);
+  box-shadow: inset var(--st-focus-ring-w) 0 0 var(--st-color-success);
+}
+
+.removedLine {
+  padding: 0 var(--st-space-3);
+  overflow: hidden;
+  color: var(--st-color-faint);
+  white-space: pre;
+  text-decoration: line-through;
+  background: color-mix(in srgb, var(--st-color-danger) 14%, transparent);
+  box-shadow: inset var(--st-focus-ring-w) 0 0 var(--st-color-danger);
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line)
+    var(--st-font-mono);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .host [data-live-change="true"] {
+    animation: st-live-edit-reveal calc(var(--st-dur-slow) * 5)
+      var(--st-ease-standard) both;
+  }
+
+  .removedLine[data-live-removed="true"] {
+    animation: st-live-edit-collapse calc(var(--st-dur-slow) * 4)
+      var(--st-ease-standard) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .host [data-live-change="true"] {
+    animation: none;
+  }
+
+  .removedLine[data-live-removed="true"] {
+    display: none;
+  }
+}
+
+@keyframes st-live-edit-reveal {
+  from {
+    opacity: var(--st-motion-opacity-soft);
+    transform: translateY(calc(-1 * var(--st-motion-distance-xs)));
+  }
+
+  30% {
+    opacity: var(--st-motion-opacity-visible);
+    transform: translateY(var(--st-motion-distance-none));
+  }
+
+  to {
+    background: transparent;
+    box-shadow: inset 0 0 0 transparent;
+    opacity: var(--st-motion-opacity-visible);
+    transform: translateY(var(--st-motion-distance-none));
+  }
+}
+
+@keyframes st-live-edit-collapse {
+  from {
+    max-height: calc(var(--st-text-2) * var(--st-line));
+    opacity: var(--st-motion-opacity-visible);
+  }
+
+  60% {
+    max-height: calc(var(--st-text-2) * var(--st-line));
+    opacity: var(--st-motion-opacity-soft);
+  }
+
+  to {
+    max-height: 0;
+    opacity: 0;
+  }
+}

@@ -1,0 +1,38 @@
+.item {
+  overflow-wrap: anywhere;
+}
+
+.compactTrigger {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  padding-block: 0;
+}
+
+.content {
+  max-width: min(
+    var(--st-overlay-popover-max),
+    calc(100vw - 2 * var(--st-space-3))
+  );
+  max-height: min(
+    calc(var(--st-control-h) * 10),
+    calc(100dvh - var(--st-space-5))
+  );
+  z-index: var(--st-z-popover);
+}
+
+.trigger_only {
+  display: inline;
+}
+
+.dropdown_only {
+  display: none;
+}
+
+.content .trigger_only {
+  display: none;
+}
+
+.content .dropdown_only {
+  display: inline;
+}

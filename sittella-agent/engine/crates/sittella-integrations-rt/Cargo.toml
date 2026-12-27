@@ -1,0 +1,75 @@
+[package]
+name = "sittella-integrations-rt"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "sittella_integrations_rt"
+path = "src/lib.rs"
+
+[features]
+bench = ["sittella-lsp/bench"]
+perf-tests = ["sittella-lsp/perf-tests"]
+# Test hooks for the tests of crates above this one; only dev-dependencies enable it.
+test-support = ["sittella-lsp/test-support"]
+
+[dependencies]
+sittella-lsp = { path = "../..", default-features = false }
+sittella-browser = { path = "../sittella-browser" }
+sittella-buddy-core = { path = "../sittella-buddy-core" }
+sittella-chat-api = { path = "../sittella-chat-api" }
+sittella-core = { path = "../sittella-core" }
+sittella-integrations = { path = "../sittella-integrations" }
+sittella-providers = { path = "../sittella-providers" }
+sittella-runtime-api = { path = "../sittella-runtime-api" }
+sittella-tool-api = { path = "../sittella-tool-api" }
+async-stream = "0.3.5"
+async-trait.workspace = true
+axum.workspace = true
+base64.workspace = true
+cap-std.workspace = true
+chrono.workspace = true
+dunce.workspace = true
+futures.workspace = true
+headless_chrome.workspace = true
+hex.workspace = true
+hostname = "0.4"
+hyper.workspace = true
+image.workspace = true
+indexmap.workspace = true
+libc.workspace = true
+log.workspace = true
+oauth2 = { version = "5.0", default-features = false }
+parking_lot = { version = "0.12.1", features = ["arc_lock", "send_guard", "serde"] }
+percent-encoding.workspace = true
+process-wrap.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+# Official rmcp 3.12.0 release revision (engine lockfile is tracked); sittella-tools and sittella-app pin
+# the same rev in their tests. For a local copy:
+# rmcp = { path = "../../../../rust-sdk/crates/rmcp/", features = ["client", "transport-child-process", "transport-streamable-http-client-reqwest", "auth"] }
+rmcp = { git = "https://github.com/modelcontextprotocol/rust-sdk", rev = "e81f92432dd8411ee5f021707e998c4a08e68b12", features = ["client", "transport-child-process", "transport-streamable-http-client-reqwest", "auth"] }
+rusqlite.workspace = true
+rust-embed.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+sha2.workspace = true
+shell-escape = "0.1.5"
+shell-words.workspace = true
+# SSE event decoding for the legacy MCP HTTP+SSE client transport (same crate rmcp uses internally).
+sse-stream = "0.2.4"
+tempfile.workspace = true
+tokio.workspace = true
+tokio-util = { version = "0.7.12", features = ["compat", "rt"] }
+tokio-tungstenite = { version = "0.28", features = ["rustls-tls-webpki-roots"] }
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+url.workspace = true
+uuid.workspace = true
+walkdir.workspace = true
+
+[dev-dependencies]
+sittella-lsp = { path = "../..", default-features = false, features = ["test-support"] }
+sittella-privacy = { path = "../sittella-privacy" }
+tower = { version = "0.4", features = ["util"] }

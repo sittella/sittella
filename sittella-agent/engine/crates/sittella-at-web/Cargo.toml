@@ -1,0 +1,17 @@
+[package]
+name = "sittella-at-web"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-core = { path = "../sittella-core" }
+serde_json.workspace = true
+serde.workspace = true
+chrono.workspace = true
+futures.workspace = true
+tokio.workspace = true
+reqwest = { workspace = true, features = ["query"] }
+html5ever.workspace = true
+markup5ever_rcdom.workspace = true
+percent-encoding.workspace = true
+url.workspace = true

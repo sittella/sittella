@@ -1,0 +1,143 @@
+.badge {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  border: var(--st-hairline) solid transparent;
+  border-radius: var(--st-radius-chip);
+  color: var(--st-color-fg);
+  font-family: var(--st-font-ui);
+  font-weight: var(--st-weight-semibold);
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.badge > svg {
+  display: block;
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .badge {
+    transition:
+      border-color var(--st-dur-fast) var(--st-ease-standard),
+      background var(--st-dur-fast) var(--st-ease-standard),
+      color var(--st-dur-fast) var(--st-ease-standard),
+      transform var(--st-dur-fast) var(--st-ease-standard);
+  }
+
+  .interactive:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.size-xs {
+  min-height: 16px;
+  gap: var(--st-space-2xs);
+  padding: 0 var(--st-space-1);
+  font-size: var(--st-text-1);
+}
+
+.size-xs > svg {
+  width: var(--st-icon-xs);
+  height: var(--st-icon-xs);
+}
+
+.size-sm {
+  min-height: 18px;
+  gap: var(--st-space-1);
+  padding: var(--st-space-2xs) var(--st-space-xs);
+  font-size: var(--st-text-1);
+}
+
+.size-sm > svg {
+  width: var(--st-icon-sm);
+  height: var(--st-icon-sm);
+}
+
+.size-md {
+  min-height: 22px;
+  gap: var(--st-space-1);
+  padding: var(--st-space-1) var(--st-space-2);
+  font-size: var(--st-text-1);
+}
+
+.size-md > svg {
+  width: var(--st-icon-md);
+  height: var(--st-icon-md);
+}
+
+.variant-soft {
+  border-color: transparent;
+  background: var(--st-surface-1);
+}
+
+@supports (background: color-mix(in oklab, #000 12%, transparent)) {
+  .variant-soft {
+    background: color-mix(in oklab, currentColor 12%, transparent);
+  }
+}
+
+.variant-outline {
+  border-color: currentColor;
+  background: transparent;
+}
+
+.variant-glass {
+  border-color: var(--st-border);
+  background: var(--st-surface-glass);
+  box-shadow: var(--st-elev-panel);
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .variant-glass {
+    backdrop-filter: none;
+  }
+}
+
+.default {
+  color: var(--st-color-fg);
+}
+
+.accent {
+  color: var(--st-color-accent);
+}
+
+.success {
+  color: var(--st-color-success);
+}
+
+.warning {
+  color: var(--st-color-warning);
+}
+
+.danger {
+  color: var(--st-color-danger);
+}
+
+.muted {
+  color: var(--st-color-muted);
+}
+
+@supports (color: color-mix(in oklab, currentColor 85%, black)) {
+  :global([data-appearance="light"]) .variant-soft.accent,
+  :global(.light) .variant-soft.accent {
+    color: color-mix(in oklab, var(--st-color-accent) 85%, black);
+  }
+
+  :global([data-appearance="light"]) .variant-soft.success,
+  :global(.light) .variant-soft.success {
+    color: color-mix(in oklab, var(--st-color-success) 85%, black);
+  }
+
+  :global([data-appearance="light"]) .variant-soft.warning,
+  :global(.light) .variant-soft.warning {
+    color: color-mix(in oklab, var(--st-color-warning) 85%, black);
+  }
+
+  :global([data-appearance="light"]) .variant-soft.danger,
+  :global(.light) .variant-soft.danger {
+    color: color-mix(in oklab, var(--st-color-danger) 85%, black);
+  }
+}

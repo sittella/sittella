@@ -1,0 +1,28 @@
+.textarea {
+  width: 100%;
+  min-width: 0;
+  max-height: 50vh;
+  max-height: 50dvh;
+  resize: none;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--st-color-fg);
+  font: var(--st-weight-regular) var(--st-text-3) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.textarea::placeholder {
+  color: var(--st-color-faint);
+}
+
+.textarea:focus-visible {
+  outline: 0;
+}
+
+.textarea[readonly] {
+  color: var(--st-color-fg);
+  -webkit-text-fill-color: var(--st-color-fg);
+  opacity: 1;
+}

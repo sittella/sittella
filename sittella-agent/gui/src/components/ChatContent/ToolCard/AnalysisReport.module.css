@@ -1,0 +1,177 @@
+.report {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-3);
+}
+
+.warning {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  padding: var(--st-space-2);
+  gap: var(--st-space-2);
+  color: var(--st-color-warning);
+  background: color-mix(in oklab, var(--st-color-warning) 12%, transparent);
+  border: var(--st-hairline) solid
+    color-mix(in oklab, var(--st-color-warning) 40%, transparent);
+  border-radius: var(--st-radius-card);
+  font: var(--st-text-1) / var(--st-line) var(--st-font-ui);
+  overflow-wrap: anywhere;
+}
+
+.headline {
+  margin: 0;
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+  overflow-wrap: anywhere;
+}
+
+.chipRow {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--st-space-1);
+}
+
+.metricGrid {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-2);
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(var(--st-control-h-lg) * 2.6)), 1fr)
+  );
+}
+
+.metricCard {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-1);
+  padding: var(--st-space-2);
+  background: color-mix(in oklab, var(--st-surface-glass) 48%, transparent);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+}
+
+.metricLabel {
+  color: var(--st-color-muted);
+  font: var(--st-text-1) / var(--st-line) var(--st-font-ui);
+  overflow-wrap: anywhere;
+}
+
+.metricValue {
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-3) / var(--st-line)
+    var(--st-font-ui);
+  overflow-wrap: anywhere;
+}
+
+.section {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-2);
+}
+
+.sectionHeader {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+.sectionTitle {
+  color: var(--st-color-muted);
+  font: var(--st-weight-semibold) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.sectionTitlePath {
+  color: var(--st-color-fg);
+  font-family: var(--st-font-mono);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.rowList {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-1);
+  padding: var(--st-space-2);
+  background: color-mix(in oklab, var(--st-surface-glass) 40%, transparent);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-ctl);
+}
+
+.rowMain {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+.lead {
+  color: var(--st-color-accent);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-mono);
+  white-space: nowrap;
+}
+
+.rowTitle {
+  min-width: 0;
+  flex: 1 1 auto;
+  color: var(--st-color-fg);
+  font: var(--st-text-2) / var(--st-line) var(--st-font-ui);
+  overflow-wrap: anywhere;
+}
+
+.rowTitleMono {
+  font-family: var(--st-font-mono);
+}
+
+.detail {
+  color: var(--st-color-muted);
+  font: var(--st-text-1) / var(--st-line) var(--st-font-ui);
+  overflow-wrap: anywhere;
+}
+
+.path {
+  color: var(--st-color-muted);
+  font: var(--st-text-1) / var(--st-line) var(--st-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.controlRow {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+.prefixNote {
+  margin: 0;
+  color: var(--st-color-muted);
+  font: var(--st-text-1) / var(--st-line) var(--st-font-mono);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .metricCard,
+  .row {
+    background: var(--st-surface-glass);
+  }
+}

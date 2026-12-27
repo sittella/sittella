@@ -1,5 +1,0 @@
-.tray {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--rf-space-1);
-}

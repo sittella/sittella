@@ -1,0 +1,29 @@
+.storybookDesignSystemRoot {
+  min-height: 100vh;
+  background: var(--st-bg);
+  color: var(--st-color-fg);
+  font-family: var(--st-font-ui);
+}
+
+.storybookDesignSystemCanvas {
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--st-space-5);
+}
+
+.storybookDesignSystemCanvas[data-width="narrow"] {
+  max-width: 360px;
+}
+
+.storybookDesignSystemCanvas[data-width="wide"] {
+  max-width: 100%;
+}
+
+.storybookDesignSystemRoot.st-force-reduced *,
+.storybookDesignSystemRoot.st-force-reduced *::before,
+.storybookDesignSystemRoot.st-force-reduced *::after {
+  animation-duration: 0.001ms;
+  animation-iteration-count: 1;
+  scroll-behavior: auto;
+  transition-duration: 0.001ms;
+}

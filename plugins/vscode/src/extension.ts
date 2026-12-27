@@ -8,7 +8,7 @@ import * as estate from "./estate";
 import * as fetchAPI from "./fetchAPI";
 import * as sidebar from "./sidebar";
 import * as launchRust from "./launchRust";
-import { RefactConsoleProvider } from './rconsoleProvider';
+import { SittellaConsoleProvider } from './rconsoleProvider';
 import { QuickActionProvider } from "./quickProvider";
 
 import * as os from 'os';
@@ -17,7 +17,7 @@ import { Mode } from "./estate";
 import { fileURLToPath } from 'url';
 import { ChatTab } from './chatTab';
 import { code_lens_execute } from './codeLens';
-import { registerRefactDiffContentProvider } from './nativeDiff';
+import { registerSittellaDiffContentProvider } from './nativeDiff';
 import { installIdeConsoleCapture } from './ideLogBuffer';
 import { registerNativeHostRelease } from './nativeHostRelease';
 
@@ -74,8 +74,8 @@ async function pressed_escape()
     console.log(["pressed_escape"]);
     let editor = vscode.window.activeTextEditor;
     if (global.comment_disposables) {
-        // let original_editor_uri = rconsoleProvider.refact_console_close();
-        let original_editor_uri = RefactConsoleProvider.close_all_consoles();
+        // let original_editor_uri = rconsoleProvider.sittella_console_close();
+        let original_editor_uri = SittellaConsoleProvider.close_all_consoles();
         if (original_editor_uri !== undefined) {
             let original_editor = vscode.window.visibleTextEditors.find((e) => {
                 return e.document.uri === original_editor_uri;
@@ -106,7 +106,7 @@ async function pressed_escape()
             await estate.back_to_normal(state);
         }
         if (state && state.get_mode() === Mode.Normal) {
-            await vscode.commands.executeCommand('setContext', 'refactcx.runEsc', false);
+            await vscode.commands.executeCommand('setContext', 'sittellacx.runEsc', false);
             console.log(["ESC OFF"]);
         }
     }
@@ -117,8 +117,8 @@ async function pressed_tab()
 {
     let editor = vscode.window.activeTextEditor;
     if (global.comment_disposables) {
-        // let original_editor_uri = rconsoleProvider.refact_console_close();
-        let original_editor_uri = RefactConsoleProvider.close_all_consoles();
+        // let original_editor_uri = rconsoleProvider.sittella_console_close();
+        let original_editor_uri = SittellaConsoleProvider.close_all_consoles();
         if (original_editor_uri !== undefined) {
             let original_editor = vscode.window.visibleTextEditors.find((e) => {
                 return e.document.uri === original_editor_uri;
@@ -134,7 +134,7 @@ async function pressed_tab()
         if (state && state.get_mode() === Mode.Diff) {
             interactiveDiff.like_and_accept(editor);
         } else {
-            vscode.commands.executeCommand("setContext", "refactcx.runTab", false);
+            vscode.commands.executeCommand("setContext", "sittellacx.runTab", false);
         }
     }
 }
@@ -150,8 +150,8 @@ async function code_lens_clicked(arg0: any, arg1: any, range: vscode.Range)
         }
         if (arg0 === "APPROVE") {
             await interactiveDiff.like_and_accept(editor);
-            // rconsoleProvider.refact_console_close();
-            RefactConsoleProvider.close_all_consoles();
+            // rconsoleProvider.sittella_console_close();
+            SittellaConsoleProvider.close_all_consoles();
         } else if (arg0 === "REJECT") {
             await pressed_escape();  // might return to highlight
         } else if (arg0 === "RERUN") {
@@ -179,30 +179,30 @@ export function activate(context: vscode.ExtensionContext)
     global.chat_models = [];
     global.have_caps = false;
     global.chat_default_model = "";
-    let disposable2 = vscode.commands.registerCommand('refactaicmd.codeLensClicked', code_lens_clicked);
+    let disposable2 = vscode.commands.registerCommand('sittellacmd.codeLensClicked', code_lens_clicked);
     global.status_bar = new statusBar.StatusBarMenu();
     global.status_bar.createStatusBarBlock(context);
     global.open_chat_tabs = [];
     global.toolbox_command_disposables = [];
 
-    context.subscriptions.push(vscode.commands.registerCommand("refactaicmd.statusBarClick", status_bar_clicked));
-    context.subscriptions.push(vscode.commands.registerCommand("refactaicmd.refreshIndexingStatus", async () => {
+    context.subscriptions.push(vscode.commands.registerCommand("sittellacmd.statusBarClick", status_bar_clicked));
+    context.subscriptions.push(vscode.commands.registerCommand("sittellacmd.refreshIndexingStatus", async () => {
         const owner = global.rust_binary_blob;
         if (!owner) {
-            void vscode.window.showWarningMessage("Refact indexing status refresh is unavailable.");
+            void vscode.window.showWarningMessage("Sittella indexing status refresh is unavailable.");
             return;
         }
         await owner.refresh_indexing_status(result => {
             if (global.rust_binary_blob !== owner) { return; }
             switch (result) {
                 case "requested":
-                    void vscode.window.showInformationMessage("Refact indexing status refresh requested.");
+                    void vscode.window.showInformationMessage("Sittella indexing status refresh requested.");
                     break;
                 case "unavailable":
-                    void vscode.window.showWarningMessage("Refact indexing status refresh is unavailable.");
+                    void vscode.window.showWarningMessage("Sittella indexing status refresh is unavailable.");
                     break;
                 case "failed":
-                    void vscode.window.showWarningMessage("Could not request a Refact indexing status refresh.");
+                    void vscode.window.showWarningMessage("Could not request a Sittella indexing status refresh.");
                     break;
             }
         });
@@ -228,16 +228,16 @@ export function activate(context: vscode.ExtensionContext)
     // for (const action of QuickActionProvider.actions_static_list) {
     //     context.subscriptions.push(
     //       vscode.commands.registerCommand(
-    //         `refactcmd.${action.id}`,
+    //         `sittellacmd.${action.id}`,
     //         (actionId: string, diagnosticMessage: string) => QuickActionProvider.handleAction(actionId, diagnosticMessage)
     //       )
     //     );
     // }
 
-    let disposable4 = vscode.commands.registerCommand('refactaicmd.esc', pressed_escape);
-    let disposable5 = vscode.commands.registerCommand('refactaicmd.tab', pressed_tab);
-    let disposable3 = vscode.commands.registerCommand('refactaicmd.activateToolbox', f1_pressed);
-    let disposable6 = vscode.commands.registerCommand('refactaicmd.callChat', pressed_call_chat);
+    let disposable4 = vscode.commands.registerCommand('sittellacmd.esc', pressed_escape);
+    let disposable5 = vscode.commands.registerCommand('sittellacmd.tab', pressed_tab);
+    let disposable3 = vscode.commands.registerCommand('sittellacmd.activateToolbox', f1_pressed);
+    let disposable6 = vscode.commands.registerCommand('sittellacmd.callChat', pressed_call_chat);
 
     let toolbar_command_disposable = new vscode.Disposable(() => {
         global.toolbox_command_disposables.forEach(d => d.dispose());
@@ -250,7 +250,7 @@ export function activate(context: vscode.ExtensionContext)
     context.subscriptions.push(disposable6);
     context.subscriptions.push(toolbar_command_disposable);
 
-    context.subscriptions.push(vscode.commands.registerCommand("refactaicmd.attachFile", (file) => {
+    context.subscriptions.push(vscode.commands.registerCommand("sittellacmd.attachFile", (file) => {
         if(file.scheme !== "file") { return; }
         global.side_panel?.attachFile(file.fsPath);
     }));
@@ -268,16 +268,16 @@ export function activate(context: vscode.ExtensionContext)
 
     global.side_panel = new sidebar.PanelWebview(context);
     let view = vscode.window.registerWebviewViewProvider(
-        'refactai-toolbox',
+        sidebar.PanelWebview.viewType,
         global.side_panel,
         {webviewOptions: {retainContextWhenHidden: true}}
     );
     context.subscriptions.push(view);
 
-    registerRefactDiffContentProvider(context);
+    registerSittellaDiffContentProvider(context);
 
-    let settingsCommand = vscode.commands.registerCommand('refactaicmd.openSettings', () => {
-        vscode.commands.executeCommand( 'workbench.action.openSettings', '@ext:smallcloud.codify' );
+    let settingsCommand = vscode.commands.registerCommand('sittellacmd.openSettings', () => {
+        return vscode.commands.executeCommand('workbench.action.openSettings', '@ext:sittella.sittella');
     });
     context.subscriptions.push(settingsCommand);
 
@@ -288,14 +288,14 @@ export function activate(context: vscode.ExtensionContext)
     const toolbox_config_file_posix_path = path.posix.join(
         home,
         ".cache",
-        "refact",
+        "sittella",
         "customization.yaml"
     );
 
     const toolbox_config_file_uri = vscode.Uri.file(toolbox_config_file_posix_path);
 
     const openPromptCustomizationPage = vscode.commands.registerCommand(
-        "refactaicmd.openPromptCustomizationPage",
+        "sittellacmd.openPromptCustomizationPage",
         () => vscode.commands.executeCommand("vscode.open", toolbox_config_file_uri)
     );
 
@@ -305,15 +305,15 @@ export function activate(context: vscode.ExtensionContext)
     let config_debounce: NodeJS.Timeout|undefined;
     context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(e => {
         if (
-            e.affectsConfiguration("refactai.xDebug") ||
-            e.affectsConfiguration("refactai.insecureSSL") ||
-            e.affectsConfiguration("refactai.ast") ||
-            e.affectsConfiguration("refactai.astFileLimit") ||
-            e.affectsConfiguration("refactai.codegraph") ||
-            e.affectsConfiguration("refactai.codegraphFileLimit") ||
-            e.affectsConfiguration("refactai.daemonPort") ||
-            e.affectsConfiguration("refactai.binaryPath") ||
-            e.affectsConfiguration("refactai.xperimental")
+            e.affectsConfiguration("sittella.xDebug") ||
+            e.affectsConfiguration("sittella.insecureSSL") ||
+            e.affectsConfiguration("sittella.ast") ||
+            e.affectsConfiguration("sittella.astFileLimit") ||
+            e.affectsConfiguration("sittella.codegraph") ||
+            e.affectsConfiguration("sittella.codegraphFileLimit") ||
+            e.affectsConfiguration("sittella.daemonPort") ||
+            e.affectsConfiguration("sittella.binaryPath") ||
+            e.affectsConfiguration("sittella.xperimental")
         ) {
             if (config_debounce) {
                 clearTimeout(config_debounce);
@@ -326,12 +326,12 @@ export function activate(context: vscode.ExtensionContext)
         }
 
         if (
-            e.affectsConfiguration("refactai.ast") ||
-            e.affectsConfiguration("refactai.astFileLimit") ||
-            e.affectsConfiguration("refactai.codegraph") ||
-            e.affectsConfiguration("refactai.codegraphFileLimit")
+            e.affectsConfiguration("sittella.ast") ||
+            e.affectsConfiguration("sittella.astFileLimit") ||
+            e.affectsConfiguration("sittella.codegraph") ||
+            e.affectsConfiguration("sittella.codegraphFileLimit")
         ) {
-            vscode.window.showInformationMessage("Refact indexing setting changes are sent to the daemon. Existing workers may need `refact restart <project>` to apply them.");
+            vscode.window.showInformationMessage("Sittella indexing setting changes are sent to the daemon. Existing workers may need `sittella restart <project>` to apply them.");
         }
     }));
 
@@ -434,34 +434,19 @@ export async function deactivate(context: vscode.ExtensionContext)
 
 export async function status_bar_clicked()
 {
-    let editor = vscode.window.activeTextEditor;
-    let selection: string | undefined;
-
-    if (global.status_bar.codegraph_limit_hit) {
-        selection = await vscode.window.showInformationMessage(
-            "CodeGraph file number limit reached, you can increase the limit in settings if your computer has enough memory, or disable these features.",
+    const selection = global.status_bar.codegraph_limit_hit
+        ? await vscode.window.showInformationMessage(
+            "Sittella reached the CodeGraph file limit. Increase the limit or disable indexing in settings.",
+            "Open Settings",
+        )
+        : await vscode.window.showInformationMessage(
+            "Open Sittella chat or change the extension settings.",
+            "Open Chat",
             "Open Settings",
         );
-        if (selection === "Open Settings") {
-            await vscode.commands.executeCommand("workbench.action.openSettings", "@ext:smallcloud.codify");
-        }
-    } else if (!editor) {
-        selection = await vscode.window.showInformationMessage(
-            "Welcome to Refact.ai 👋",
-            "Open Panel (F1)",
-        );
-    } else {
-        // let document_filename = editor.document.fileName;
-        // let chunks = document_filename.split("/");
-        let buttons: string[] = ["Open Panel (F1)"];
-        selection = await vscode.window.showInformationMessage(
-            "You can access Refact settings in the left side panel, look for |{ icon",
-            ...buttons
-        );
-    }
-    if (selection === "Privacy Rules") {
-        vscode.commands.executeCommand("refactaicmd.privacySettings");
-    } else if (selection === "Open Panel (F1)") {
-        vscode.commands.executeCommand("refactaicmd.callChat");
+    if (selection === "Open Settings") {
+        await vscode.commands.executeCommand("sittellacmd.openSettings");
+    } else if (selection === "Open Chat") {
+        await vscode.commands.executeCommand("sittellacmd.callChat");
     }
 }

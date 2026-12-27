@@ -4,7 +4,7 @@ import * as fetchH2 from 'fetch-h2';
 import * as usabilityHints from "./usabilityHints";
 import * as estate from "./estate";
 import * as statusBar from "./statusBar";
-import { type ChatMessages } from "refact-chat-js/dist/events";
+import { type ChatMessages } from "sittella-chat-js/dist/events";
 
 let globalSeq = 100;
 

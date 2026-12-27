@@ -13,7 +13,7 @@ body:
       label: Component
       description: Which part of the project does this task relate to?
       options:
-        - Engine (refact-lsp)
+        - Engine (sittella-lsp)
         - Chat GUI
         - VS Code extension
         - JetBrains plugin

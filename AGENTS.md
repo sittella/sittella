@@ -1,26 +1,27 @@
-# Refact Monorepo
+# Sittella Monorepo
 
-AI coding assistant: Rust engine (LSP/HTTP server) + React chat UI + IDE plugins (VSCode, JetBrains) + cloud backend.
+AI coding assistant: Rust engine (LSP/HTTP server) + React chat UI + IDE plugins (VS Code, JetBrains) + native Apple clients.
 
 ## Repository Map
 
 | Subproject | Path | Language | AGENTS.md |
 |---|---|---|---|
-| Agent Engine | `refact-agent/engine/` | Rust 2021, async/tokio | ✅ `refact-agent/engine/AGENTS.md` |
-| Engine CodeGraph crates | `refact-agent/engine/crates/refact-codegraph*`, `refact-codehealth`, `refact-codewiki`, `refact-git-intel` | Rust 2021 | ✅ `refact-agent/engine/AGENTS.md` |
-| Agent GUI | `refact-agent/gui/` | TypeScript/React 18 | ✅ `refact-agent/gui/AGENTS.md` |
+| Agent Engine | `sittella-agent/engine/` | Rust 2021, async/tokio | ✅ `sittella-agent/engine/AGENTS.md` |
+| Engine CodeGraph crates | `sittella-agent/engine/crates/sittella-codegraph*`, `sittella-codehealth`, `sittella-codewiki`, `sittella-git-intel` | Rust 2021 | ✅ `sittella-agent/engine/AGENTS.md` |
+| Agent GUI | `sittella-agent/gui/` | TypeScript/React 18 | ✅ `sittella-agent/gui/AGENTS.md` |
 | VSCode Extension | `plugins/vscode/` | TypeScript | — |
 | JetBrains Plugin | `plugins/intellij/` | Kotlin, Gradle | — |
-| Documentation | `docs/` | Astro (static site) | — |
+| Apple clients | `sittella-agent/apple/` | Swift, SwiftUI | — |
+| Documentation | `docs/` | Markdown | — |
 | IDE metadata | `.idea/` | IntelliJ project config | keep local/editor files out of commits; `.idea/workspace.xml` is ignored by `.gitignore` |
 | Agent notes | `.agents/` | onboarding notes | checked for repo-specific guidance when present |
 | Codex workspace | `.codex/` | Codex config/data | checked for repo-specific guidance when present |
 | GitHub metadata | `.github/` | repo-level GitHub config | `PULL_REQUEST_TEMPLATE.md` mirrors the minimum pre-commit checks (engine/GUI/plugins); `FUNDING.yml` lists the maintainer |
 | Root `.gitignore` | `.gitignore` | repository ignore rules | includes local editor and build output exclusions; check before adding new generated files |
-| JetBrains local release helper | `build-jb-plugin-local.sh` | shell script | local JetBrains packaging helper; root `.gitignore` excludes copied `/refact-*.zip` archives |
+| JetBrains local release helper | `build-jb-plugin-local.sh` | shell script | local JetBrains packaging helper; root `.gitignore` excludes copied `/sittella-*.zip` archives |
 | Root README | `README.md` | Markdown | primary human entry point; mirrors the subproject layout in the Repository Map and links to engine/GUI/plugin docs |
 | Contributing guide | `CONTRIBUTING.md` | Markdown | repo-level contributor workflow; defer to sub-project `CONTRIBUTING.md` (engine, IntelliJ) for component-specific rules |
-| License | `LICENSE` | Apache-2.0 | applies repo-wide; sub-project `LICENSE.txt` files (GUI, plugins) are equivalent copies |
+| License | `LICENSE` | BSD-3-Clause | applies repo-wide; sub-project `LICENSE.txt` files (GUI, plugins) are equivalent copies |
 
 Sub-project `AGENTS.md` files contain detailed architecture, patterns, and checklists. Read them before working in those directories.
 
@@ -34,10 +35,11 @@ Follow `docs/rust-test-policy.md` for behavioral test quality, deterministic fix
 and critical-contract review. Preserve independent code review and run the affected
 tests, build and formatting checks; report execution limits honestly.
 
-### Engine (`refact-agent/engine/`)
+### Engine (`sittella-agent/engine/`)
 
 ```bash
-cd refact-agent/engine
+(cd sittella-agent/gui && npm ci --include=dev)
+cd sittella-agent/engine
 
 # Fast check — type/borrow errors only (~1-3 min, no codegen)
 cargo check
@@ -52,7 +54,7 @@ cargo build --release
 
 ⚠️ **First build compiles ~85 crates + 7 tree-sitter parsers + SQLite. Expect 10-20 minutes cold.** Incremental builds are much faster. CI runs `ci-test` correctness checks on Linux x86_64, Windows x86_64, and macOS arm64; distribution jobs build `ci-release` across supported targets.
 
-Python integration tests (`tests/*.py`) require a running `refact-lsp` instance — don't run them as a quick check.
+Python integration tests (`tests/*.py`) require a running `sittella-lsp` instance — don't run them as a quick check.
 
 **Performance tests are a separate category.** The `chat::perf_harness` benchmarks
 execute real workloads and measure wall-clock, CPU and IO. They sit behind the
@@ -71,10 +73,10 @@ per-commit correctness gate. Do not add benchmarks to the default suite: a test
 that asserts a wall-clock bound or an exact byte count is measuring the machine,
 not the code, and will flake under parallel load.
 
-### GUI (`refact-agent/gui/`)
+### GUI (`sittella-agent/gui/`)
 
 ```bash
-cd refact-agent/gui
+cd sittella-agent/gui
 
 # All CI checks (~1-3 min total)
 npm run test              # vitest (unit, excludes integration)
@@ -90,27 +92,25 @@ npm run build
 
 ### Minimum pre-commit checks
 
-If you changed **only engine Rust code**: `cd refact-agent/engine && cargo check && cargo test --lib`
-If you changed **only GUI TypeScript**: `cd refact-agent/gui && npm run types && npm run lint && npm run test`
+If you changed **only engine Rust code**: `cd sittella-agent/engine && cargo check && cargo test --lib`
+If you changed **only GUI TypeScript**: `cd sittella-agent/gui && npm run types && npm run lint && npm run test`
 If you changed **both**: run both sets.
 
 ## CI Quality Gates (GitHub Actions)
 
-| Workflow | Trigger paths | Checks |
-|---|---|---|
-| `agent_engine_check` | `refact-agent/engine/**` | Linux x86_64 `ci-test` library, integration, daemon E2E, and documentation tests; Windows x86_64/macOS arm64 platform tests on PRs, tags, and dispatch |
-| `agent_engine_build` | `refact-agent/engine/**` | `ci-release` distribution builds for Windows/Linux/macOS targets; tests run in `agent_engine_check` |
-| `agent_gui_build` | `refact-agent/gui/**` | `npm test` → `format:check` → `types` → `lint` → `build` (Node LTS + latest) |
-| `server_build` | `refact-server/**` | Docker multi-arch build |
-| `docs_build` | `docs/**` | Docker build + push |
-| `plugin_vscode_build` | `plugins/vscode/**`, engine, GUI | VS Code extension packaging against same-commit engine/GUI artifacts |
-| `plugin_intellij_build` | `plugins/intellij/**`, engine, GUI | JetBrains plugin build against same-commit engine/GUI artifacts |
+| Workflow | Purpose |
+|---|---|
+| `tests` | Pull requests, pushes to `main`, dispatch and reusable workflow calls. Qualifies the engine, browser, GUI, plugins, performance, tooling and build freshness. |
+| `agent_engine_check` | Workspace and platform checks including daemon E2E. |
+| `build_all` | Packages same-revision runtime, GUI and plugins using the engine and GUI build workflows. |
+| `release` | Gates stable runtime and plugin publication on tests and matching build inputs. |
+| `prerelease` | Separate preview/nightly builds; no stable qualification. |
 
 ## Dev Workflow & Tooling
 
 The development loop is **error-driven and worktree-based**: work happens in an
 isolated worktree, then squash-merges to `main` as a single commit. Composable
-slash commands (local, in `.refact/commands/`) orchestrate reusable scripts
+slash commands (local, in `.sittella/commands/`) orchestrate reusable scripts
 (tracked, in `tools/dev/`). Use what you need; skip what you don't.
 
 ### Reusable scripts (`tools/dev/`, tracked)
@@ -125,7 +125,7 @@ slash commands (local, in `.refact/commands/`) orchestrate reusable scripts
 | `perf.sh [filter]` | Run the engine performance benchmarks (see Performance tests below) |
 | `setup-cache.sh [--status]` | Enable/inspect the shared sccache build cache |
 
-### Slash commands (`.refact/commands/`, local/personal)
+### Slash commands (`.sittella/commands/`, local/personal)
 
 - **`/ship`** — review ×2 → `check.sh` → land. In a worktree: `merge_worktree`
   (squash, single commit) then **`git push` separately** (merge is local-only).
@@ -139,7 +139,7 @@ slash commands (local, in `.refact/commands/`) orchestrate reusable scripts
 
 ### Worktree → main (the normal land flow)
 
-1. Work in the worktree (branch `refact/chat/...` or `refact/task/...`).
+1. Work in the worktree (branch `sittella/chat/...` or `sittella/task/...`).
 2. `merge_worktree` squashes it into `main` as one commit and deletes the worktree.
 3. **Merge ≠ push.** `git push origin main` from the main checkout is a separate step.
 4. Run review and `check.sh` **in the worktree** before merging — not against the
@@ -147,15 +147,15 @@ slash commands (local, in `.refact/commands/`) orchestrate reusable scripts
 
 ### Release tags (what triggers what)
 
-| Tag | Triggers |
+| Tag | Effect |
 |---|---|
-| `v<ver>` (any tag matches `*`) | All CI builds (engine, gui, vscode, intellij) — no publish |
-| `release/v<ver>` | VS Code + JetBrains **publish** |
-| `engine/v<ver>` | Engine release |
+| `v<ver>` | Version tag; no tag-triggered build. Dispatch Tests for a verification build. |
+| `release/v<ver>` | Runs the gated stable workflow for the runtime and both plugins. |
+| `engine/v<ver>` | Runtime release tag produced by a publication workflow, not a publication trigger. |
 
 `tools/bump_release_version.py <ver>` bumps all 7 manifests (intellij, vscode×2,
 gui×2, engine `Cargo.toml`, `Cargo.lock`) in one shot;
-`release.sh` wraps it with tagging. `refact-lsp` is the only
+`release.sh` wraps it with tagging. `sittella-lsp` is the only
 crate carrying the release version — every other crate stays at `0.1.0`, and
 the script aborts if a crate drifts off that without being registered in
 `RELEASE_CRATES`.
@@ -180,7 +180,7 @@ parallel-safe (unlike a shared `CARGO_TARGET_DIR`, which locks).
 - `CARGO_INCREMENTAL=0` is **required** for sccache to cache. Trade-off: slightly
   slower single-worktree incremental rebuilds, much faster cold cross-worktree builds.
 - npm cache (`~/.npm`) is already shared; use `npm ci --prefer-offline` in worktrees.
-- Optional mold linking: install mold (`apt install mold` on Ubuntu), then uncomment the `-B/usr/libexec/mold` rustflag in `refact-agent/engine/.cargo/config.toml` (adjust the path for your distro); Rust ≥1.90's default rust-lld already links in 2.7–3.4 s, while mold saves about 2 s per link.
+- Optional mold linking: install mold (`apt install mold` on Ubuntu), then uncomment the `-B/usr/libexec/mold` rustflag in `sittella-agent/engine/.cargo/config.toml` (adjust the path for your distro); Rust ≥1.90's default rust-lld already links in 2.7–3.4 s, while mold saves about 2 s per link.
 
 ### Issues = WHAT, task planner = HOW
 
@@ -203,7 +203,7 @@ taxonomy: `component/*`, `type/*`, `P0-critical`/`P1-important`/`P2-nice`,
                         ▼
               ┌─────────────────────┐
               │   Agent Engine      │
-              │   (refact-lsp)      │
+              │   (sittella-lsp)      │
               │   HTTP :8001 + LSP  │
               └──────────┬──────────┘
                          │
@@ -225,7 +225,7 @@ taxonomy: `component/*`, `type/*`, `P0-critical`/`P1-important`/`P2-nice`,
 ### Multi-user mode
 
 Off by default. See [the operator guide](docs/multiuser.md) for the trust model, setup,
-recovery and checks. `refact-auth-core` owns the shared account file; named grants are
+recovery and checks. `sittella-auth-core` owns the shared account file; named grants are
 project-local. The standalone engine and daemon must agree on caller, route and topic
 permissions. Public links grant a separate read-only projection, never a workspace session.
 The UI hides unavailable operations; enforcement belongs on the server. Agent tools still
@@ -274,18 +274,18 @@ Plans belong to the owning chat or task goal. Install one with `set_goal(content
 
 - Java 17 target. Gradle build with IntelliJ Platform Plugin. Communicates with engine via HTTP + JCEF webview for chat.
 
-### Python (Backend)
+### Python (tests and tooling)
 
-- Python 3.10+. FastAPI + Uvicorn. Type hints expected.
+- Use the interpreter required by the test or build lane. Type hints expected.
 
 ## Project Config Locations
 
 | Scope | Path | Contents |
 |---|---|---|
-| User config | `~/.config/refact/` | `default_privacy.yaml`, `providers.d/*.yaml` |
-| Cache | `~/.cache/refact/` | Shadow repos, logs, telemetry, integrations |
-| Project | `.refact/` | `trajectories/`, `knowledge/`, `tasks/`, `integrations.d/`, `model_defaults.yaml` (per-project model slot overrides) |
-| System prompts | `refact-agent/engine/yaml_configs/defaults/` | Modes, subagents, toolbox commands; `%MODELS_INFO%` expands to the configured model/access snapshot when enabled |
+| User config | `~/.config/sittella/` | `default_privacy.yaml`, `providers.d/*.yaml` |
+| Cache | `~/.cache/sittella/` | Shadow repos, logs, telemetry, integrations |
+| Project | `.sittella/` | `trajectories/`, `knowledge/`, `tasks/`, `integrations.d/`, `model_defaults.yaml` (per-project model slot overrides) |
+| System prompts | `sittella-agent/engine/crates/sittella-yaml-configs/src/defaults/` | Modes, subagents, toolbox commands; `%MODELS_INFO%` expands to the configured model/access snapshot when enabled |
 
 ### AGENTS.md Scoping Rules
 
@@ -298,4 +298,4 @@ AGENTS.md files can appear at any directory level. Scope = entire directory tree
 - **Event-bus gaps**: A gap or epoch change invalidates the affected topic cursor. Request a fresh snapshot before applying more deltas; never reuse cursors across identities.
 - **Thinking block signatures**: Anthropic thinking blocks with cryptographic signatures must be preserved byte-for-byte. No JSON rebuilding, no field reordering.
 - **GUI state**: Chat/history state is ephemeral (not persisted). Only `tour` and `userSurvey` survive Redux persist.
-- **CodeGraph docs**: Source-code indexing is CodeGraph-backed and stored under `~/.cache/refact/codegraph/`; memory/knowledge search is a lexical `KnowledgeIndex` plus knowledge-graph expansion (no vector/embedding search), and past-chat search (`search_trajectories`) is BM25 keyword search over saved trajectories. Do not describe old AST database internals, and do not document CodeGraph-specific CLI flags unless they exist in `global_context.rs`.
+- **CodeGraph docs**: Source-code indexing is CodeGraph-backed and stored under `~/.cache/sittella/codegraph/`; memory/knowledge search is a lexical `KnowledgeIndex` plus knowledge-graph expansion (no vector/embedding search), and past-chat search (`search_trajectories`) is BM25 keyword search over saved trajectories. Do not describe old AST database internals, and do not document CodeGraph-specific CLI flags unless they exist in `global_context.rs`.

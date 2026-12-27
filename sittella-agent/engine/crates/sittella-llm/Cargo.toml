@@ -1,0 +1,17 @@
+[package]
+name = "sittella-llm"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-core = { path = "../sittella-core" }
+sittella-chat-api = { path = "../sittella-chat-api" }
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+reqwest.workspace = true
+rand.workspace = true
+sha2.workspace = true
+lazy_static.workspace = true
+uuid.workspace = true

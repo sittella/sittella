@@ -16,18 +16,18 @@ set -euo pipefail
 FILTER="${1:-chat::perf_harness}"
 
 repo_root="$(git rev-parse --show-toplevel)"
-cd "$repo_root/refact-agent/engine"
+cd "$repo_root/sittella-agent/engine"
 
 if [ -n "$(pgrep -f 'cargo (test|build|check)' || true)" ]; then
   echo "⚠ Another cargo process is running; benchmark numbers will be unreliable." >&2
 fi
 
 echo "▶ Running engine performance benchmarks (filter: $FILTER)"
-cargo test -p refact-lsp --lib --features perf-tests -- \
+cargo test -p sittella-lsp --lib --features perf-tests -- \
   "$FILTER" --test-threads=1 --nocapture
 # The tool-pool fixture runs its catalog tools from `python` calls and the full soak starts Buddy,
-# runtimes core's own tests cannot install: both fixtures run from refact-app, which installs every
+# runtimes core's own tests cannot install: both fixtures run from sittella-app, which installs every
 # runtime the binary does, and the full soak's Buddy-never-starts case runs in a process of its own.
 # Their tests keep the chat::perf_harness path, so the same filter selects them.
-cargo test -p refact-app --features perf-tests --test full_soak --test full_soak_without_buddy --test tool_pool -- \
+cargo test -p sittella-app --features perf-tests --test full_soak --test full_soak_without_buddy --test tool_pool -- \
   "$FILTER" --test-threads=1 --nocapture

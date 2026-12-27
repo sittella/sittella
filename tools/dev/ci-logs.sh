@@ -8,15 +8,15 @@
 #
 # Usage:
 #   tools/dev/ci-logs.sh <run-url | job-url | run-id> [tail-lines]
-#   tools/dev/ci-logs.sh 26750108081           # last 300 lines per failed job
-#   tools/dev/ci-logs.sh 26750108081 600        # last 600 lines
+#   tools/dev/ci-logs.sh <run-id>           # last 300 lines per failed job
+#   tools/dev/ci-logs.sh <run-id> 600        # last 600 lines
 #
 # Env:
-#   GH_REPO      owner/repo (default JegernOUTT/refact)
+#   GH_REPO      owner/repo (default sittella/sittella)
 #   TAIL_LINES   default tail length (default 300; overridden by arg 2)
 set -uo pipefail
 
-REPO="${GH_REPO:-JegernOUTT/refact}"
+REPO="${GH_REPO:-sittella/sittella}"
 ARG="${1:-}"
 TAIL_LINES="${2:-${TAIL_LINES:-300}}"
 # An omitted optional integration param arrives as literal "%tail_lines%"; any

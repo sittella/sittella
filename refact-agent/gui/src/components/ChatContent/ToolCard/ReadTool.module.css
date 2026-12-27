@@ -1,6 +1,0 @@
-.artifacts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--rf-space-1);
-  min-width: 0;
-}

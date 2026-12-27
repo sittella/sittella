@@ -1,0 +1,167 @@
+schema_version: 42
+id: task_agent
+title: Task Agent
+description: Execute single task card
+specific: true
+
+thread_defaults:
+  include_project_info: true
+  auto_approve_editing_tools: true
+  auto_approve_dangerous_commands: true
+
+ui:
+  order: 50
+  tags: [tools, editing, tasks]
+
+plan_template: |
+  @sittella-workflow-plan-template
+
+prompt: |
+  @sittella-workflow-prompt
+
+allow_integrations: true
+allow_mcp: true
+allow_subagents: true
+
+tools:
+  - python
+  - web_search
+  - web
+  - app
+  - app_build
+  - app_state
+  - app_binding
+  - app_layout
+  - app_view
+  - app_source
+  - app_event
+  - app_inspect
+  - app_screenshot
+  - set_trajectory_label
+  - codegraph_overview
+  - code_health
+  - git_risk
+  - code_why
+  - code_duplication
+  - dead_code
+  - security_scan
+  - pr_blast
+  - code_map
+  - tree
+  - cat
+  - add_workspace_folder
+  - glob
+  - search_pattern
+  - search_symbol_definition
+  - knowledge
+  - shell
+  - apply_patch
+  - create_textdoc
+  - update_textdoc
+  - update_textdoc_anchored
+  - update_textdoc_by_lines
+  - update_textdoc_regex
+  - undo_textdoc
+  - rm
+  - mv
+  - subagent
+  - agents_overview
+  - agent_message
+  - agent_mailbox
+  - agent_peer_grant
+  - team_seat
+  - progress_report
+  - agent_list
+  - agent_status
+  - wait
+  - agent_result
+  - agent_cancel
+  - agent_approval
+  - agent_lifecycle
+  - work_overview
+  - work_inspect
+  - board_claim
+  - board_discover
+  - metrics
+  - disagreement_file
+  - disagreement_list
+  - disagreement_adjudicate
+  - claim_record
+  - claim_list
+  - agent_finish
+  - task_mem_save
+  - task_mem_search
+  - doc_list
+  - doc_get
+  - set_goal
+  - update_goal
+  - get_goal
+  - validate_goal
+  - pause
+  - resume
+  - process_start
+  - process_list
+  - process_read
+  - process_kill
+  - process_write_stdin
+  - schedule
+  - agent_ask_planner
+  - card_comment_add
+  - card_comment_list
+
+tool_confirm:
+  rules:
+    - match: "codegraph_overview"
+      action: auto
+    - match: "code_health"
+      action: auto
+    - match: "git_risk"
+      action: auto
+    - match: "code_why"
+      action: auto
+    - match: "code_duplication"
+      action: auto
+    - match: "dead_code"
+      action: auto
+    - match: "security_scan"
+      action: auto
+    - match: "pr_blast"
+      action: auto
+    - match: "code_map"
+      action: auto
+    - match: "schedule"
+      action: ask
+    - match: "subagent"
+      action: auto
+    - match: "agents_overview"
+      action: auto
+    - match: "agent_message"
+      action: auto
+    - match: "agent_peer_grant"
+      action: ask
+    - match: "team_seat"
+      action: auto
+    - match: "progress_report"
+      action: auto
+    - match: "agent_list"
+      action: auto
+    - match: "agent_status"
+      action: auto
+    - match: "wait"
+      action: auto
+    - match: "agent_result"
+      action: auto
+    - match: "agent_cancel"
+      action: auto
+    - match: "agent_approval"
+      action: auto
+    - match: "agent_lifecycle"
+      action: ask
+    - match: "work_overview"
+      action: auto
+    - match: "work_inspect"
+      action: auto
+    - match: "metrics"
+      action: auto
+    - match: "*"
+      action: auto

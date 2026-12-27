@@ -1,0 +1,44 @@
+.root {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  color: var(--st-color-fg);
+  font-family: var(--st-font-ui);
+}
+
+.virtuoso {
+  min-width: 0;
+  min-height: 0;
+}
+
+.item {
+  min-width: 0;
+  padding: var(--st-space-2) 0;
+}
+
+.compactItem {
+  padding: 0;
+}
+
+.header,
+.footer {
+  min-width: 0;
+  padding: var(--st-space-2) 0;
+  color: var(--st-color-muted);
+  font: var(--st-weight-medium) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.empty {
+  display: grid;
+  min-width: 0;
+  min-height: 100%;
+  place-items: center;
+  padding: var(--st-space-4);
+  color: var(--st-color-muted);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+  background: var(--st-surface-1);
+  font: var(--st-weight-medium) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}

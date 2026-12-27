@@ -1,0 +1,214 @@
+.diffContent {
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+}
+
+.diffBlock {
+  --edit-diff-add-line-bg: var(--diffBlob-additionLine-bgColor, #2ea04326);
+  --edit-diff-add-num-bg: var(--diffBlob-additionNum-bgColor, #3fb9504d);
+  --edit-diff-remove-line-bg: var(--diffBlob-deletionLine-bgColor, #f851491a);
+  --edit-diff-remove-num-bg: var(--diffBlob-deletionNum-bgColor, #f851494d);
+  padding: 0 0 var(--st-space-1);
+}
+
+.diffBlock:last-child {
+  border-bottom: 0;
+}
+
+.hunkHeader {
+  min-width: 0;
+  padding: var(--st-space-2xs) 0;
+  white-space: pre-wrap;
+  user-select: none;
+}
+
+.hunkFileButton,
+.hunkFileName {
+  all: unset;
+  color: var(--st-color-accent);
+  font-family: var(--st-font-mono);
+}
+
+.hunkFileButton {
+  display: inline-flex;
+  min-height: var(--st-control-h-sm);
+  align-items: center;
+  cursor: pointer;
+}
+
+.hunkFileButton:hover {
+  text-decoration: underline;
+}
+
+.hunkTitle {
+  color: inherit;
+  font-family: var(--st-font-mono);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.statsInline {
+  font-family: var(--st-font-mono);
+  font-size: 12px;
+  flex: 1 1 auto;
+}
+
+.added {
+  color: var(--st-color-success);
+}
+
+.removed {
+  color: var(--st-color-danger);
+  margin-left: var(--st-space-1);
+}
+
+.hunkActions {
+  margin-left: auto;
+}
+
+.hunkActionButton {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--st-control-h-sm);
+  height: var(--st-control-h-sm);
+  border-radius: var(--st-radius-ctl);
+  color: var(--st-color-muted);
+  cursor: pointer;
+  transition:
+    background var(--st-dur-fast) var(--st-ease-standard),
+    color var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.hunkActionButton:hover {
+  background: color-mix(in oklab, var(--st-surface-glass) 44%, transparent);
+  color: var(--st-color-fg);
+}
+
+.hunkActionButton:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: calc(-1 * var(--st-hairline));
+}
+
+.hunkActionButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hunkActionButton svg {
+  width: var(--st-icon-sm);
+  height: var(--st-icon-sm);
+}
+
+.diffLine {
+  display: flex;
+  min-width: 0;
+  font-size: var(--st-code-size, var(--st-text-1));
+  line-height: var(--st-line-1);
+}
+
+.lineNumber {
+  width: 40px;
+  min-width: 40px;
+  text-align: center;
+  padding: 0 var(--st-space-1);
+  color: var(--st-color-fg);
+  border-right: 1px solid var(--st-border);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.remove .lineNumber {
+  background-color: var(--edit-diff-remove-num-bg);
+}
+
+.add .lineNumber {
+  background-color: var(--edit-diff-add-num-bg);
+}
+
+.sign {
+  width: 16px;
+  min-width: 16px;
+  text-align: center;
+  flex-shrink: 0;
+  font-family: var(--default-font-family);
+  font-weight: var(--st-weight-semibold);
+}
+
+.lineContent {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: var(--st-space-2);
+  color: color-mix(in oklab, var(--st-color-fg) 90%, white 10%);
+  background: transparent;
+  font-family: var(--st-font-mono);
+  font-size: inherit;
+  line-height: inherit;
+  filter: brightness(1.18) saturate(1.04);
+}
+
+.context {
+  color: var(--st-color-fg);
+}
+
+.context .sign {
+  color: var(--st-color-fg);
+}
+
+.remove {
+  background-color: var(--edit-diff-remove-line-bg);
+}
+
+.remove .sign {
+  color: var(--diffBlob-deletionLine-fgColor, var(--st-color-fg));
+}
+
+.add {
+  background-color: var(--edit-diff-add-line-bg);
+}
+
+.add .sign {
+  color: var(--diffBlob-additionLine-fgColor, var(--st-color-fg));
+}
+
+.showMoreButton {
+  display: flex;
+  align-items: center;
+  min-height: var(--st-control-h-sm);
+  width: 100%;
+  min-width: 0;
+  padding: var(--st-space-1) 0;
+  color: var(--st-color-accent);
+  background: transparent;
+  border: 0;
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.showMoreButton:hover {
+  text-decoration: underline;
+}
+
+.fileList {
+  display: grid;
+  gap: var(--st-space-1);
+  min-width: 0;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .hunkActionButton:hover {
+    background: var(--st-surface-glass);
+  }
+}
+
+:global(.radix-themes[data-host="jetbrains"]) .hunkActionButton:hover {
+  background: var(--st-surface-glass);
+}

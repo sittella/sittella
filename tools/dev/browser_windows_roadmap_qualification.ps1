@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$engine = Join-Path $repo 'refact-agent/engine'
+$engine = Join-Path $repo 'sittella-agent/engine'
 $evidence = Join-Path $env:RUNNER_TEMP 'browser-windows-roadmap-evidence'
 New-Item -ItemType Directory -Force $evidence | Out-Null
 $owned = Join-Path $env:RUNNER_TEMP ('browser-roadmap-' + [guid]::NewGuid().ToString('N'))
@@ -63,7 +63,7 @@ function Capture-OwnedTree {
 function Fail([string]$message) { $script:failed = $true; $script:failures.Add($message); Write-Warning $message }
 function Write-ProfileLeftoversEvidence([object[]]$profiles) {
     $records = [System.Collections.Generic.List[object]]::new()
-    $engineRoot = [System.IO.Path]::GetFullPath((Join-Path $owned 'home/.cache/refact/named_browser_profiles')).TrimEnd('\','/')
+    $engineRoot = [System.IO.Path]::GetFullPath((Join-Path $owned 'home/.cache/sittella/named_browser_profiles')).TrimEnd('\','/')
     foreach ($profile in ($profiles | Select-Object -First 128)) {
         $record = [ordered]@{ FullName = $profile.FullName; name = $profile.Name; attributes = $null; classification = 'fixture_or_other'; children = @(); inspection_error = $null }
         try {
@@ -219,7 +219,7 @@ try {
     $dirty = @(git status --porcelain --untracked-files=no -- . ':!.cargo/config.toml')
     if ($dirty.Count -ne 0) { throw 'Tracked source is modified' }
     $pins = @('HEAD ' + $head)
-    $files = @(git ls-files -- refact-agent/engine tools/dev/browser_windows_roadmap_qualification.ps1 tools/dev/test_browser_windows_roadmap.ps1 .github/workflows/agent_engine_check.yml)
+    $files = @(git ls-files -- sittella-agent/engine tools/dev/browser_windows_roadmap_qualification.ps1 tools/dev/test_browser_windows_roadmap.ps1 .github/workflows/agent_engine_check.yml)
     foreach ($file in $files) {
         if (Test-Path -LiteralPath $file -PathType Leaf) { $pins += ((Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash + '  ' + $file) }
     }
@@ -232,11 +232,11 @@ try {
     $env:LIBCLANG_PATH = Join-Path $env:ProgramFiles 'LLVM/bin'
     if (-not (Test-Path (Join-Path $env:LIBCLANG_PATH 'libclang.dll'))) { throw 'LLVM libclang.dll missing' }
     $env:RUST_MIN_STACK = '67108864'
-    $env:REFACT_BROWSER_E2E = '1'
+    $env:SITTELLA_BROWSER_E2E = '1'
     Set-Location $engine
     # Same package set as the named test runs below; all default members' test harnesses do not fit the job.
-    Run-Logged 'precompile-browser-lib-tests' 'cargo' @('test','--locked','--profile','ci-test','-p','refact-integrations-rt','-p','refact-tools','--lib','--no-run')
-    Run-Logged 'precompile-engine' 'cargo' @('build','--locked','--profile','ci-test','--bin','refact-lsp')
+    Run-Logged 'precompile-browser-lib-tests' 'cargo' @('test','--locked','--profile','ci-test','-p','sittella-integrations-rt','-p','sittella-tools','--lib','--no-run')
+    Run-Logged 'precompile-engine' 'cargo' @('build','--locked','--profile','ci-test','--bin','sittella-lsp')
     # Isolate tests as well as worker; do not modify the hosted runner's real profile.
     if (-not $env:RUSTUP_HOME) { $env:RUSTUP_HOME = Join-Path $env:USERPROFILE '.rustup' }
     if (-not $env:CARGO_HOME) { $env:CARGO_HOME = Join-Path $env:USERPROFILE '.cargo' }
@@ -248,7 +248,7 @@ try {
     Write-KnownFolderEvidence 'after-isolation'
     Set-Location $engine
     Run-Logged 'python-version' 'python' @('--version')
-    Run-Logged 'windows-profiles' 'cargo' @('test','--locked','--profile','ci-test','-p','refact-browser','--lib','windows_profiles::tests','--','--nocapture','--test-threads=1') $true
+    Run-Logged 'windows-profiles' 'cargo' @('test','--locked','--profile','ci-test','-p','sittella-browser','--lib','windows_profiles::tests','--','--nocapture','--test-threads=1') $true
     Run-Logged 'vendor-transport' 'cargo' @('test','--locked','--profile','ci-test','-p','headless_chrome','--lib','transport::','--','--nocapture','--test-threads=1') $true
     Run-Logged 'vendor-launch-tracker' 'cargo' @('test','--locked','--profile','ci-test','-p','headless_chrome','--lib','launch_tracker','--','--nocapture','--test-threads=1') $true
     Run-Logged 'vendor-owned-process' 'cargo' @('test','--locked','--profile','ci-test','-p','headless_chrome','--lib','owned_process_','--','--nocapture','--test-threads=1') $true
@@ -256,11 +256,11 @@ try {
     'Launch-tracker spawned-child fault fixtures are Unix-only; Windows runs the missing-executable tracker test, owned-process tests, startup deadline test and real Chrome lifecycle.' | Set-Content -Encoding utf8 (Join-Path $evidence 'coverage-limitations.txt')
     try { $controlFailure = Invoke-PlainChromeControl $chrome } catch { $controlFailure = "$_" }
     if ($controlFailure) { Fail "Plain Chrome control: $controlFailure" }
-    Run-Logged 'named-sessions' 'cargo' @('test','--locked','--profile','ci-test','-p','refact-integrations-rt','-p','refact-tools','--lib','integrations::browser_runtime::named_sessions::tests','--','--include-ignored','--nocapture','--test-threads=1') $true
-    Run-Logged 'named-live-chrome' 'cargo' @('test','--locked','--profile','ci-test','-p','refact-integrations-rt','-p','refact-tools','--lib','live_named_children_are_isolated_and_generation_fenced','--','--include-ignored','--nocapture','--test-threads=1') $true
-    Run-Logged 'tool-chrome' 'cargo' @('test','--locked','--profile','ci-test','-p','refact-integrations-rt','-p','refact-tools','--lib','tools::tool_chrome::tests','--','--include-ignored','--nocapture','--test-threads=1') $true
-    Run-Logged 'build-engine' 'cargo' @('build','--locked','--profile','ci-test','--bin','refact-lsp')
-    $binary = (Resolve-Path 'target/ci-test/refact-lsp.exe').Path
+    Run-Logged 'named-sessions' 'cargo' @('test','--locked','--profile','ci-test','-p','sittella-integrations-rt','-p','sittella-tools','--lib','integrations::browser_runtime::named_sessions::tests','--','--include-ignored','--nocapture','--test-threads=1') $true
+    Run-Logged 'named-live-chrome' 'cargo' @('test','--locked','--profile','ci-test','-p','sittella-integrations-rt','-p','sittella-tools','--lib','live_named_children_are_isolated_and_generation_fenced','--','--include-ignored','--nocapture','--test-threads=1') $true
+    Run-Logged 'tool-chrome' 'cargo' @('test','--locked','--profile','ci-test','-p','sittella-integrations-rt','-p','sittella-tools','--lib','tools::tool_chrome::tests','--','--include-ignored','--nocapture','--test-threads=1') $true
+    Run-Logged 'build-engine' 'cargo' @('build','--locked','--profile','ci-test','--bin','sittella-lsp')
+    $binary = (Resolve-Path 'target/ci-test/sittella-lsp.exe').Path
     $hash = (Get-FileHash -Algorithm SHA256 $binary).Hash
     "binary_sha256 $hash`nchrome $chrome`nchrome_sha256 $((Get-FileHash -Algorithm SHA256 $chrome).Hash)" | Set-Content -Encoding utf8 (Join-Path $evidence 'runtime-pins.txt')
     if (Get-NetTCPConnection -LocalPort 18991 -State Listen -ErrorAction SilentlyContinue) { throw 'Port 18991 already occupied; refusing to contact it' }

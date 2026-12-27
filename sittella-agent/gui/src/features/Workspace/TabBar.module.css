@@ -1,0 +1,211 @@
+.tabBar {
+  composes: strip from "../../components/ui/Tabs/TabAppearance.module.css";
+
+  --tab-min-w: 96px;
+
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  color: var(--st-color-fg);
+}
+
+.toolbarTabBar {
+  flex: 1 1 auto;
+  padding: 0;
+}
+
+:global(.radix-themes[data-host="jetbrains"]).tabBar {
+  backdrop-filter: none;
+}
+
+.scrollArea {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.scrollArea::-webkit-scrollbar {
+  display: none;
+}
+
+.toolbarTabBar .scrollArea {
+  align-items: center;
+  height: 100%;
+}
+
+.dockToggle {
+  flex: 0 0 auto;
+  margin-inline-end: var(--st-space-1);
+}
+
+.tabList {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 0;
+  min-width: min-content;
+  min-height: var(--st-control-h);
+}
+
+.toolbarTabBar .tabList {
+  min-height: var(--st-control-h);
+}
+
+.tabWrap {
+  composes: item from "../../components/ui/Tabs/TabAppearance.module.css";
+  padding: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 calc(var(--st-nav-w-min) + var(--st-space-3));
+  min-width: var(--tab-min-w);
+  max-width: calc(var(--st-nav-w) + var(--st-space-6) + var(--st-space-2));
+  min-height: var(--st-control-h);
+  opacity: var(--st-motion-opacity-visible);
+  transform: translateX(var(--st-motion-distance-none))
+    scale(var(--st-motion-scale-active));
+  transform-origin: center bottom;
+}
+
+.toolbarTabBar .tabWrap {
+  flex-basis: calc(var(--st-nav-w-min) - var(--st-space-6));
+  max-width: var(--st-nav-w);
+}
+
+.tabWrapDragging {
+  opacity: var(--st-motion-opacity-muted);
+  transform: translateX(var(--st-motion-distance-none))
+    scale(var(--st-motion-scale-enter));
+}
+
+.tabWrapDropTarget {
+  transform: translateX(var(--st-motion-distance-sm))
+    scale(var(--st-motion-scale-active));
+}
+
+.tabWrapClosing {
+  opacity: var(--st-motion-opacity-hidden);
+  pointer-events: none;
+  transform: translateX(calc(-1 * var(--st-motion-distance-sm)))
+    scale(var(--st-motion-scale-enter));
+}
+
+.tabButton {
+  composes: action from "../../components/ui/Tabs/TabAppearance.module.css";
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: var(--st-space-1);
+  padding: 0 calc(var(--st-control-h-sm) + var(--st-space-1)) 0
+    var(--st-space-2);
+  color: inherit;
+}
+
+.tabWrap .tabButton:hover:not(:disabled) {
+  background: transparent;
+}
+
+.tabWrapDropTarget {
+  background: var(--st-color-accent-soft);
+}
+
+.tabWrapActive {
+  composes: active from "../../components/ui/Tabs/TabAppearance.module.css";
+}
+
+.tabStatus {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.groupBadge,
+.kindBadge,
+.notificationBadge {
+  flex: 0 0 auto;
+}
+
+.groupBadge {
+  animation: st-group-badge-pulse var(--st-dur-slow) var(--st-ease-standard)
+    both;
+}
+
+.tabTitle {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}
+
+.tabClose {
+  composes: action close from "../../components/ui/Tabs/TabAppearance.module.css";
+  position: absolute;
+  inset-inline-end: var(--st-space-1);
+  width: var(--st-control-h-sm);
+  height: var(--st-control-h-sm);
+  padding: 0;
+}
+
+.tabWrap:hover .tabClose,
+.tabWrap:focus-within .tabClose {
+  opacity: var(--st-motion-opacity-visible);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabWrap {
+    transition:
+      opacity var(--st-dur-fast) var(--st-ease-standard),
+      transform var(--st-dur-fast) var(--st-ease-standard);
+  }
+
+  .tabButton,
+  .tabClose {
+    transition:
+      background var(--st-dur-fast) var(--st-ease-standard),
+      border-color var(--st-dur-fast) var(--st-ease-standard),
+      color var(--st-dur-fast) var(--st-ease-standard),
+      opacity var(--st-dur-fast) var(--st-ease-standard);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabWrap,
+  .tabButton,
+  .tabClose,
+  .groupBadge {
+    animation: none;
+    transition: none;
+  }
+
+  .tabWrapDragging,
+  .tabWrapDropTarget,
+  .tabWrapClosing {
+    opacity: var(--st-motion-opacity-visible);
+    transform: translateX(var(--st-motion-distance-none))
+      scale(var(--st-motion-scale-active));
+  }
+}
+
+@keyframes st-group-badge-pulse {
+  0% {
+    opacity: var(--st-motion-opacity-soft);
+    transform: scale(var(--st-motion-scale-enter));
+  }
+
+  50% {
+    opacity: var(--st-motion-opacity-visible);
+    transform: scale(var(--st-motion-scale-emphasis));
+  }
+
+  100% {
+    opacity: var(--st-motion-opacity-visible);
+    transform: scale(var(--st-motion-scale-active));
+  }
+}

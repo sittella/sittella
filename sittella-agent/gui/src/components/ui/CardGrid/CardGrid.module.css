@@ -1,0 +1,18 @@
+.grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--st-cardgrid-min)), 1fr)
+  );
+  gap: var(--st-section-gap);
+}
+
+.regular {
+  --st-cardgrid-min: 280px;
+}
+
+.dense {
+  --st-cardgrid-min: 240px;
+}

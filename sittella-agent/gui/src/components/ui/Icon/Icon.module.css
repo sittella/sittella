@@ -1,0 +1,49 @@
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  color: var(--st-color-fg);
+  vertical-align: middle;
+}
+
+.size-sm {
+  width: var(--st-icon-sm);
+  height: var(--st-icon-sm);
+}
+
+.size-md {
+  width: var(--st-icon);
+  height: var(--st-icon);
+}
+
+.size-lg {
+  width: var(--st-icon-lg);
+  height: var(--st-icon-lg);
+}
+
+.tone-default {
+  color: var(--st-color-fg);
+}
+
+.tone-muted {
+  color: var(--st-color-muted);
+}
+
+.tone-faint {
+  color: var(--st-color-faint);
+}
+
+.tone-accent {
+  color: var(--st-color-accent);
+}
+
+.tone-success {
+  color: var(--st-color-success);
+}
+
+.tone-warning {
+  color: var(--st-color-warning);
+}
+
+.tone-danger {
+  color: var(--st-color-danger);
+}

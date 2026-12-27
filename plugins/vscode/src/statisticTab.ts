@@ -4,7 +4,7 @@
 import * as vscode from "vscode";
 // import {
 //     EVENT_NAMES_TO_STATISTIC,
-//   } from "refact-chat-js/dist/events";
+//   } from "sittella-chat-js/dist/events";
 import * as fetchAPI from "./fetchAPI";
 import { v4 as uuidv4 } from "uuid";
 
@@ -52,11 +52,11 @@ export class StatisticTab {
     ): string {
         const nonce = uuidv4();
         const scriptUri = webview.asWebviewUri(
-            vscode.Uri.joinPath(extensionUri, "node_modules", "refact-chat-js", "dist", "chat", "index.umd.cjs")
+            vscode.Uri.joinPath(extensionUri, "node_modules", "sittella-chat-js", "dist", "chat", "index.umd.cjs")
         );
 
         const styleMainUri = webview.asWebviewUri(
-            vscode.Uri.joinPath(extensionUri, "node_modules", "refact-chat-js", "dist", "chat", "style.css")
+            vscode.Uri.joinPath(extensionUri, "node_modules", "sittella-chat-js", "dist", "chat", "style.css")
         );
 
         const styleOverride = webview.asWebviewUri(
@@ -75,18 +75,18 @@ export class StatisticTab {
                 <meta http-equiv="Content-Security-Policy" script-src 'nonce-${nonce}'; style-src-attr 'sha256-tQhKwS01F0Bsw/EwspVgMAqfidY8gpn/+DKLIxQ65hg=' 'unsafe-hashes';">
                 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 
-                <title>Refact.ai Chat</title>
+                <title>Sittella Chat</title>
                 <link href="${styleMainUri}" rel="stylesheet">
                 <link href="${styleOverride}" rel="stylesheet">
             </head>
             <body>
-                <div id="refact-statistic"></div>
+                <div id="sittella-statistic"></div>
                 <script nonce="${nonce}" src="${scriptUri}"></script>
 
                 <script nonce="${nonce}">
                 window.onload = function() {
-                    const root = document.getElementById("refact-statistic")
-                    RefactChat.renderStatistic(root, {host: "vscode", tabbed: ${isTab}})
+                    const root = document.getElementById("sittella-statistic")
+                    SittellaChat.renderStatistic(root, {host: "vscode", tabbed: ${isTab}})
                 }
                 </script>
             </body>

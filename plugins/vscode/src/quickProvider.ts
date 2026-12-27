@@ -3,7 +3,7 @@ import * as path from 'path';
 import { ToolboxCommand } from "./launchRust";
 import {
     setInputValue,
-} from "refact-chat-js/dist/events";
+} from "sittella-chat-js/dist/events";
 
 type PlainTextMessage = {
     role: 'system';
@@ -27,8 +27,8 @@ export class QuickActionProvider implements vscode.CodeActionProvider {
         context: vscode.CodeActionContext,
         token: vscode.CancellationToken
     ): vscode.ProviderResult<(vscode.CodeAction | vscode.Command)[]> {
-        // Create new instances of Refact.ai actions
-        const refactActions = QuickActionProvider.actions.map(action => {
+        // Create new instances of Sittella actions
+        const sittellaActions = QuickActionProvider.actions.map(action => {
             const newAction = new vscode.CodeAction(action.title, action.kind);
             if (action.command) {
                 const diagnosticRange = context.diagnostics[0]?.range || range;
@@ -48,7 +48,7 @@ export class QuickActionProvider implements vscode.CodeActionProvider {
             return newAction;
         });
 
-        return refactActions;
+        return sittellaActions;
     }
 
     public static updateActions = async (toolboxCommands: Record<string, ToolboxCommand>) => {
@@ -56,13 +56,13 @@ export class QuickActionProvider implements vscode.CodeActionProvider {
             if(id === 'help') { return; }
             let action;
             if(id === 'bugs') {
-                action = new vscode.CodeAction('Refact.ai: ' + command.description, vscode.CodeActionKind.QuickFix);
+                action = new vscode.CodeAction('Sittella: ' + command.description, vscode.CodeActionKind.QuickFix);
             } else {
-                action = new vscode.CodeAction('Refact.ai: ' + command.description, vscode.CodeActionKind.RefactorRewrite);
+                action = new vscode.CodeAction('Sittella: ' + command.description, vscode.CodeActionKind.RefactorRewrite);
             }
             action.command = {
-                command: 'refactcmd.' + id,
-                title: 'Refact.ai: ' + command.description,
+                command: 'sittellacmd.' + id,
+                title: 'Sittella: ' + command.description,
                 arguments: [id, command]
             };
             return action;
@@ -156,7 +156,7 @@ export class QuickActionProvider implements vscode.CodeActionProvider {
                 .replace("%CODE_SELECTION%", codeSnippet + "\n")
         )).join("\n");
 
-        vscode.commands.executeCommand("refactaicmd.callChat");
+        vscode.commands.executeCommand("sittellacmd.callChat");
         this.sendQuickActionToChat(messageBlock);
     }
 }

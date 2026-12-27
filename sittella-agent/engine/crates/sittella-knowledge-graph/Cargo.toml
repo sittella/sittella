@@ -1,0 +1,17 @@
+[package]
+name = "sittella-knowledge-graph"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-core = { path = "../sittella-core" }
+
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+petgraph.workspace = true
+walkdir.workspace = true
+chrono.workspace = true

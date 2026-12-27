@@ -1,6 +1,6 @@
-export type RefactBackendConnectionStatus = "connecting" | "starting" | "installing" | "ready" | "failed";
+export type SittellaBackendConnectionStatus = "connecting" | "starting" | "installing" | "ready" | "failed";
 
-export type RefactConnectionIssue = {
+export type SittellaConnectionIssue = {
     code: "workspace_required" | "workspace_busy" | "engine_start_failed";
     stage?: "engine_resolution" | "daemon_start" | "project_open" | "lsp_attach" | "health_check";
     holderPid?: number;
@@ -9,21 +9,21 @@ export type RefactConnectionIssue = {
 
 export class WorkspaceRequiredError extends Error {
     constructor() {
-        super("Open a workspace folder before starting Refact.");
+        super("Open a workspace folder before starting Sittella.");
     }
 }
 
-export type RefactBackendConfig = {
+export type SittellaBackendConfig = {
     backendReady: boolean;
-    connectionStatus: RefactBackendConnectionStatus;
-    connectionIssue: RefactConnectionIssue | null;
+    connectionStatus: SittellaBackendConnectionStatus;
+    connectionIssue: SittellaConnectionIssue | null;
 };
 
-export function backendReadyForStatus(status: RefactBackendConnectionStatus): boolean {
+export function backendReadyForStatus(status: SittellaBackendConnectionStatus): boolean {
     return status === "ready";
 }
 
-export function backendConfigForStatus(status: RefactBackendConnectionStatus, issue: RefactConnectionIssue | null = null): RefactBackendConfig {
+export function backendConfigForStatus(status: SittellaBackendConnectionStatus, issue: SittellaConnectionIssue | null = null): SittellaBackendConfig {
     return {
         backendReady: backendReadyForStatus(status),
         connectionStatus: status,
@@ -31,35 +31,35 @@ export function backendConfigForStatus(status: RefactBackendConnectionStatus, is
     };
 }
 
-export function effectiveLspPortForStatus(port: number, status: RefactBackendConnectionStatus): number {
+export function effectiveLspPortForStatus(port: number, status: SittellaBackendConnectionStatus): number {
     return backendReadyForStatus(status) && Number.isFinite(port) && port > 0 ? port : 0;
 }
 
 
-export function backendStatusLabel(status: RefactBackendConnectionStatus): string {
+export function backendStatusLabel(status: SittellaBackendConnectionStatus): string {
     switch (status) {
         case "connecting":
-            return "Connecting to Refact";
+            return "Connecting to Sittella";
         case "starting":
-            return "Starting Refact engine";
+            return "Starting Sittella engine";
         case "installing":
-            return "Installing Refact engine";
+            return "Installing Sittella engine";
         case "ready":
-            return "Refact engine ready";
+            return "Sittella engine ready";
         case "failed":
-            return "Refact engine failed";
+            return "Sittella engine failed";
     }
 }
 
-export function connectionIssueDescription(issue: RefactConnectionIssue): string {
-    if (issue.code === "workspace_required") { return "Open a workspace folder before starting Refact."; }
-    if (issue.code === "workspace_busy") { return "This workspace is already in use by another Refact engine."; }
+export function connectionIssueDescription(issue: SittellaConnectionIssue): string {
+    if (issue.code === "workspace_required") { return "Open a workspace folder before starting Sittella."; }
+    if (issue.code === "workspace_busy") { return "This workspace is already in use by another Sittella engine."; }
     switch (issue.stage) {
-        case "engine_resolution": return "Refact engine resolution failed.";
-        case "daemon_start": return "Refact daemon startup failed.";
-        case "project_open": return "Refact could not open the workspace.";
-        case "lsp_attach": return "Refact language service connection failed.";
-        case "health_check": return "Refact engine health check failed.";
-        default: return "Refact engine startup failed.";
+        case "engine_resolution": return "Sittella engine resolution failed.";
+        case "daemon_start": return "Sittella daemon startup failed.";
+        case "project_open": return "Sittella could not open the workspace.";
+        case "lsp_attach": return "Sittella language service connection failed.";
+        case "health_check": return "Sittella engine health check failed.";
+        default: return "Sittella engine startup failed.";
     }
 }

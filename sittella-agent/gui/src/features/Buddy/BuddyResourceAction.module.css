@@ -1,0 +1,37 @@
+.action {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-2);
+  overflow-wrap: anywhere;
+}
+
+.action dd {
+  margin-inline-start: var(--st-space-3);
+}
+
+.preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+}
+
+.action p,
+.action dl {
+  margin: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line-2)
+    var(--st-font-ui);
+}
+
+.label {
+  margin: 0;
+  color: var(--st-color-muted);
+  font: var(--st-weight-semibold) var(--st-text-1) / var(--st-line-1)
+    var(--st-font-ui);
+}

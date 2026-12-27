@@ -1,0 +1,137 @@
+.ToolConfirmationCard {
+  width: 100%;
+  flex-shrink: 0;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.ToolConfirmationCard.ToolConfirmationCard {
+  padding: var(--st-panel-pad);
+  border-color: var(--st-border);
+  background: var(--st-surface-glass);
+  box-shadow: var(--st-elev-panel);
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+.ToolConfirmationLayout {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--st-space-4);
+}
+
+.ToolConfirmationContent {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-direction: column;
+  gap: var(--st-space-3);
+}
+
+.ToolConfirmationHeading {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+  color: var(--st-color-fg);
+  font-size: var(--st-text-3);
+  font-weight: var(--st-weight-semibold);
+  line-height: var(--st-line-3);
+}
+
+.ToolConfirmationText {
+  max-width: 100%;
+  margin: 0;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-4);
+  line-height: var(--st-line-4);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Bounded so that no command leaves the screen with the buttons in reach. */
+.ToolList {
+  display: flex;
+  min-width: 0;
+  max-height: 40dvh;
+  flex-direction: column;
+  gap: var(--st-space-2);
+  overflow-y: auto;
+}
+
+.ToolItem {
+  display: flex;
+  min-width: 0;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--st-space-1);
+}
+
+.ToolItemHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+.IntegrationHint {
+  margin: var(--st-space-3) 0 0;
+  font-size: var(--st-text-1);
+}
+
+.ActionRow,
+.PatchActionRow,
+.PrimaryActions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+.ActionRow {
+  justify-content: flex-start;
+}
+
+.PatchActionRow {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.CacheGuardScroll {
+  width: 100%;
+  max-height: var(--st-overlay-popover-max);
+  overflow-y: auto;
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+  background: var(--st-surface-glass);
+  box-shadow: var(--st-elev-panel);
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+.CacheGuardDiff {
+  composes: scrollbarThin from "../shared/scrollbar.module.css";
+  min-width: max-content;
+  margin: 0;
+  padding: var(--st-space-3);
+  color: var(--st-color-fg);
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-2);
+  line-height: var(--st-line-2);
+  white-space: pre;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ToolConfirmationCard.ToolConfirmationCard,
+  .CacheGuardScroll {
+    backdrop-filter: none;
+  }
+}
+
+:global(.radix-themes[data-host="jetbrains"])
+  .ToolConfirmationCard.ToolConfirmationCard,
+:global(.radix-themes[data-host="jetbrains"]) .CacheGuardScroll {
+  backdrop-filter: none;
+}

@@ -1,0 +1,242 @@
+.root {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.stickyAlerts {
+  position: sticky;
+  top: 0;
+  z-index: var(--st-z-base);
+  margin-bottom: var(--st-space-2);
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  padding: var(--st-space-2);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+  color: var(--st-color-warning);
+  background: var(--st-surface-1);
+}
+
+.alertDanger {
+  color: var(--st-color-danger);
+}
+
+.tabsList,
+.filters,
+.actions,
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+.tabsList {
+  padding-bottom: var(--st-space-1);
+}
+
+.filters {
+  padding: var(--st-space-1) 0;
+}
+
+.filterGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-1);
+  min-width: 0;
+}
+
+.filterLabel,
+.cellLabel,
+.detailLabel {
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--st-space-2);
+}
+
+.agentCard {
+  min-width: 0;
+  padding: var(--st-space-2) 0;
+  border-bottom: var(--st-hairline) solid var(--st-border);
+}
+
+.agentCardHeader,
+.cardTitleRow,
+.stateRow,
+.cardMetaGrid,
+.detailBlock,
+.commandPreview {
+  min-width: 0;
+}
+
+.agentCardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--st-space-2);
+  padding-inline: var(--st-space-2);
+}
+
+.cardTitleRow,
+.stateRow {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.cardTitleRow {
+  flex-wrap: wrap;
+}
+
+.cardTitle {
+  color: var(--st-color-fg);
+  font-size: var(--st-text-3);
+  font-weight: var(--st-weight-semibold);
+  line-height: var(--st-line-3);
+}
+
+.cardLink {
+  color: var(--st-color-accent);
+  text-decoration: none;
+}
+
+.cardLink:hover {
+  text-decoration: underline;
+}
+
+.titleCell,
+.cellValue {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titleCell {
+  margin-top: var(--st-space-1);
+  color: var(--st-color-muted);
+  font-size: var(--st-text-2);
+}
+
+.stateText {
+  color: var(--st-color-muted);
+  font-size: var(--st-text-2);
+  font-weight: var(--st-weight-semibold);
+  line-height: var(--st-line-2);
+}
+
+.stateRunning {
+  color: var(--st-color-accent);
+}
+
+.stateStuck,
+.statePaused {
+  color: var(--st-color-warning);
+}
+
+.stateFailed {
+  color: var(--st-color-danger);
+}
+
+.stateDone {
+  color: var(--st-color-success);
+}
+
+.cardMetaGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--st-space-2);
+  margin-top: var(--st-space-2);
+  padding-inline: var(--st-space-2);
+}
+
+.cellValue {
+  display: block;
+  color: var(--st-color-fg);
+  font-size: var(--st-text-2);
+}
+
+.actions {
+  justify-content: flex-end;
+  margin-top: var(--st-space-2);
+  padding-inline: var(--st-space-2);
+}
+
+.details {
+  display: grid;
+  gap: var(--st-space-2);
+  margin-top: var(--st-space-2);
+  padding: var(--st-space-2) var(--st-space-2) 0;
+  border-top: var(--st-hairline) solid var(--st-border);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.detailValue {
+  color: var(--st-color-fg);
+  font-size: var(--st-text-2);
+  line-height: var(--st-line-2);
+}
+
+.mutedValue {
+  color: var(--st-color-muted);
+}
+
+.emptyState {
+  padding: var(--st-space-3) 0;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-2);
+}
+
+.dialogContent {
+  max-width: min(520px, calc(100vw - 2 * var(--st-space-3)));
+}
+
+.dialogInput {
+  min-height: 120px;
+}
+
+.commandPreview {
+  margin-top: var(--st-space-3);
+  padding: var(--st-space-2);
+  border-radius: var(--st-radius-ctl);
+  background: var(--st-surface-1);
+  color: var(--st-color-fg);
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.dialogActions {
+  justify-content: flex-end;
+  margin-top: var(--st-space-3);
+}
+
+@media (max-width: 360px) {
+  .agentCardHeader {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cardMetaGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .actions,
+  .dialogActions {
+    justify-content: flex-start;
+  }
+}

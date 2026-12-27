@@ -1,0 +1,244 @@
+.root {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  padding: var(--st-panel-pad);
+  overflow: hidden;
+}
+
+.header {
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.filters {
+  flex-shrink: 0;
+  padding: var(--st-panel-pad);
+}
+
+.filterRow {
+  min-width: 0;
+}
+
+.filterControl {
+  width: min(180px, 100%);
+  min-width: min(140px, 100%);
+}
+
+.errorState {
+  flex-shrink: 0;
+}
+
+.list {
+  composes: scrollbarThin from "../../../components/shared/scrollbar.module.css";
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-right: var(--st-space-1);
+}
+
+.list > * {
+  flex-shrink: 0;
+}
+
+.loadingState,
+.inlineLoading {
+  display: flex;
+  justify-content: center;
+  padding: var(--st-space-4);
+}
+
+.inlineLoading {
+  padding: var(--st-space-2);
+}
+
+.row {
+  padding: var(--st-panel-pad);
+  cursor: pointer;
+  transition:
+    background-color var(--st-dur-fast) var(--st-ease-standard),
+    border-color var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.row:hover {
+  background: var(--st-surface-1);
+}
+
+.rowPinned {
+  box-shadow: inset 2px 0 0 var(--st-color-warning);
+}
+
+.rowTop {
+  min-width: 0;
+}
+
+.rowHeader {
+  flex: 1;
+  min-width: 0;
+}
+
+.rowTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowControls {
+  flex-shrink: 0;
+}
+
+.rowIconButton {
+  color: var(--st-color-muted);
+}
+
+.rowIconButton:hover:not(:disabled) {
+  color: var(--st-color-accent);
+}
+
+.iconButtonPinned {
+  color: var(--st-color-warning);
+}
+
+.dangerIcon:hover:not(:disabled) {
+  color: var(--st-color-danger);
+}
+
+.confirmPopover {
+  width: min(220px, calc(100vw - 2 * var(--st-space-3)));
+}
+
+.content {
+  composes: scrollbarThin from "../../../components/shared/scrollbar.module.css";
+  max-height: 320px;
+  min-width: 0;
+  margin-top: var(--st-space-3);
+  padding-top: var(--st-space-3);
+  overflow: auto;
+  border-top: var(--st-hairline) solid var(--st-border);
+}
+
+.emptyState {
+  padding: var(--st-space-6) var(--st-space-3);
+  color: var(--st-color-muted);
+  text-align: center;
+}
+
+.mutedText {
+  color: var(--st-color-muted);
+}
+
+.editorDialog,
+.historyDialog {
+  width: min(100%, calc(100vw - 2 * var(--st-space-3)));
+}
+
+.editorForm {
+  min-width: 0;
+}
+
+.conflictNotice {
+  min-width: 0;
+  padding: var(--st-space-3);
+  border: var(--st-hairline) solid var(--st-color-warning);
+  border-radius: var(--st-radius-ctl);
+}
+
+.editorTextarea {
+  min-height: 260px;
+  resize: vertical;
+}
+
+.historyBody {
+  min-width: 0;
+  min-height: 360px;
+}
+
+.historyList {
+  composes: scrollbarThin from "../../../components/shared/scrollbar.module.css";
+  flex: 0 0 220px;
+  max-height: 420px;
+  min-width: 0;
+  overflow: auto;
+  padding-right: var(--st-space-1);
+}
+
+.historyVersionButton {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--st-space-1);
+  padding: var(--st-space-2);
+  border: var(--st-hairline) solid transparent;
+  border-radius: var(--st-radius-ctl);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.historyVersionButton:hover {
+  background: var(--st-surface-1);
+}
+
+.historyVersionButton:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: var(--st-hairline);
+}
+
+.historyVersionButtonActive {
+  border-color: var(--st-color-accent);
+  background: var(--st-color-accent-soft);
+  color: var(--st-color-accent);
+}
+
+.historyContent {
+  composes: scrollbarThin from "../../../components/shared/scrollbar.module.css";
+  flex: 1;
+  min-width: 0;
+  max-height: 420px;
+  overflow: auto;
+  padding: var(--st-space-3);
+}
+
+@media (max-width: 640px) {
+  .root {
+    padding: var(--st-panel-pad-compact);
+  }
+
+  .filters,
+  .row {
+    padding: var(--st-panel-pad-compact);
+  }
+
+  .rowTop,
+  .historyBody {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filterControl {
+    width: 100%;
+  }
+
+  .rowControls {
+    align-self: flex-start;
+  }
+
+  .historyList,
+  .historyContent {
+    flex: none;
+    max-height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .historyVersionButton {
+    transition: none;
+  }
+}

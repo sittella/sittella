@@ -1,0 +1,37 @@
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-1);
+  margin-bottom: var(--st-space-2);
+  padding: var(--st-space-2) var(--st-space-3);
+  border: var(--st-hairline) solid var(--st-color-danger);
+  border-radius: var(--st-radius-card);
+  background: var(--st-surface-glass);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-1);
+}
+
+.detail {
+  color: var(--st-color-muted);
+  overflow-wrap: anywhere;
+}
+
+.command {
+  overflow-wrap: anywhere;
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-1);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+.error {
+  color: var(--st-color-danger);
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="sittella-gui-subscribe" content="1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>Sittella Chat</title>
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="/dist/chat/style.css" />
+    <style>
+      [data-chat-boot] {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color-scheme: light dark;
+        background: var(--st-bg, Canvas);
+        color: var(--st-color-fg, CanvasText);
+        font: menu;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        [data-chat-boot] {
+          animation: chat-boot-pulse 1s ease-in-out infinite alternate;
+        }
+        @keyframes chat-boot-pulse {
+          to {
+            color: color-mix(in srgb, currentColor 55%, transparent);
+          }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="sittella-chat">
+      <div data-chat-boot role="status" aria-busy="true">Loading chat…</div>
+    </div>
+    <script>
+      (function () {
+        const port =
+          Number(window.location.port) ||
+          (window.location.protocol === "https:" ? 443 : 80);
+        try {
+          window.localStorage.removeItem("lspUrl");
+        } catch (_error) {}
+
+        const engineOriginCandidates =
+          /*__SITTELLA_ORIGIN_CANDIDATES__*/ window.__SITTELLA_ENGINE_ORIGIN_CANDIDATES__ || [];
+        window.__SITTELLA_ENGINE_ORIGIN_CANDIDATES__ = Array.isArray(engineOriginCandidates)
+          ? engineOriginCandidates
+          : [];
+
+        const initialState = {
+          config: {
+            host: "web",
+            lspUrl: "",
+            lspPort: port,
+            apiKey: null,
+            engineServed: true,
+            shiftEnterToSubmit: false,
+            themeProps: {
+              appearance: "dark",
+            },
+            features: {
+              statistics: true,
+              ast: true,
+              images: true,
+            },
+          },
+        };
+
+        window.__INITIAL_STATE__ = initialState;
+        const bootstrapConfig = window.__SITTELLA_BOOTSTRAP_CONFIG__ || {};
+
+        window.addEventListener("load", function () {
+          const root = document.getElementById("sittella-chat");
+          if (!root) return;
+
+          if (!window.SittellaChat || typeof window.SittellaChat.render !== "function") {
+            root.textContent = "Sittella GUI bundle failed to load.";
+            return;
+          }
+
+          window.SittellaChat.render(root, {
+            ...initialState.config,
+            ...bootstrapConfig,
+          });
+        });
+      })();
+    </script>
+    <script src="/dist/chat/index.umd.cjs"></script>
+  </body>
+</html>

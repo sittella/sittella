@@ -1,0 +1,389 @@
+import type { FC } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  ChangeEvent,
+  useMemo,
+} from "react";
+import isEqual from "lodash.isequal";
+import { Button, Dialog } from "../../../../../components/ui";
+import styles from "../ModelCard.module.css";
+
+import {
+  useGetModelConfiguration,
+  useGetModelDefaults,
+} from "../../../../../hooks/useModelsQuery";
+
+import { FormField } from "./FormField";
+import { CapabilityBadge } from "./CapabilityBadge";
+
+import type {
+  CodeChatModel,
+  Model,
+  ModelType,
+  SimplifiedModel,
+} from "../../../../../services/sittella";
+
+import { useEffectOnce } from "../../../../../hooks";
+
+export type ModelCardPopupProps = {
+  minifiedModel?: SimplifiedModel;
+  isOpen: boolean;
+  isSaving: boolean;
+  setIsOpen: (state: boolean) => void;
+  onSave: (model: Model) => Promise<boolean>;
+  onUpdate: ({
+    model,
+    oldModel,
+  }: {
+    model: Model;
+    oldModel: SimplifiedModel;
+  }) => Promise<boolean>;
+  modelName: string;
+  modelType: ModelType;
+  providerName: string;
+  currentModelNames: string[];
+  newModelCreation?: boolean;
+  isRemovable?: boolean;
+};
+
+export const ModelCardPopup: FC<ModelCardPopupProps> = ({
+  isOpen,
+  isSaving,
+  setIsOpen,
+  onSave,
+  onUpdate,
+  modelName,
+  modelType,
+  providerName,
+  minifiedModel,
+  currentModelNames,
+  newModelCreation = false,
+  isRemovable = false,
+}) => {
+  const {
+    data: configuredModelData,
+    isSuccess: _isConfiguredModelDataLoaded,
+    currentData: configuredModelCurrentData,
+  } = useGetModelConfiguration({
+    modelName,
+    modelType,
+    providerName,
+  });
+
+  const { data: defaultModelData, isSuccess: isDefaultModelDataLoaded } =
+    useGetModelDefaults({
+      modelType,
+      providerName,
+    });
+  const [editedModelData, setEditedModelData] = useState<Model | undefined>(
+    configuredModelData,
+  );
+
+  const areDefaultsUnavailable = useMemo(() => {
+    const dataToCompare = {
+      ...editedModelData,
+      name: "",
+    };
+    return isEqual(defaultModelData, dataToCompare);
+  }, [defaultModelData, editedModelData]);
+
+  const isSavingDisabled = useMemo(() => {
+    if (!editedModelData?.name) {
+      return true;
+    }
+    const isNameTaken = currentModelNames.some(
+      (existingName) =>
+        existingName === editedModelData.name && existingName !== modelName,
+    );
+    const REQUIRED_FIELD_KEYS = ["tokenizer", "n_ctx"];
+
+    const someFieldsNotFilled = Object.entries(editedModelData).some(
+      ([key, value]) => {
+        if (REQUIRED_FIELD_KEYS.includes(key)) {
+          if (!value) return true;
+        }
+
+        return false;
+      },
+    );
+
+    if (isNameTaken) return true;
+
+    return isEqual(configuredModelData, editedModelData) || someFieldsNotFilled;
+  }, [configuredModelData, editedModelData, currentModelNames, modelName]);
+
+  useEffect(() => {
+    if (isOpen) {
+      if (configuredModelData) {
+        setEditedModelData((prev) => {
+          if (isEqual(prev, configuredModelCurrentData)) return prev;
+          return configuredModelData;
+        });
+        return;
+      }
+      setEditedModelData(defaultModelData);
+    }
+  }, [
+    isOpen,
+    configuredModelData,
+    configuredModelCurrentData,
+    defaultModelData,
+    newModelCreation,
+    modelType,
+  ]);
+
+  useEffectOnce(() => {
+    return () => {
+      setEditedModelData(undefined);
+    };
+  });
+
+  const handleSetDefaultModelData = useCallback(() => {
+    if (!isDefaultModelDataLoaded) return;
+    const updatedData = {
+      ...defaultModelData,
+      name: newModelCreation ? defaultModelData.name : modelName,
+    };
+    setEditedModelData(updatedData);
+  }, [isDefaultModelDataLoaded, newModelCreation, modelName, defaultModelData]);
+
+  const handleSave = useCallback(async () => {
+    if (!isOpen || !editedModelData) return;
+
+    let isSuccess: boolean;
+
+    if (minifiedModel && minifiedModel.name !== editedModelData.name) {
+      isSuccess = await onUpdate({
+        model: editedModelData,
+        oldModel: minifiedModel,
+      });
+    } else {
+      isSuccess = await onSave(editedModelData);
+    }
+    if (!isSuccess) return;
+
+    setTimeout(() => setIsOpen(false), 0);
+  }, [isOpen, editedModelData, minifiedModel, setIsOpen, onSave, onUpdate]);
+
+  const handleCancel = useCallback(() => {
+    setTimeout(() => setIsOpen(false), 0);
+  }, [setIsOpen]);
+
+  const handleDialogChange = useCallback(
+    (open: boolean) => {
+      setIsOpen(open);
+    },
+    [setIsOpen],
+  );
+
+  const getValueByType = (value: string, valueType: string) => {
+    if (valueType === "string") return value;
+    if (valueType === "number") return parseFloat(value);
+    return value;
+  };
+
+  const handleFieldValueChange = useCallback(
+    (e: ChangeEvent<HTMLInputElement>, field: string) => {
+      if (!editedModelData) return;
+      const valueType = typeof editedModelData[field as keyof Model];
+      const value = getValueByType(e.target.value, valueType);
+      setEditedModelData({
+        ...editedModelData,
+        [field]: value,
+      });
+    },
+    [editedModelData],
+  );
+
+  // Toggle capability value
+  const toggleCapability = (key: string) => {
+    if (!editedModelData) return;
+
+    setEditedModelData({
+      ...editedModelData,
+      [key]: !editedModelData[key as keyof typeof editedModelData],
+    });
+  };
+
+  if (!configuredModelData && !newModelCreation) {
+    return null;
+  }
+
+  if (!configuredModelData && !newModelCreation) return null;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={handleDialogChange}>
+      <Dialog.Content maxWidth="450px">
+        <Dialog.Title>Model Configuration</Dialog.Title>
+        <Dialog.Description>
+          {!newModelCreation
+            ? `Make changes to ${modelName} (${modelType} model)`
+            : `Setup new model for ${providerName} (${modelType} model)`}
+        </Dialog.Description>
+
+        <div className={styles.modalStack}>
+          <FormField
+            label="Name"
+            value={editedModelData?.name}
+            onChange={(e) => handleFieldValueChange(e, "name")}
+            placeholder="Model name"
+            isDisabled={!newModelCreation && !isRemovable}
+          />
+          {editedModelData?.type === "chat" && (
+            <ChatModelFields
+              editedModelData={editedModelData}
+              handleFieldValueChange={handleFieldValueChange}
+              setEditedModelData={setEditedModelData}
+              toggleCapability={toggleCapability}
+            />
+          )}
+        </div>
+
+        <div className={styles.modalSplitActions}>
+          <div className={styles.modalActionsCompact}>
+            <Button variant="soft" onClick={handleCancel}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={isSaving || isSavingDisabled}
+              onClick={() => void handleSave()}
+            >
+              {isSaving ? "Saving..." : "Save"}
+            </Button>
+          </div>
+          <Button
+            variant="soft"
+            onClick={handleSetDefaultModelData}
+            title={
+              areDefaultsUnavailable
+                ? "Your configuration matches default one"
+                : "Use model defaults"
+            }
+            disabled={areDefaultsUnavailable}
+          >
+            Use model defaults
+          </Button>
+        </div>
+      </Dialog.Content>
+    </Dialog>
+  );
+};
+
+// Chat model specific fields
+type ChatModelFieldsProps = {
+  editedModelData?: CodeChatModel;
+  setEditedModelData: (data: Model) => void;
+  toggleCapability: (key: string) => void;
+  handleFieldValueChange: (
+    e: ChangeEvent<HTMLInputElement>,
+    field: string,
+  ) => void;
+};
+
+const ChatModelFields: FC<ChatModelFieldsProps> = ({
+  editedModelData,
+  setEditedModelData,
+  toggleCapability,
+  handleFieldValueChange,
+}) => {
+  const handleFrequencyPenaltyChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    if (!editedModelData) return;
+    const value = parseFloat(e.target.value);
+
+    if (value < -2 || value > 2) {
+      e.target.value = Math.max(-2, Math.min(2, value)).toString();
+    }
+
+    setEditedModelData({
+      ...editedModelData,
+      type: "chat",
+      default_frequency_penalty:
+        e.target.value === ""
+          ? null
+          : Math.max(-2, Math.min(2, parseFloat(e.target.value))),
+    });
+  };
+
+  const handleMaxTokensChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!editedModelData) return;
+    const value = parseInt(e.target.value, 10);
+
+    setEditedModelData({
+      ...editedModelData,
+      type: "chat",
+      default_max_tokens:
+        e.target.value === "" || isNaN(value) ? null : Math.max(0, value),
+    });
+  };
+
+  if (!editedModelData) return null;
+
+  return (
+    <>
+      <FormField
+        label="Context Window (n_ctx)"
+        value={editedModelData.n_ctx.toString()}
+        onChange={(e) => handleFieldValueChange(e, "n_ctx")}
+        placeholder="Context window size"
+        type="number"
+      />
+      <FormField
+        label="Tokenizer"
+        description="'hf://' stands for 'https://huggingface.co/'"
+        value={editedModelData.tokenizer}
+        onChange={(e) => handleFieldValueChange(e, "tokenizer")}
+        placeholder="Tokenizer name"
+      />
+      <FormField
+        label="Default Frequency Penalty"
+        value={editedModelData.default_frequency_penalty?.toString() ?? ""}
+        placeholder="Default frequency penalty (-2 to 2)"
+        type="number"
+        onChange={handleFrequencyPenaltyChange}
+      />
+      <FormField
+        label="Default Max Tokens"
+        value={editedModelData.default_max_tokens?.toString() ?? ""}
+        placeholder="Default max tokens"
+        type="number"
+        onChange={handleMaxTokensChange}
+      />
+
+      <div className={styles.modalGroup}>
+        <div className={styles.modalGroupTitle}>Capabilities</div>
+        <div className={styles.modelMetaRow}>
+          <CapabilityBadge
+            name="Tools"
+            enabled={editedModelData.supports_tools}
+            onClick={() => toggleCapability("supports_tools")}
+          />
+          <CapabilityBadge
+            name="Multimodality"
+            enabled={editedModelData.supports_multimodality}
+            onClick={() => toggleCapability("supports_multimodality")}
+          />
+          <CapabilityBadge
+            name="Clicks"
+            enabled={editedModelData.supports_clicks}
+            onClick={() => toggleCapability("supports_clicks")}
+          />
+          <CapabilityBadge
+            name="Agent"
+            enabled={editedModelData.supports_agent}
+            onClick={() => toggleCapability("supports_agent")}
+          />
+          <CapabilityBadge
+            name="Thinking Budget"
+            enabled={!!editedModelData.supports_thinking_budget}
+            onClick={() => toggleCapability("supports_thinking_budget")}
+          />
+        </div>
+      </div>
+    </>
+  );
+};

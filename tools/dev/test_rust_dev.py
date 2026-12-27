@@ -18,21 +18,21 @@ class RustDevTests(unittest.TestCase):
     @patch.object(dev, "available_memory", return_value=dev.MIN_MEMORY)
     def test_default_check_and_build(self, memory):
         command, env, warnings, errors, channel = dev.plan(dev.arguments([]), {})
-        self.assertEqual(command[:5], ["cargo", "check", "-p", "refact-lsp", "--lib"])
+        self.assertEqual(command[:5], ["cargo", "check", "-p", "sittella-lsp", "--lib"])
         self.assertIn("--locked", command)
         self.assertIn("--offline", command)
-        self.assertEqual(env, {"CARGO_INCREMENTAL": "1", "REFACT_SKIP_GUI_BUILD": "1", "RUSTUP_AUTO_INSTALL": "0"})
+        self.assertEqual(env, {"CARGO_INCREMENTAL": "1", "SITTELLA_SKIP_GUI_BUILD": "1", "RUSTUP_AUTO_INSTALL": "0"})
         self.assertEqual(command[command.index("--target-dir") + 1], str(dev.ENGINE / "target"))
         self.assertIsNone(channel)
         self.assertFalse(errors)
         self.assertIn("unvalidated", warnings[0])
         self.assertNotIn("--", command)
         default_build = dev.plan(dev.arguments(["--mode", "build"]), {})
-        self.assertEqual(default_build[0][:6], ["cargo", "build", "-p", "refact-app", "--bin", "refact-lsp"])
+        self.assertEqual(default_build[0][:6], ["cargo", "build", "-p", "sittella-app", "--bin", "sittella-lsp"])
         self.assertIsNone(default_build[4])
         self.assertFalse(default_build[3])
         build = dev.plan(dev.arguments(["--mode", "build", "--toolchain", "stable", "--online"]), {})[0]
-        self.assertEqual(build[:7], ["cargo", "+stable", "build", "-p", "refact-app", "--bin", "refact-lsp"])
+        self.assertEqual(build[:7], ["cargo", "+stable", "build", "-p", "sittella-app", "--bin", "sittella-lsp"])
         self.assertNotIn("--offline", build)
 
     @patch.object(dev, "available_memory", return_value=dev.MIN_MEMORY)
@@ -40,7 +40,7 @@ class RustDevTests(unittest.TestCase):
         default_plan = dev.plan(dev.arguments(["--mode", "experimental-lib"]), {})
         clif_plan = dev.plan(dev.arguments(["--mode", "experimental-lib", "--cranelift"]), {})
         default, clif = default_plan[0], clif_plan[0]
-        self.assertEqual(default[:6], ["cargo", "+nightly-2026-11-04", "rustc", "-p", "refact-lsp", "--lib"])
+        self.assertEqual(default[:6], ["cargo", "+nightly-2026-11-04", "rustc", "-p", "sittella-lsp", "--lib"])
         self.assertEqual(default[default.index("--") + 1:], ["-Zunstable-options", "--jobs-frontend=4"])
         self.assertFalse(default_plan[3])
         self.assertEqual(clif[-1], "-Zcodegen-backend=cranelift")
@@ -66,7 +66,7 @@ class RustDevTests(unittest.TestCase):
         self.assertIn("catch_unwind", clif_plan[3][0])
 
     def test_argument_restrictions_and_exact_features(self):
-        args = dev.arguments(["--package", "refact-core", "--", "--features", "a,b", "--no-default-features"])
+        args = dev.arguments(["--package", "sittella-core", "--", "--features", "a,b", "--no-default-features"])
         command = dev.plan(args, {})[0]
         self.assertEqual(command[-3:], ["--features", "a,b", "--no-default-features"])
         for args in (["--jobs", "0"], ["--cranelift"], ["--mode", "experimental-lib", "--toolchain", "stable"],

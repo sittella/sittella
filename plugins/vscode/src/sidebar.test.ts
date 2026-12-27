@@ -8,9 +8,9 @@ import {
     resolveFilePathWithinWorkspace,
 } from "./sidebarPaths";
 import { webviewEndpointConfig } from "./sidebarConfig";
-import { backendConfigForStatus, effectiveLspPortForStatus, type RefactBackendConnectionStatus } from "./backendStatus";
+import { backendConfigForStatus, effectiveLspPortForStatus, type SittellaBackendConnectionStatus } from "./backendStatus";
 import { HostDecisionNotifications } from "./hostDecisions";
-import { HOST_DECISION_PARITY_CASES, decisionQuestionsDigest, ideIsChatReady, sanitizeEngineBaseUrl, updateConfig } from "refact-chat-js/dist/events";
+import { HOST_DECISION_PARITY_CASES, decisionQuestionsDigest, ideIsChatReady, ideOpenChatInBrowser, ideOpenHotKeys, ideOpenSettingsAction, sanitizeEngineBaseUrl, updateConfig } from "sittella-chat-js/dist/events";
 
 export function runSidebarPathBoundaryTests() {
     const workspaceRoot = path.resolve("/workspace/repo");
@@ -185,6 +185,8 @@ async function runRuntimeVersionsPayloadTests() {
     const modulePath = require.resolve("./sidebar");
     const previous = require.cache[modulePath];
     const originalBlob = global.rust_binary_blob;
+    const commands: string[][] = [];
+    const opened: string[] = [];
     const versions = {
         plugin: { state: "observed", version: "8.7.0", source: "plugin" },
         requestedVersion: "8.7.0",
@@ -196,7 +198,12 @@ async function runRuntimeVersionsPayloadTests() {
     try {
         loader._load = function(request: string, parent: { filename?: string }, isMain: boolean) {
             if (parent?.filename === modulePath) {
-                if (request === "vscode") { return { workspace: { getConfiguration: () => ({ get: () => undefined }) } }; }
+                if (request === "vscode") { return {
+                    workspace: { getConfiguration: () => ({ get: () => undefined }) },
+                    commands: { executeCommand: (...args: string[]) => commands.push(args) },
+                    Uri: { parse: (url: string) => url },
+                    env: { openExternal: (url: string) => opened.push(url) },
+                }; }
                 if (request.startsWith("./") && !["./backendStatus", "./sidebarConfig", "./runtimeVersions", "./sidebarPaths"].includes(request)) { return {}; }
             }
             return originalLoad.call(this, request, parent, isMain);
@@ -216,8 +223,19 @@ async function runRuntimeVersionsPayloadTests() {
             runtime_versions: () => JSON.parse(JSON.stringify(versions)),
             backend_status: () => "ready", connection_issue: () => null,
             get_port: () => 8488, daemon_control_port: () => 8488,
-            rust_url: () => "http://localhost:8488/p/test/", browser_url: () => "http://localhost:8488/p/test/",
+            rust_url: () => "http://localhost:8488/p/test/", browser_url: () => "http://machine.local:8488/p/test/",
         } as unknown as typeof global.rust_binary_blob;
+        const manifest = require("../package.json");
+        assert.strictEqual(`${manifest.publisher}.${manifest.name}`, "sittella.sittella");
+        assert.strictEqual(manifest.contributes.views["sittella-toolbox-pane"][0].id, PanelWebview.viewType);
+        await panel.handleEvents(ideOpenSettingsAction());
+        await panel.handleEvents(ideOpenHotKeys());
+        await panel.handleEvents(ideOpenChatInBrowser());
+        assert.deepStrictEqual(commands, [
+            ["sittellacmd.openSettings"],
+            ["workbench.action.openGlobalKeybindings", "@ext:sittella.sittella"],
+        ]);
+        assert.deepStrictEqual(opened, ["http://machine.local:8488/p/test/"]);
         const initial = await panel.createInitialState();
         panel.handleSettingsChange();
         assert.deepStrictEqual(initial.config.features, {
@@ -238,7 +256,7 @@ async function runRuntimeVersionsPayloadTests() {
     }
 }
 
-void test("runtime versions in the sidebar payload", runRuntimeVersionsPayloadTests);
+void test("Sittella sidebar registration, GUI actions and runtime versions", runRuntimeVersionsPayloadTests);
 
 async function runBusPageGenerationTests() {
     const loader = require("module");
@@ -273,7 +291,7 @@ async function runBusPageGenerationTests() {
                 return PanelWebview.prototype.handleEvents.call(panel, message);
             },
         });
-        let backendStatus: RefactBackendConnectionStatus = "starting";
+        let backendStatus: SittellaBackendConnectionStatus = "starting";
         const relays: Array<{ post: (message: unknown) => void; received: unknown[]; stopped: boolean }> = [];
         global.rust_binary_blob = {
             backend_status: () => backendStatus,
@@ -319,10 +337,21 @@ async function runBusPageGenerationTests() {
             let acquireCount = 0;
             let listener!: (event: { data: unknown; stopImmediatePropagation(): void }) => void;
             const window = {
+                onload: (): void => assert.fail("webview must install a load handler"),
                 acquireVsCodeApi: () => { acquireCount++; return { postMessage: receive }; },
                 addEventListener: (_name: string, fn: typeof listener) => { listener = fn; },
             };
-            runInNewContext(script, { window });
+            assert.ok(html.includes('/node_modules/sittella-chat-js/dist/chat/index.umd.cjs'));
+            assert.ok(html.includes('/node_modules/sittella-chat-js/dist/chat/style.css'));
+            const root = {};
+            let rendered = false;
+            runInNewContext(script, {
+                window,
+                document: { getElementById: (id: string) => id === "sittella-chat" ? root : null },
+                SittellaChat: { render: (element: unknown) => { assert.strictEqual(element, root); rendered = true; } },
+            });
+            window.onload();
+            assert.ok(rendered, "the webview starts SittellaChat in the chat root");
             const api = window.acquireVsCodeApi();
             assert.strictEqual(window.acquireVsCodeApi(), api, "GUI callers share VS Code's one-shot acquisition");
             assert.strictEqual(acquireCount, 1);

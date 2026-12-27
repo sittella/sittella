@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bump Refact release versions across package manifests."""
+"""Bump Sittella release versions across package manifests."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
 
-CARGO_LOCK = "refact-agent/engine/Cargo.lock"
+CARGO_LOCK = "sittella-agent/engine/Cargo.lock"
 RELEASE_CRATES = (
-    ("refact-agent/engine/Cargo.toml", "refact-lsp"),
+    ("sittella-agent/engine/Cargo.toml", "sittella-lsp"),
 )
 INTERNAL_CRATE_VERSION = "0.1.0"
 PACKAGE_RE = re.compile(
@@ -104,7 +104,7 @@ def replace_cargo_lock_version(path: Path, package_name: str, version: str) -> N
 def find_unhandled_release_crates() -> list[str]:
     handled = {name for _, name in RELEASE_CRATES}
     unhandled = []
-    for manifest in sorted((ROOT / "refact-agent/engine/crates").glob("*/Cargo.toml")):
+    for manifest in sorted((ROOT / "sittella-agent/engine/crates").glob("*/Cargo.toml")):
         match = PACKAGE_RE.search(read(manifest))
         if not match:
             continue
@@ -133,8 +133,8 @@ def bump(version: str) -> list[Path]:
         ROOT / "plugins/intellij/gradle.properties",
         ROOT / "plugins/vscode/package.json",
         ROOT / "plugins/vscode/package-lock.json",
-        ROOT / "refact-agent/gui/package.json",
-        ROOT / "refact-agent/gui/package-lock.json",
+        ROOT / "sittella-agent/gui/package.json",
+        ROOT / "sittella-agent/gui/package-lock.json",
     ]
 
     replace_once(
@@ -142,10 +142,17 @@ def bump(version: str) -> list[Path]:
         r"^(pluginVersion\s*=\s*).+$",
         rf"\g<1>{version}",
     )
-    replace_json_version_fields(files[1], "codify", version, count=1)
-    replace_json_version_fields(files[2], "codify", version, count=2)
-    replace_json_version_fields(files[3], "refact-chat-js", version, count=1)
-    replace_json_version_fields(files[4], "refact-chat-js", version, count=2)
+    replace_json_version_fields(files[1], "sittella", version, count=1)
+    replace_json_version_fields(files[2], "sittella", version, count=2)
+    # VS Code links the monorepo GUI as a local npm dependency. Its lock entry
+    # has a separate version from the extension's two root version fields.
+    replace_once(
+        files[2],
+        r'("\.\./\.\./sittella-agent/gui":\s*\{\s*"name":\s*"sittella-chat-js",\s*"version":\s*")[^"]+(")',
+        rf"\g<1>{version}\g<2>",
+    )
+    replace_json_version_fields(files[3], "sittella-chat-js", version, count=1)
+    replace_json_version_fields(files[4], "sittella-chat-js", version, count=2)
 
     cargo_lock = ROOT / CARGO_LOCK
     for manifest_path, crate_name in RELEASE_CRATES:

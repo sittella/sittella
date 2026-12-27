@@ -39,7 +39,7 @@ configured workspace root. Do not share a workspace URL carrying a daemon token.
 Every request is resolved once to one caller, and every later check uses
 that result.
 
-| Caller | How Refact recognises it | What it may do |
+| Caller | How Sittella recognises it | What it may do |
 | --- | --- | --- |
 | **Owner** | Direct local browser or IDE, paired HTTPS browser, daemon token or configured shared password, or standalone HTTPS owner password. Separate from account sign-in. | Full host access, including tools, engine updates, runtime selection and shutdown. Network access settings and pairing require the local owner. |
 | **Admin** | A signed-in account with the admin role. | Project administration, terminal tabs, the project browser, the Users page, roles, invites, reset links, named access and public links. Not host-level controls such as engine updates or shutdown. |
@@ -67,8 +67,8 @@ With the mode on, a request is resolved in this order, the same in both runtimes
    accounts. Pairing with the daemon grants ownership across all its projects.
 2. A direct loopback caller using a loopback origin or a recognised IDE webview,
    with no forwarding header (`Forwarded`, `X-Forwarded-*` or `X-Real-IP`): owner.
-   When a request omits `Origin`, Refact checks `Host` if present.
-3. A valid `refact_session` cookie: that account.
+   When a request omits `Origin`, Sittella checks `Host` if present.
+3. A valid `sittella_session` cookie: that account.
 4. Anything else is not signed in. Protected API calls normally get a JSON `401`
    without a browser password prompt. The UI page and static files still load so the
    sign-in form can appear.
@@ -89,7 +89,7 @@ refused for users, so a route added later is closed until someone classifies it.
 | Chat list, task list, activity and notification lists | Their own filtered copy |
 | Published project Apps | Open and interact in a sandbox. State stays in the current view. No drafts, saved host state, live sources, host actions, or App management. |
 | Knowledge and Code Intelligence | Read only |
-| File and Git panels | Allowed, except paths under `.refact/` |
+| File and Git panels | Allowed, except paths under `.sittella/` |
 | Settings, providers, integrations, MCP, marketplaces, privacy, scheduler, raw trajectory files, Users, access | Refused |
 | Terminal, direct command execution and the project browser | Refused |
 
@@ -108,25 +108,25 @@ limited to `localhost`. Keep access restricted to trusted people during setup.
 
 Before you start:
 
-- Read [Safe transport](#safe-transport) and decide how people will reach Refact.
-- Keep Refact off untrusted networks, even with the mode on.
+- Read [Safe transport](#safe-transport) and decide how people will reach Sittella.
+- Keep Sittella off untrusted networks, even with the mode on.
 - Read [Limits of the design](#limits-of-the-design). The mode keeps honest people in their
   own chats; it does not contain a determined user.
 - Use the project in a browser, not an IDE panel or the daemon dashboard.
 
-The on/off state lives in `multiuser.json` next to `daemon.yaml` in the Refact
-config directory (or in `REFACT_DAEMON_DIR` when overridden). The standalone engine, the daemon
+The on/off state lives in `multiuser.json` next to `daemon.yaml` in the Sittella
+config directory (or in `SITTELLA_DAEMON_DIR` when overridden). The standalone engine, the daemon
 and the command line all read it live, so switching needs no restart. The file is
 written atomically under a lock with owner-only permissions. It holds password hashes and
 hashes of session and link codes, never the plain values.
 
 ### Standalone engine
 
-A standalone engine (`refact` with no arguments, or `refact-lsp --http-port 8001`)
+A standalone engine (`sittella` with no arguments, or `sittella-lsp --http-port 8001`)
 serves the UI and API itself. Keep it local during setup. An existing LAN `bind` or
 `--http-host 0.0.0.0` exposes **HTTPS**, not the local HTTP port.
 
-1. On the host, open the workspace at the **Local HTTP** URL from `refact https status`.
+1. On the host, open the workspace at the **Local HTTP** URL from `sittella https status`.
 2. Open **Menu → Users** and turn on **Multi-user mode**.
 3. In **Create your admin account**, choose a [username](#managing-people) and a
    nonempty password. The mode turns on and this browser signs in as the first admin.
@@ -134,21 +134,21 @@ serves the UI and API itself. Keep it local during setup. An existing LAN `bind`
    the Users page ([Managing people](#managing-people)).
 
 For first setup from the command line, use
-`refact multi-user on --admin <name> --password-stdin`. Supply the
+`sittella multi-user on --admin <name> --password-stdin`. Supply the
 password as a single UTF-8 line from a private pipe or protected file, never as an
 argument. The command refuses a terminal as password input. Check the mode with
-`refact multi-user status`. To restore previously configured accounts, use the **Users**
-switch in any admitted project browser or `refact multi-user on` without either
+`sittella multi-user status`. To restore previously configured accounts, use the **Users**
+switch in any admitted project browser or `sittella multi-user on` without either
 setup option. Turning accounts back on does not create a new session or replace
 the original admin. Sign in if prompted.
 
 ### Daemon
 
-`refact daemon` is what the IDE plugins start. It binds to `127.0.0.1` by default and
+`sittella daemon` is what the IDE plugins start. It binds to `127.0.0.1` by default and
 serves one engine per project under `/p/<project>/`. Open that project URL for
 **Menu → Users**. Existing daemon access requirements still apply while the mode is off.
 If the project allows setup but the daemon refuses the workspace stream at a custom
-hostname, Refact opens **Users** alone. Turn on the mode there to continue.
+hostname, Sittella opens **Users** alone. Turn on the mode there to continue.
 
 With the mode on, the daemon:
 
@@ -166,7 +166,7 @@ need no change and never sign in.
 ### Docker
 
 The Docker entrypoint writes `daemon.yaml` with `bind: 0.0.0.0` by default and requires
-`REFACT_DAEMON_TOKEN` for that bind. Protect it as an owner credential. Publishing
+`SITTELLA_DAEMON_TOKEN` for that bind. Protect it as an owner credential. Publishing
 `8488` alone does not expose the UI: HTTP is loopback-only, and the entrypoint does
 not set a fixed HTTPS port. Plan the TLS port mapping and hostname resolution first.
 
@@ -187,9 +187,9 @@ Encryption protects traffic, not the host: [agents still run with the host accou
 
 - **Keep plain HTTP local.** A proxy exposing it to the network can leak passwords
   and session cookies. TLS is not a substitute for network isolation.
-- **The session cookie** is `refact_session`: `HttpOnly`, `SameSite=Strict`, `Path=/`,
+- **The session cookie** is `sittella_session`: `HttpOnly`, `SameSite=Strict`, `Path=/`,
   valid for ten years. Native HTTPS sets `Secure`, including on cookies from a proxied
-  worker. Plain HTTP does not. Refact never trusts
+  worker. Plain HTTP does not. Sittella never trusts
   forwarded headers to decide that a connection was encrypted.
 - **State changes must be same-origin.** A cookie-authenticated request that changes
   something is refused when it comes from another site.
@@ -200,7 +200,7 @@ Encryption protects traffic, not the host: [agents still run with the host accou
   validate the origin against the transport seen by the server. A proxy that terminates
   TLS may cause these checks to fail. Forwarded headers do not opt a request into secure
   cookie handling. Do not remove the forwarding header to make the form work.
-- **An SSH tunnel is the owner.** Refact cannot tell a tunnelled browser from a local one.
+- **An SSH tunnel is the owner.** Sittella cannot tell a tunnelled browser from a local one.
   Give tunnel access only to people you would trust with the host.
 - **Do not share IDE "open in browser" links.** A VS Code link containing the daemon
   token as `?daemon_token=...` gives anyone holding it owner access.
@@ -219,17 +219,17 @@ cannot reach it. Keep it isolated while the mode is off, including after a resta
 
 On a LAN bind the daemon refuses to turn the mode off without a configured daemon
 token or shared password. Pairing does not satisfy this guard. Return to local access
-with `refact https enable --local-only --daemon` first. The guard does not protect
+with `sittella https enable --local-only --daemon` first. The guard does not protect
 standalone engines.
 
 - **Normal use:** After isolation, an owner or admin can turn the mode off from the
-  Users page, or the owner can run `refact multi-user off` on the host.
+  Users page, or the owner can run `sittella multi-user off` on the host.
   Accounts and named access are kept. Revoke unwanted public links and sign out
   unwanted sessions before disabling: retained access can resume when the mode returns.
 - **If every admin is locked out,** open `http://localhost:<port>` on the host as the
   owner to recover access without turning the mode off. If you must disable it, first
-  complete the isolation steps above, then run `refact multi-user off` on the host.
-  The command edits the account file under its lock, whether or not Refact is running.
+  complete the isolation steps above, then run `sittella multi-user off` on the host.
+  The command edits the account file under its lock, whether or not Sittella is running.
 
 ## Managing people
 
@@ -243,7 +243,7 @@ command line on the host.
 | Reset a password | Choose **Create password reset link…** for the person and give them the link; it expires after 24 hours. Setting a new password signs that account out of every browser. |
 | Sign someone out of every browser | Use the per-person sign-out action on the Users page. Their open browsers lose access within seconds. |
 | Remove someone | Choose **Remove** for the person and confirm. Their sessions end and their open views close. |
-| List or remove from the host | `refact users list`, `refact users reset-password <name> --password-stdin`, `refact users remove <name>`. |
+| List or remove from the host | `sittella users list`, `sittella users reset-password <name> --password-stdin`, `sittella users remove <name>`. |
 
 Passwords must not be empty. There are no other length or character requirements
 beyond the form or CLI input limits. Spaces count and are not trimmed.
@@ -251,7 +251,7 @@ beyond the form or CLI input limits. Spaces count and are not trimmed.
 Usernames are 2 to 32 ASCII letters, digits, dots, dashes or underscores, start with a
 letter or digit and are unique ignoring case. Names that look like a chat's small name (such as
 `fern-27`) and the reserved words `owner`, `parent`, `peer`, `agent`, `system` and
-`refact` are refused, so people, agents and message headers stay distinguishable.
+`sittella` are refused, so people, agents and message headers stay distinguishable.
 
 A sign-in session does not expire on its own. It ends on sign-out, when an admin signs
 that person out of every browser, on a password reset or when the account is removed.
@@ -290,7 +290,7 @@ they grant different things and are revoked differently.
 - Everyone who can open a chat can post in it. There are no read-only members.
 - A grant, even "Everything", does not enable operations refused for that person's role.
   An empty selection lets a member start new work without opening existing chats or tasks.
-  Each project stores its named grants in `.refact/access.json`.
+  Each project stores its named grants in `.sittella/access.json`.
 
 ### Personal and named workspaces
 
@@ -360,7 +360,7 @@ These limits apply even when the access checks work as designed.
 
 Out of scope: single sign-on, OAuth or LDAP; per-user provider keys, quotas, privacy zones
 or usage accounting; an audit log; confining agents or tools per user;
-IDE plugins connecting to Refact on another machine.
+IDE plugins connecting to Sittella on another machine.
 
 ## Verification procedures
 
@@ -378,14 +378,14 @@ you observed. A check you could not run is not a pass.
 In the checkout being verified, run each group from the directory named in its comment:
 
 ```bash
-# refact-agent/engine
+# sittella-agent/engine
 cargo fmt --check
 cargo check --workspace --profile ci-test
 RUST_MIN_STACK=67108864 cargo test --workspace --profile ci-test --lib
 RUST_MIN_STACK=67108864 cargo test --workspace --profile ci-test --test '*'
 cargo test --workspace --profile ci-test --doc
 
-# refact-agent/gui
+# sittella-agent/gui
 npm run test && npm run format:check && npm run types && npm run lint && npm run build
 npm run lint:css && npm run lint:boundaries && npm run build-storybook
 ```
@@ -394,17 +394,17 @@ See [Rust testing guidance](rust-test-policy.md) for how to report these runs.
 
 The browser suite needs local Chromium for Playwright and Python with `aiohttp` and
 `pytest-asyncio`. Build
-from the same checkout, without `REFACT_SKIP_GUI_BUILD`, then pin both outputs. On
+from the same checkout, without `SITTELLA_SKIP_GUI_BUILD`, then pin both outputs. On
 Linux with the default Cargo target directory, run from the repository root:
 
 ```bash
-(cd refact-agent/engine && cargo build --locked --profile ci-test -p refact-app --bin refact-lsp --bin refact)
-cd refact-agent/gui
-export REFACT_TEST_BINARY="$PWD/../engine/target/ci-test/refact-lsp"
-export REFACT_TEST_DAEMON="$PWD/../engine/target/ci-test/refact"
-export REFACT_TEST_DAEMON_SHA256="$(sha256sum "$REFACT_TEST_DAEMON" | cut -d' ' -f1)"
-export REFACT_TEST_BINARY_SHA256="$(sha256sum "$REFACT_TEST_BINARY" | cut -d' ' -f1)"
-export REFACT_TEST_GUI_SHA256="$(sha256sum dist/chat/index.umd.cjs | cut -d' ' -f1)"
+(cd sittella-agent/engine && cargo build --locked --profile ci-test -p sittella-app --bin sittella-lsp --bin sittella)
+cd sittella-agent/gui
+export SITTELLA_TEST_BINARY="$PWD/../engine/target/ci-test/sittella-lsp"
+export SITTELLA_TEST_DAEMON="$PWD/../engine/target/ci-test/sittella"
+export SITTELLA_TEST_DAEMON_SHA256="$(sha256sum "$SITTELLA_TEST_DAEMON" | cut -d' ' -f1)"
+export SITTELLA_TEST_BINARY_SHA256="$(sha256sum "$SITTELLA_TEST_BINARY" | cut -d' ' -f1)"
+export SITTELLA_TEST_GUI_SHA256="$(sha256sum dist/chat/index.umd.cjs | cut -d' ' -f1)"
 node_modules/.bin/playwright test -c playwright.multiuser.config.ts
 ```
 
@@ -417,7 +417,7 @@ It does not replace the password-manager, network or IDE checks below.
 1. Start a fresh instance without turning the mode on. Do not disable a running instance
    for this check.
 2. Open the UI directly on the host. It should show no account sign-in form and store
-   no `refact_session` cookie.
+   no `sittella_session` cookie.
 3. On the isolated network, [enable LAN HTTPS and trust the public CA](https.md).
    Check that an unpaired browser without credentials cannot open the workspace.
    Pair a trial browser, confirm owner access, revoke it and retry. Check any
@@ -473,9 +473,9 @@ using trusted HTTPS from another machine on the isolated test network:
 
 ### IDE panels
 
-With the mode on under `refact daemon` and LAN HTTPS enabled:
+With the mode on under `sittella daemon` and LAN HTTPS enabled:
 
-1. Open the Refact panel in VS Code on the host. It works with no sign-in, as the owner.
+1. Open the Sittella panel in VS Code on the host. It works with no sign-in, as the owner.
 2. Repeat in JetBrains.
 3. Send a message from each panel. It is signed with the owner's account.
 4. On another machine, an unpaired browser without owner credentials shows the

@@ -1,0 +1,66 @@
+.humor {
+  flex-shrink: 0;
+  min-width: 0;
+  color: var(--st-color-muted);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.rows {
+  composes: scrollbarThin from "../../components/shared/scrollbar.module.css";
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--st-space-2xs);
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--st-space-2);
+  min-width: 0;
+  padding-block: var(--st-space-2xs);
+}
+
+.row + .row {
+  border-top: var(--st-hairline) solid var(--st-border);
+}
+
+.rowLabel {
+  flex-shrink: 0;
+  min-width: 12ch;
+}
+
+.rowValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowDot {
+  vertical-align: middle;
+}
+
+@media (max-width: 360px) {
+  .row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .rowLabel {
+    min-width: 0;
+  }
+
+  .rowValue {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

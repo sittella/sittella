@@ -11,27 +11,27 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { pipeline } = require("node:stream/promises");
 
-const DEFAULT_RELEASE_BASE_URL = "https://github.com/JegernOUTT/refact/releases/download";
+const DEFAULT_RELEASE_BASE_URL = "https://github.com/sittella/sittella/releases/download";
 const PACKAGE_VERSION = require("./package.json").version;
 const MAX_REDIRECTS = 5;
 
 const TARGETS = Object.freeze({
-  "darwin:arm64": ["aarch64-apple-darwin", "tar.gz", "refact"],
-  "darwin:x64": ["x86_64-apple-darwin", "tar.gz", "refact"],
-  "linux:arm64": ["aarch64-unknown-linux-gnu", "tar.gz", "refact"],
-  "linux:x64": ["x86_64-unknown-linux-gnu", "tar.gz", "refact"],
-  "win32:arm64": ["aarch64-pc-windows-msvc", "zip", "refact.exe"],
-  "win32:ia32": ["i686-pc-windows-msvc", "zip", "refact.exe"],
-  "win32:x64": ["x86_64-pc-windows-msvc", "zip", "refact.exe"],
+  "darwin:arm64": ["aarch64-apple-darwin", "tar.gz", "sittella"],
+  "darwin:x64": ["x86_64-apple-darwin", "tar.gz", "sittella"],
+  "linux:arm64": ["aarch64-unknown-linux-gnu", "tar.gz", "sittella"],
+  "linux:x64": ["x86_64-unknown-linux-gnu", "tar.gz", "sittella"],
+  "win32:arm64": ["aarch64-pc-windows-msvc", "zip", "sittella.exe"],
+  "win32:ia32": ["i686-pc-windows-msvc", "zip", "sittella.exe"],
+  "win32:x64": ["x86_64-pc-windows-msvc", "zip", "sittella.exe"],
 });
 
 function resolveArtifact(options = {}) {
-  const platform = options.platform || process.env.REFACT_INSTALL_PLATFORM || process.platform;
-  const arch = options.arch || process.env.REFACT_INSTALL_ARCH || process.arch;
-  const version = options.version || process.env.REFACT_VERSION || PACKAGE_VERSION;
+  const platform = options.platform || process.env.SITTELLA_INSTALL_PLATFORM || process.platform;
+  const arch = options.arch || process.env.SITTELLA_INSTALL_ARCH || process.arch;
+  const version = options.version || process.env.SITTELLA_VERSION || PACKAGE_VERSION;
   const releaseBaseUrl = (
     options.releaseBaseUrl ||
-    process.env.REFACT_RELEASE_BASE_URL ||
+    process.env.SITTELLA_RELEASE_BASE_URL ||
     DEFAULT_RELEASE_BASE_URL
   ).replace(/\/+$/, "");
   const target = TARGETS[`${platform}:${arch}`];
@@ -41,7 +41,7 @@ function resolveArtifact(options = {}) {
   }
 
   const [rustTarget, extension, executableName] = target;
-  const archiveName = `refact-${version}-${rustTarget}.${extension}`;
+  const archiveName = `sittella-${version}-${rustTarget}.${extension}`;
   const url = `${releaseBaseUrl}/engine/v${version}/${archiveName}`;
   return {
     platform,
@@ -59,7 +59,7 @@ function resolveArtifact(options = {}) {
 function requestToFile(url, destination, redirects = 0) {
   return new Promise((resolve, reject) => {
     const client = url.startsWith("https:") ? https : http;
-    const request = client.get(url, { headers: { "User-Agent": "refact-ai-npm-installer" } }, (response) => {
+    const request = client.get(url, { headers: { "User-Agent": "sittella-npm-installer" } }, (response) => {
       const status = response.statusCode || 0;
       if (status >= 300 && status < 400 && response.headers.location) {
         response.resume();
@@ -114,7 +114,7 @@ function extractArchive(artifact, archivePath, extractDirectory) {
 }
 
 async function install(artifact) {
-  const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "refact-ai-"));
+  const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "sittella-"));
   const archivePath = path.join(temporaryDirectory, artifact.archiveName);
   const checksumPath = `${archivePath}.sha256`;
   const extractDirectory = path.join(temporaryDirectory, "extract");
@@ -140,7 +140,7 @@ async function install(artifact) {
     if (artifact.platform !== "win32") {
       fs.chmodSync(installedBinary, 0o755);
     }
-    console.log(`Installed Refact ${artifact.version} for ${artifact.platform} ${artifact.arch}.`);
+    console.log(`Installed Sittella ${artifact.version} for ${artifact.platform} ${artifact.arch}.`);
   } finally {
     fs.rmSync(temporaryDirectory, { recursive: true, force: true });
   }
@@ -157,9 +157,9 @@ async function main(argv = process.argv.slice(2)) {
 
 if (require.main === module) {
   main().catch((error) => {
-    console.error(`Refact installation failed: ${error.message}`);
-    console.error("Check your network or proxy, then retry with `npm rebuild refact-ai`.");
-    console.error("For a release mirror, set REFACT_RELEASE_BASE_URL and retry.");
+    console.error(`Sittella installation failed: ${error.message}`);
+    console.error("Check your network or proxy, then retry with `npm rebuild sittella`.");
+    console.error("For a release mirror, set SITTELLA_RELEASE_BASE_URL and retry.");
     process.exitCode = 1;
   });
 }

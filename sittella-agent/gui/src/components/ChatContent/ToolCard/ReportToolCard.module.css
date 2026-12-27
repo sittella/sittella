@@ -1,0 +1,42 @@
+.markdown {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-1);
+  min-width: 0;
+}
+
+.fileButton {
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--st-radius-chip);
+}
+
+.fileButton:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+}
+
+.knowledge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-1);
+}
+
+.knowledge svg {
+  width: var(--st-icon-sm);
+  height: var(--st-icon-sm);
+}
+
+.progress {
+  margin: 0;
+  color: var(--st-color-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

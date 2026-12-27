@@ -1,0 +1,79 @@
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  flex-shrink: 0;
+  min-width: 0;
+  padding: var(--st-space-2) var(--st-space-3);
+  border-bottom: var(--st-hairline) solid var(--st-border);
+  background: transparent;
+}
+
+.topIdentity {
+  display: flex;
+  align-items: baseline;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 var(--st-space-2);
+  min-width: 0;
+}
+
+.topTitle {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-1);
+  min-width: 0;
+}
+
+.topProject {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metaSeparator {
+  color: var(--st-color-muted);
+}
+
+.statusPill {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.statusPillAlert {
+  gap: var(--st-space-1);
+}
+
+.degradedCard {
+  border-color: var(--st-color-danger);
+}
+
+.degradedHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--st-space-2);
+  min-width: 0;
+  min-height: var(--st-control-h);
+}
+
+.degradedTitle {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.degradedText {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}

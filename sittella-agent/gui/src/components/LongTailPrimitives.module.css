@@ -1,0 +1,78 @@
+.flex {
+  display: flex;
+  min-width: 0;
+}
+
+.text {
+  min-width: 0;
+  color: var(--st-color-fg);
+  font-size: var(--st-text-3);
+  line-height: var(--st-line-3);
+}
+
+.text1 {
+  font-size: var(--st-text-1);
+}
+
+.text2 {
+  font-size: var(--st-text-2);
+}
+
+.bold {
+  font-weight: var(--st-weight-bold);
+}
+
+.medium {
+  font-weight: var(--st-weight-semibold);
+}
+
+.muted {
+  color: var(--st-color-muted);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.heading {
+  margin: 0;
+  color: var(--st-color-fg);
+  font-size: var(--st-text-4);
+  line-height: var(--st-line-4);
+}
+
+.code {
+  color: var(--st-color-muted);
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-1);
+}
+
+.link {
+  color: var(--st-color-accent);
+  cursor: pointer;
+  font-size: var(--st-text-1);
+}
+
+.separator {
+  width: 100%;
+  height: var(--st-hairline);
+  background: var(--st-border);
+}
+
+.spinner {
+  width: var(--st-icon-sm);
+  height: var(--st-icon-sm);
+  animation: spin var(--st-dur-slow) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

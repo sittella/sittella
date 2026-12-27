@@ -1,0 +1,168 @@
+.messageWrapper {
+  position: relative;
+  min-width: 0;
+}
+
+.footerLane,
+.footerLaneOverlay {
+  --st-control-h-icon-sm: var(--st-trajectory-action, var(--st-control-h-sm));
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--st-space-2xs);
+  cursor: default;
+}
+
+.footerLaneOverlay {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+
+/* A nested wrapper that is the first child reads the outer value. */
+.messageWrapper[data-overlaid] {
+  --footer-lane: 0;
+}
+
+.messageWrapper:has(> .footerLaneOverlay) {
+  --footer-lane: var(--st-trajectory-action, var(--st-control-h-sm));
+}
+
+/* Direct Reply and React precede the menu: reserve all three targets. */
+.messageWrapper:has(> .footerLaneOverlay[data-collab-direct]) {
+  --footer-lane: calc(
+    3 * var(--st-trajectory-action, var(--st-control-h-sm)) + 2 *
+      var(--st-space-2xs)
+  );
+}
+
+/* Behind :has(), a selector as wide as this one restyles the transcript for
+   every element that is added to it. */
+.messageWrapper[data-overlaid] > :first-child:not(.footerLaneOverlay) {
+  margin-inline-end: var(--footer-lane);
+}
+
+[data-element="ChatContent"]
+  .messageWrapper:has(> .footerLaneOverlay)
+  > :is(
+    [data-transcript-item],
+    [data-assistant-lead]:has(> [data-transcript-item])
+  ):first-child {
+  margin-inline-end: 0;
+}
+
+[data-element="ChatContent"]
+  .messageWrapper:has(> .footerLaneOverlay)
+  > [data-transcript-item]:first-child
+  > [data-transcript-row],
+[data-element="ChatContent"]
+  .messageWrapper:has(> .footerLaneOverlay)
+  > [data-assistant-lead]:first-child
+  > [data-transcript-item]:first-child
+  > [data-transcript-row] {
+  --st-message-action: calc(
+    var(--st-trajectory-action) + var(--st-trajectory-tick)
+  );
+  --untimed-end: 2;
+}
+
+[data-element="ChatContent"]
+  .messageWrapper:has(> .footerLaneOverlay[data-collab-direct])
+  > [data-transcript-item]:first-child
+  > [data-transcript-row],
+[data-element="ChatContent"]
+  .messageWrapper:has(> .footerLaneOverlay[data-collab-direct])
+  > [data-assistant-lead]:first-child
+  > [data-transcript-item]:first-child
+  > [data-transcript-row] {
+  --st-message-action: calc(
+    3 * var(--st-trajectory-action) + 2 * var(--st-space-2xs) +
+      var(--st-trajectory-tick)
+  );
+}
+
+[data-element="ChatContent"]
+  .messageWrapper
+  > :is(
+    [data-transcript-item],
+    [data-assistant-lead]:has(> [data-transcript-item])
+  ):first-child
+  ~ .footerLaneOverlay {
+  inset-inline-end: calc(
+    var(--st-trajectory-action) + var(--st-trajectory-time)
+  );
+  inset-block-start: calc(
+    (var(--st-transcript-row-h) - var(--st-trajectory-action)) / 2
+  );
+}
+
+.trigger,
+.action,
+.direct {
+  color: var(--st-color-muted);
+}
+
+.danger {
+  color: var(--st-color-danger);
+}
+
+/* A collaboration lane is muted as a whole and tints on hover. */
+[data-collab-direct] > :is(.direct, .trigger) svg {
+  color: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .messageWrapper .trigger {
+    opacity: 0;
+  }
+
+  .messageWrapper:hover .trigger,
+  .messageWrapper:focus-within .trigger,
+  .messageWrapper .trigger[aria-expanded="true"],
+  .messageWrapper [data-collab-direct] > .trigger {
+    opacity: 1;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--st-space-1);
+  min-width: 0;
+}
+
+.actions > :last-child {
+  margin-inline-start: auto;
+}
+
+.usage {
+  padding-block-start: var(--st-space-2);
+  margin-block-start: var(--st-space-2);
+  border-block-start: var(--st-hairline) solid var(--st-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.usageSeparator {
+  height: var(--st-hairline);
+  margin: var(--st-space-2) 0;
+  background: var(--st-border);
+}
+
+.reactions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-1);
+  padding-block-start: var(--st-space-2);
+  margin-block-start: var(--st-space-2);
+  border-block-start: var(--st-hairline) solid var(--st-border);
+}
+
+.reactionAlert {
+  margin: var(--st-space-2) 0 0;
+}
+
+.lockNote {
+  margin: var(--st-space-2) 0 0;
+  color: var(--st-color-muted);
+}

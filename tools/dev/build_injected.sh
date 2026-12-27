@@ -11,8 +11,8 @@ if ! command -v npm >/dev/null 2>&1; then
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-INJECTED="$ROOT/refact-agent/engine/crates/refact-browser/injected"
-OUTPUT="$ROOT/refact-agent/engine/crates/refact-browser/src/generated/injected_bundle.js"
+INJECTED="$ROOT/sittella-agent/engine/crates/sittella-browser/injected"
+OUTPUT="$ROOT/sittella-agent/engine/crates/sittella-browser/src/generated/injected_bundle.js"
 TEMP="$(mktemp)"
 trap 'rm -f "$TEMP"' EXIT
 
@@ -61,7 +61,7 @@ content = preamble + content.slice(sourceStart + 1);
 fs.writeFileSync(output, content);
 NODE
 {
-  printf '// @refact-injected-hash %s\n' "$SOURCE_HASH"
+  printf '// @sittella-injected-hash %s\n' "$SOURCE_HASH"
   cat "$TEMP"
 } > "$TEMP.complete"
 mv "$TEMP.complete" "$TEMP"

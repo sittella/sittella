@@ -1,0 +1,13 @@
+import { Text, TextProps } from "@radix-ui/themes";
+import classNames from "classnames";
+
+export type AnimatedTextProps = TextProps & { animating?: boolean };
+
+export const AnimatedText = ({ animating, ...props }: AnimatedTextProps) => {
+  return (
+    <Text
+      {...props}
+      className={classNames(props.className, animating && "st-active-pulse")}
+    />
+  );
+};

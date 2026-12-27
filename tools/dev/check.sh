@@ -63,17 +63,17 @@ run() {
 for comp in $components; do
   case "$comp" in
     engine)
-      run engine "cargo fmt --check" refact-agent/engine cargo fmt --check
-      run engine "cargo check"       refact-agent/engine cargo check
-      run engine "cargo test --lib"  refact-agent/engine env RUST_MIN_STACK=67108864 cargo test --lib
-      run engine "scheduler core tests" refact-agent/engine env RUST_MIN_STACK=67108864 cargo test -p refact-scheduler-core
-      run engine "cargo test --doc"  refact-agent/engine cargo test --doc
+      run engine "cargo fmt --check" sittella-agent/engine cargo fmt --check
+      run engine "cargo check"       sittella-agent/engine cargo check
+      run engine "cargo test --lib"  sittella-agent/engine env RUST_MIN_STACK=67108864 cargo test --lib
+      run engine "scheduler core tests" sittella-agent/engine env RUST_MIN_STACK=67108864 cargo test -p sittella-scheduler-core
+      run engine "cargo test --doc"  sittella-agent/engine cargo test --doc
       ;;
     gui)
-      run gui "format:check" refact-agent/gui npm run format:check
-      run gui "types"        refact-agent/gui npm run types
-      run gui "lint"         refact-agent/gui npm run lint
-      run gui "test"         refact-agent/gui npm run test
+      run gui "format:check" sittella-agent/gui npm run format:check
+      run gui "types"        sittella-agent/gui npm run types
+      run gui "lint"         sittella-agent/gui npm run lint
+      run gui "test"         sittella-agent/gui npm run test
       ;;
     vscode)
       run vscode "compile" plugins/vscode npm run compile

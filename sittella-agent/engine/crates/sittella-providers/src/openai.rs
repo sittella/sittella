@@ -1,0 +1,347 @@
+use std::any::Any;
+use std::collections::HashMap;
+
+use async_trait::async_trait;
+use regex::Regex;
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+
+use sittella_core::model_caps::{resolve_model_caps, ModelCapabilities};
+use sittella_core::provider_types::{available_model_from_catalog_and_live, LiveModelFields};
+use sittella_core::llm_types::WireFormat;
+use crate::config::resolve_env_var;
+use crate::traits::{
+    AvailableModel, CustomModelConfig, ModelPricing, ModelSource, ProviderRuntime, ProviderTrait,
+    merge_custom_models, parse_enabled_models, parse_custom_models, set_model_enabled_impl,
+};
+
+const OPENAI_MODELS_URL: &str = "https://api.openai.com/v1/models";
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OpenAIProvider {
+    pub api_key: String,
+    pub enabled: bool,
+    #[serde(default)]
+    pub use_responses_api: bool,
+    #[serde(default)]
+    pub enabled_models: Vec<String>,
+    #[serde(default)]
+    pub custom_models: HashMap<String, CustomModelConfig>,
+}
+
+#[async_trait]
+impl ProviderTrait for OpenAIProvider {
+    fn name(&self) -> &str {
+        "openai"
+    }
+
+    fn display_name(&self) -> &str {
+        "OpenAI"
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn Any {
+        self
+    }
+
+    fn clone_box(&self) -> Box<dyn ProviderTrait> {
+        Box::new(self.clone())
+    }
+
+    fn default_wire_format(&self) -> WireFormat {
+        WireFormat::OpenaiChatCompletions
+    }
+
+    fn model_filter_regex(&self) -> Option<&'static str> {
+        Some(r"^(gpt-|o1-|o1$|o3-|o3$|o4-)")
+    }
+
+    fn provider_schema(&self) -> &'static str {
+        r#"
+fields:
+  api_key:
+    f_type: string_long
+    f_desc: "OpenAI API key from platform.openai.com"
+    f_placeholder: "sk-..."
+    f_label: "API Key"
+    smartlinks:
+      - sl_label: "Get API Key"
+        sl_goto: "https://platform.openai.com/api-keys"
+  use_responses_api:
+    f_type: boolean
+    f_desc: "Use the OpenAI Responses API instead of Chat Completions"
+    f_label: "Use Responses API"
+    f_default: false
+description: |
+  Direct access to OpenAI models (GPT-4, GPT-4o, o1, etc.).
+available:
+  on_your_laptop_possible: true
+  when_isolated_possible: true
+"#
+    }
+
+    fn provider_settings_apply(&mut self, yaml: serde_yaml::Value) -> Result<(), String> {
+        if let Some(api_key) = yaml.get("api_key").and_then(|v| v.as_str()) {
+            if api_key != "***" {
+                self.api_key = api_key.to_string();
+            }
+        }
+        if let Some(enabled) = yaml.get("enabled").and_then(|v| v.as_bool()) {
+            self.enabled = enabled;
+        }
+        if let Some(use_responses) = yaml.get("use_responses_api").and_then(|v| v.as_bool()) {
+            self.use_responses_api = use_responses;
+        }
+        parse_enabled_models(&yaml, &mut self.enabled_models);
+        parse_custom_models(&yaml, &mut self.custom_models);
+        Ok(())
+    }
+
+    fn provider_settings_as_json(&self) -> serde_json::Value {
+        json!({
+            "api_key": if self.api_key.is_empty() { "" } else { "***" },
+            "enabled": self.enabled,
+            "use_responses_api": self.use_responses_api,
+            "enabled_models": self.enabled_models,
+            "custom_models": self.custom_models
+        })
+    }
+
+    fn build_runtime(&self) -> Result<ProviderRuntime, String> {
+        let api_key = resolve_env_var(&self.api_key, "", "openai api_key");
+
+        let (wire_format, chat_endpoint) = if self.use_responses_api {
+            (
+                WireFormat::OpenaiResponses,
+                "https://api.openai.com/v1/responses".to_string(),
+            )
+        } else {
+            (
+                WireFormat::OpenaiChatCompletions,
+                "https://api.openai.com/v1/chat/completions".to_string(),
+            )
+        };
+
+        let extra_headers = HashMap::new();
+
+        Ok(ProviderRuntime {
+            name: self.name().to_string(),
+            display_name: self.display_name().to_string(),
+            enabled: self.enabled && !api_key.is_empty() && !self.enabled_models.is_empty(),
+            readonly: false,
+            wire_format,
+            chat_endpoint,
+
+            api_key,
+            auth_token: String::new(),
+            tokenizer_api_key: String::new(),
+            extra_headers,
+            supports_cache_control: true,
+            chat_models: Vec::new(),
+        })
+    }
+
+    fn has_credentials(&self) -> bool {
+        let key = resolve_env_var(&self.api_key, "", "openai api_key");
+        !key.is_empty()
+    }
+
+    fn model_source(&self) -> ModelSource {
+        ModelSource::Api
+    }
+
+    fn enabled_models(&self) -> &[String] {
+        &self.enabled_models
+    }
+
+    fn custom_models(&self) -> &HashMap<String, CustomModelConfig> {
+        &self.custom_models
+    }
+
+    fn set_model_enabled(&mut self, model_id: &str, enabled: bool) {
+        set_model_enabled_impl(&mut self.enabled_models, model_id, enabled);
+    }
+
+    fn add_custom_model(&mut self, model_id: String, config: CustomModelConfig) {
+        self.custom_models.insert(model_id, config);
+    }
+
+    fn remove_custom_model(&mut self, model_id: &str) -> bool {
+        self.custom_models.remove(model_id).is_some()
+    }
+
+    fn custom_model_pricing(&self, model_id: &str) -> Option<ModelPricing> {
+        self.custom_models
+            .get(model_id)
+            .and_then(|config| config.pricing.clone())
+    }
+
+    async fn fetch_available_models(
+        &self,
+        http_client: &reqwest::Client,
+        model_caps: &HashMap<String, ModelCapabilities>,
+    ) -> Vec<AvailableModel> {
+        let api_key = resolve_env_var(&self.api_key, "", "openai api_key");
+        if api_key.is_empty() {
+            return self.get_custom_models_only();
+        }
+
+        let response = match http_client
+            .get(OPENAI_MODELS_URL)
+            .header(reqwest::header::AUTHORIZATION, format!("Bearer {api_key}"))
+            .send()
+            .await
+        {
+            Ok(resp) => resp,
+            Err(e) => {
+                tracing::warn!("OpenAI: failed to fetch models: {}", e);
+                return self.get_custom_models_only();
+            }
+        };
+
+        if !response.status().is_success() {
+            tracing::warn!(
+                "OpenAI: models endpoint returned status {}",
+                response.status()
+            );
+            return self.get_custom_models_only();
+        }
+
+        let json: serde_json::Value = match response.json().await {
+            Ok(v) => v,
+            Err(e) => {
+                tracing::warn!("OpenAI: failed to parse models response: {}", e);
+                return self.get_custom_models_only();
+            }
+        };
+
+        self.parse_available_models(&json, model_caps)
+    }
+}
+
+impl OpenAIProvider {
+    fn parse_available_models(
+        &self,
+        json: &serde_json::Value,
+        model_caps: &HashMap<String, ModelCapabilities>,
+    ) -> Vec<AvailableModel> {
+        let filter_regex = self
+            .model_filter_regex()
+            .and_then(|pattern| Regex::new(pattern).ok());
+        let enabled_set: std::collections::HashSet<&str> =
+            self.enabled_models.iter().map(|s| s.as_str()).collect();
+        let mut models_map = HashMap::new();
+
+        for model in json
+            .get("data")
+            .and_then(|v| v.as_array())
+            .into_iter()
+            .flatten()
+        {
+            let Some(id) = model.get("id").and_then(|v| v.as_str()) else {
+                continue;
+            };
+            if !is_openai_chat_model_id(id)
+                || filter_regex
+                    .as_ref()
+                    .is_some_and(|regex| !regex.is_match(id))
+            {
+                continue;
+            }
+
+            let resolved = resolve_model_caps(model_caps, &format!("openai/{id}"))
+                .or_else(|| resolve_model_caps(model_caps, id));
+            let available = available_model_from_catalog_and_live(
+                id,
+                resolved.as_ref().map(|resolved| &resolved.caps),
+                &LiveModelFields::default(),
+                enabled_set.contains(id),
+                128_000,
+            );
+            models_map.insert(id.to_string(), available);
+        }
+
+        let mut models: Vec<_> = models_map.into_values().collect();
+        merge_custom_models(&mut models, &self.custom_models, &enabled_set);
+        models.sort_by(|a, b| a.id.cmp(&b.id));
+        models
+    }
+}
+
+fn is_openai_chat_model_id(id: &str) -> bool {
+    let id = id.to_ascii_lowercase();
+    if [
+        "audio",
+        "dall-e",
+        "embedding",
+        "image",
+        "moderation",
+        "realtime",
+        "speech",
+        "transcribe",
+        "tts",
+        "whisper",
+    ]
+    .iter()
+    .any(|blocked| id.contains(blocked))
+    {
+        return false;
+    }
+
+    id.starts_with("gpt-")
+        || id == "o1"
+        || id.starts_with("o1-")
+        || id == "o3"
+        || id.starts_with("o3-")
+        || id == "o4"
+        || id.starts_with("o4-")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn server_ids_control_membership_and_catalog_fields_survive_minimal_response() {
+        let provider = OpenAIProvider::default();
+        let mut caps = HashMap::new();
+        caps.insert(
+            "openai/gpt-catalog-only".to_string(),
+            ModelCapabilities {
+                n_ctx: 32_768,
+                supports_tools: true,
+                supports_strict_tools: true,
+                ..Default::default()
+            },
+        );
+        caps.insert(
+            "openai/gpt-not-on-server".to_string(),
+            ModelCapabilities {
+                n_ctx: 999,
+                ..Default::default()
+            },
+        );
+
+        let models = provider.parse_available_models(
+            &json!({"data": [{"id": "gpt-catalog-only"}, {"id": "gpt-unknown"}]}),
+            &caps,
+        );
+
+        assert_eq!(
+            models.iter().map(|m| m.id.as_str()).collect::<Vec<_>>(),
+            vec!["gpt-catalog-only", "gpt-unknown"]
+        );
+        let catalog = &models[0];
+        assert_eq!(catalog.n_ctx, 32_768);
+        assert!(catalog.supports_tools);
+        assert!(catalog.supports_strict_tools);
+        let unknown = &models[1];
+        assert_eq!(unknown.n_ctx, 128_000);
+        assert!(!unknown.supports_tools);
+        assert!(!unknown.supports_multimodality);
+    }
+}

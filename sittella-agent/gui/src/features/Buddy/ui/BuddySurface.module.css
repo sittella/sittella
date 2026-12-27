@@ -1,0 +1,31 @@
+.surface {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.section {
+  gap: var(--st-section-gap);
+  padding: var(--st-panel-pad);
+}
+
+.inset {
+  gap: var(--st-space-2);
+  padding: var(--st-panel-pad-compact);
+  box-shadow: none;
+}
+
+.compact {
+  gap: var(--st-space-2);
+  padding: var(--st-panel-pad-compact);
+}
+
+.inset .inset,
+.inset .section,
+.section .section {
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}

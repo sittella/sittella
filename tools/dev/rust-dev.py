@@ -10,10 +10,10 @@ import subprocess
 import sys
 
 NIGHTLY = "nightly-2026-11-04"
-ENGINE = Path(__file__).resolve().parents[2] / "refact-agent" / "engine"
+ENGINE = Path(__file__).resolve().parents[2] / "sittella-agent" / "engine"
 MIN_MEMORY = 48 * 1024**3
-# The refact-lsp binary lives in the refact-app crate; the refact-lsp package is the library.
-BINARY_PACKAGE = "refact-app"
+# The sittella-lsp binary lives in the sittella-app crate; the sittella-lsp package is the library.
+BINARY_PACKAGE = "sittella-app"
 
 
 def positive(value: str) -> int:
@@ -26,7 +26,7 @@ def positive(value: str) -> int:
 def arguments(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("check", "build", "experimental-lib"), default="check")
-    parser.add_argument("--package", default="refact-lsp", help="workspace package (check/library only)")
+    parser.add_argument("--package", default="sittella-lsp", help="workspace package (check/library only)")
     parser.add_argument("--toolchain", choices=("stable", NIGHTLY), help="default: ambient project nightly; stable is incompatible with project profile-rustflags configuration")
     parser.add_argument("--jobs", type=positive, default=4, help="Cargo jobs; experimental frontend stays at 4")
     parser.add_argument("--cranelift", action="store_true", help="blocked: Cranelift has a confirmed catch_unwind correctness failure")
@@ -44,7 +44,7 @@ def arguments(argv=None):
         parser.error("--cranelift requires --mode experimental-lib")
     if experimental and args.toolchain == "stable":
         parser.error("experimental-lib requires the pinned nightly")
-    if args.mode == "build" and args.package != "refact-lsp":
+    if args.mode == "build" and args.package != "sittella-lsp":
         parser.error("--package override is only supported for check/library modes")
     extra = args.extra[1:] if args.extra[:1] == ["--"] else args.extra
     index = 0
@@ -114,7 +114,7 @@ def plan(args, environ):
     command = ["cargo"] + ([f"+{toolchain}"] if toolchain else [])
     package = BINARY_PACKAGE if args.mode == "build" else args.package
     command += ["rustc" if experimental else args.mode, "-p", package]
-    command += ["--bin", "refact-lsp"] if args.mode == "build" else ["--lib"]
+    command += ["--bin", "sittella-lsp"] if args.mode == "build" else ["--lib"]
     command += ["--locked", "--jobs", str(args.jobs), "--target-dir", str(target)]
     if args.offline:
         command.append("--offline")
@@ -123,7 +123,7 @@ def plan(args, environ):
         command += ["--", "-Zunstable-options", "--jobs-frontend=4"]
         if args.cranelift:
             command.append("-Zcodegen-backend=cranelift")
-    updates = {"CARGO_INCREMENTAL": "1", "REFACT_SKIP_GUI_BUILD": "1", "RUSTUP_AUTO_INSTALL": "0"}
+    updates = {"CARGO_INCREMENTAL": "1", "SITTELLA_SKIP_GUI_BUILD": "1", "RUSTUP_AUTO_INSTALL": "0"}
     warnings = ["API-only: GUI build skipped; embedded assets are unvalidated. Not a distribution build."]
     errors = []
     if args.cranelift:

@@ -1,0 +1,90 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--st-space-2);
+  min-width: 0;
+}
+
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--st-space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.actionInline {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--st-space-1);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--st-space-1) var(--st-space-2);
+  width: 100%;
+  min-width: 0;
+  padding-top: var(--st-space-2);
+  border-top: var(--st-hairline) solid var(--st-border);
+}
+
+.refreshActions {
+  margin-inline-start: auto;
+}
+
+.action .primaryButton:not(:disabled) {
+  border-color: var(--st-color-accent);
+  background: var(--st-color-accent);
+  color: var(--st-bg);
+  font-weight: var(--st-weight-semibold);
+}
+
+.action .primaryButton:hover:not(:disabled) {
+  border-color: var(--st-color-accent);
+  background: linear-gradient(var(--st-surface-3), var(--st-surface-3))
+    var(--st-color-accent);
+}
+
+.action .primaryButton:disabled {
+  opacity: 1;
+  color: var(--st-color-muted);
+}
+
+.srOnly {
+  composes: srOnly from "./ui/BuddyStates.module.css";
+}
+
+.description,
+.footnote {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.footnote {
+  color: var(--st-color-muted);
+}
+
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-1);
+  width: 100%;
+  min-width: 0;
+}
+
+.evidence {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-1);
+  overflow-wrap: anywhere;
+}

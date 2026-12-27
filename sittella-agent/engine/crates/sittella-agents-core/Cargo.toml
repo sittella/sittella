@@ -1,0 +1,25 @@
+[package]
+name = "sittella-agents-core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-chat-api = { path = "../sittella-chat-api" }
+sittella-work-core = { path = "../sittella-work-core" }
+chrono.workspace = true
+serde.workspace = true
+tokio.workspace = true
+tokio-util = { version = "0.7.12", features = ["rt"] }
+serde_json.workspace = true
+uuid.workspace = true
+tracing.workspace = true
+
+[features]
+test-support = []
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tracing-subscriber = { version = "0.3", features = ["fmt"] }

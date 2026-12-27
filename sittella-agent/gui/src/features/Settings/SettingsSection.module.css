@@ -1,0 +1,129 @@
+.section {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: var(--st-space-2);
+  padding: var(--st-panel-pad);
+  color: var(--st-color-fg);
+  font-family: var(--st-font-ui);
+}
+
+.wide {
+  max-width: 100%;
+}
+
+.header {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--st-space-2) var(--st-space-4);
+  padding-bottom: var(--st-space-2);
+  border-bottom: var(--st-hairline) solid var(--st-border);
+}
+
+.subNav {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.copy {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 0;
+  gap: var(--st-space-2xs);
+}
+
+.title,
+.description,
+.groupTitle {
+  margin: 0;
+}
+
+.title {
+  color: var(--st-color-fg);
+  font: var(--st-weight-bold) var(--st-text-5) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.description {
+  max-width: 68ch;
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.actions {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--st-space-2);
+}
+
+.body {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--st-section-gap);
+}
+
+.group {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--st-space-2);
+}
+
+.groupTitle {
+  color: var(--st-color-muted);
+  font: var(--st-weight-semibold) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.groupDescription {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.groupRows {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--st-row-gap);
+}
+
+.body > *,
+.group > *,
+.groupRows > * {
+  min-width: 0;
+}
+
+@media (width <= 640px) {
+  .section {
+    gap: var(--st-space-2);
+    padding: var(--st-panel-pad-compact);
+  }
+
+  .header {
+    gap: var(--st-space-2);
+  }
+
+  .actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

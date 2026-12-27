@@ -1,0 +1,46 @@
+.body {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-4);
+}
+
+.featureList {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-2);
+}
+
+.featureRow {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--st-space-3);
+  padding: var(--st-space-3) 0;
+  border-bottom: var(--st-hairline) solid var(--st-border);
+}
+
+.featureCopy {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-1);
+}
+
+.featureName {
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.featureHint,
+.empty {
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--st-space-3);
+}

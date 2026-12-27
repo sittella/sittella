@@ -12,7 +12,7 @@ export type Corpus = {
 };
 
 export function loadCorpus(): Corpus {
-    const fixture = path.resolve(__dirname, "../../../..", "refact-agent", "engine", "crates", "refact-runtime-api", "fixtures", "event-bus-v1.json");
+    const fixture = path.resolve(__dirname, "../../../..", "sittella-agent", "engine", "crates", "sittella-runtime-api", "fixtures", "event-bus-v1.json");
     return JSON.parse(fs.readFileSync(fixture, "utf8")) as Corpus;
 }
 

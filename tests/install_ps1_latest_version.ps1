@@ -25,7 +25,7 @@ foreach ($name in @("Normalize-Version", "Get-LatestVersion")) {
     . ([scriptblock]::Create($definition.Extent.Text))
 }
 
-$ApiUrl = "https://api.github.com/repos/JegernOUTT/refact"
+$ApiUrl = "https://api.github.com/repos/sittella/sittella"
 
 function Fail([string]$Message) {
     throw $Message

@@ -1,0 +1,259 @@
+.historyEditNotice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-1);
+  border-inline-start: var(--st-hairline) solid var(--st-color-accent);
+  margin: var(--st-space-2) var(--st-space-3) 0;
+  padding-inline-start: var(--st-space-2);
+}
+.chatFormShell {
+  margin-top: var(--st-space-1);
+}
+
+.composerRoot {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.composerNotices {
+  display: grid;
+  gap: var(--st-space-1);
+  padding: var(--st-space-1) var(--st-space-3);
+}
+
+.composerNotices:empty {
+  display: none;
+}
+
+.composerStack {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  flex-direction: column;
+  align-self: stretch;
+}
+
+.helpText {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--st-space-3);
+  color: var(--st-color-fg);
+}
+
+.chatForm {
+  flex-shrink: 0;
+  overflow: hidden;
+  border: var(--st-hairline) solid transparent;
+  border-radius: var(--st-radius-card);
+  background: transparent;
+}
+
+.chatFormMain {
+  border-color: var(--st-border);
+  background: var(--st-surface-glass);
+  box-shadow: var(--st-elev-panel);
+  backdrop-filter: blur(var(--st-blur-overlay));
+  transition:
+    border-color var(--st-dur-fast) var(--st-ease-standard),
+    background var(--st-dur-fast) var(--st-ease-standard),
+    box-shadow var(--st-dur-fast) var(--st-ease-standard),
+    transform var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.chatFormCollapsed:hover,
+.chatFormCollapsed:focus-within,
+.chatFormExpanded:focus-within {
+  border-color: var(--st-border-strong);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .chatFormMain {
+    backdrop-filter: none;
+  }
+}
+
+/* Embedded composer: the parent dock group owns the glass panel chrome. */
+.chatFormEmbedded,
+.chatFormEmbedded:hover,
+.chatFormEmbedded:focus-within {
+  border-width: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.textareaWrapper {
+  position: relative;
+  --chat-input-padding: var(--st-space-3);
+}
+
+.chatForm__form {
+  transition:
+    min-height var(--st-dur-med) var(--st-ease-standard),
+    border-color var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.chatFormExpanded .inputHeader {
+  animation: composerHeaderFadeIn var(--st-dur-fast) var(--st-ease-standard)
+    both;
+}
+
+.chatFormCollapsed .textareaWrapper textarea {
+  min-height: calc(var(--st-line-3) + 2 * var(--st-space-2));
+  max-height: calc(var(--st-line-3) + 2 * var(--st-space-2));
+  padding-block: var(--st-space-2);
+  display: block;
+  overflow: hidden;
+  resize: none;
+}
+
+.chatFormCollapsed .textareaWrapper textarea::placeholder {
+  opacity: 0.7;
+}
+
+.requestOutcome {
+  padding: var(--st-space-1) var(--chat-input-padding) 0;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-2);
+  line-height: var(--st-line-2);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.inputField {
+  position: relative;
+}
+
+.inputField[data-placeholder-overlay] textarea::placeholder {
+  color: transparent;
+}
+
+.inputField .placeholderOverlay {
+  --st-shimmer-text-base: var(--st-color-faint);
+  --st-shimmer-text-glow: var(--st-color-fg);
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: block;
+  overflow: hidden;
+  padding: var(--chat-input-padding);
+  color: var(--st-color-faint);
+  font: var(--st-weight-regular) var(--st-text-3) / var(--st-line)
+    var(--st-font-ui);
+  pointer-events: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chatFormCollapsed .inputField .placeholderOverlay {
+  padding-block: var(--st-space-2);
+  opacity: 0.7;
+}
+
+.placeholderSkeleton {
+  display: block;
+  width: 40%;
+  height: var(--st-space-2);
+  margin-block: calc((var(--st-line-3) - var(--st-space-2)) / 2);
+  border-radius: var(--st-radius-pill);
+}
+
+.inputHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  padding: var(--st-space-2) var(--chat-input-padding);
+  padding-bottom: var(--st-space-2);
+}
+
+.sendingAs {
+  position: absolute;
+  inset-inline-start: var(--chat-input-padding);
+  top: var(--chat-input-padding);
+  display: flex;
+  align-items: center;
+  height: var(--st-line-3);
+}
+
+.chatFormCollapsed .sendingAs {
+  top: var(--st-space-2);
+}
+
+.inputField .sendingAs ~ textarea,
+.inputField .sendingAs ~ .placeholderOverlay {
+  padding-inline-start: calc(
+    var(--chat-input-padding) + var(--st-avatar-xs) + var(--st-space-2)
+  );
+}
+
+.inputHeader:empty,
+.inputHeader > *:empty {
+  display: none;
+}
+
+@keyframes composerHeaderFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--st-space-1));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.textareaWrapper textarea {
+  min-height: calc(3 * var(--st-line-3) + 2 * var(--chat-input-padding));
+  padding: var(--chat-input-padding);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .textareaWrapper textarea {
+    transition:
+      min-height var(--st-dur-med) var(--st-ease-standard),
+      max-height var(--st-dur-med) var(--st-ease-standard),
+      padding var(--st-dur-med) var(--st-ease-standard);
+  }
+
+  .inputField .placeholderOverlay {
+    transition: padding var(--st-dur-med) var(--st-ease-standard);
+  }
+}
+
+.textareaWrapper textarea:focus,
+.textareaWrapper textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.chatFormExpanded .textareaWrapper textarea {
+  display: block;
+  max-height: 50vh;
+  max-height: 50dvh;
+  mask-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chatFormMain,
+  .chatForm__form {
+    transition: none;
+  }
+
+  .chatFormExpanded .inputHeader {
+    animation: none;
+  }
+}

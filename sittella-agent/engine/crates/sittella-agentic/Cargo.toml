@@ -1,0 +1,15 @@
+[package]
+name = "sittella-agentic"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-core = { path = "../sittella-core" }
+sittella-chat-api = { path = "../sittella-chat-api" }
+serde.workspace = true
+serde_json.workspace = true
+lazy_static.workspace = true
+regex.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+dunce.workspace = true

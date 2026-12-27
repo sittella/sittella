@@ -42,7 +42,7 @@ concurrency:
 jobs:
   version:
     name: Resolve prerelease version
-    if: github.event_name != 'schedule' || vars.REFACT_NIGHTLY_PRERELEASE == 'true'
+    if: github.event_name != 'schedule' || vars.SITTELLA_NIGHTLY_PRERELEASE == 'true'
     runs-on: ubuntu-latest
     outputs:
       source_sha: ${{ steps.v.outputs.source_sha }}
@@ -86,7 +86,7 @@ jobs:
   authorize:
     name: Authorize publication source
     needs: version
-    if: inputs.publish || (github.event_name == 'schedule' && vars.REFACT_NIGHTLY_PRERELEASE == 'true')
+    if: inputs.publish || (github.event_name == 'schedule' && vars.SITTELLA_NIGHTLY_PRERELEASE == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -101,6 +101,8 @@ jobs:
           ALLOWED_CALLERS: prerelease.yml plugin_build.yml
         run: |
           set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == sittella/sittella && "$GITHUB_REPOSITORY_ID" == 1513154043 ]] || {
+            echo "publication requires sittella/sittella (1513154043)" >&2; exit 1; }
           case "$GITHUB_EVENT_NAME" in workflow_dispatch|schedule) ;; *) echo "event $GITHUB_EVENT_NAME may not publish" >&2; exit 1 ;; esac
           path="${WORKFLOW_REF#"$GITHUB_REPOSITORY/.github/workflows/"}"
           [[ "$path" != "$WORKFLOW_REF" ]] || { echo "foreign caller $WORKFLOW_REF" >&2; exit 1; }
@@ -152,8 +154,8 @@ jobs:
           test "$(sha256sum "$dir/runtime-manifest.json" | cut -d' ' -f1)" = "$MANIFEST_SHA256"
           workflow_path="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .path)"
           python3 -I "$TRUSTED_DIR/tools/dev/runtime_manifest.py" verify-bundle \
-            --manifest "$dir/runtime-manifest.json" --dir "$dir" --source-sha "$SOURCE_SHA" \
-            --channel "$CHANNEL" --version "$VERSION" --workflow-path "${workflow_path%%@*}" \
+            --manifest "$dir/runtime-manifest.json" --dir "$dir" --source-sha "$SOURCE_SHA" --repository "$GITHUB_REPOSITORY" \
+            --channel "$CHANNEL" --version "$VERSION" --workflow-path "${workflow_path%%@*}" --repository-id "$GITHUB_REPOSITORY_ID" \
             --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --assets-out "$RUNNER_TEMP/assets.txt"
           mapfile -t assets < "$RUNNER_TEMP/assets.txt"
           [[ ${#assets[@]} -eq 18 ]] || { echo "expected 18 release assets, got ${#assets[@]}" >&2; exit 1; }
@@ -168,5 +170,5 @@ jobs:
             gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           else
             gh release create "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --prerelease --latest=false \
-              --title "Refact v$VERSION (UNTESTED $CHANNEL)" --notes-file "$notes"
+              --title "Sittella v$VERSION (UNTESTED $CHANNEL)" --notes-file "$notes"
           fi

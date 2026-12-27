@@ -1,0 +1,142 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: var(--st-space-2);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  padding: var(--st-space-2) var(--st-space-1);
+  border-bottom: 1px solid var(--st-hairline);
+}
+
+.bugBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--st-radius-ctl);
+  border: 1px solid var(--st-hairline);
+  background: var(--st-surface-1);
+}
+
+.headerText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.headerTitle {
+  font-size: var(--st-text-3);
+  font-weight: var(--st-weight-semibold);
+  color: var(--st-color-fg);
+}
+
+.headerSubtitle {
+  font-size: var(--st-text-1);
+  color: var(--st-color-muted);
+}
+
+.headerSpacer {
+  flex: 1;
+}
+
+.streamChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-1);
+  padding: var(--st-space-1) var(--st-space-2);
+  border: 1px solid var(--st-hairline);
+  border-radius: var(--st-radius-pill);
+  font-size: var(--st-text-1);
+  color: var(--st-color-muted);
+  white-space: nowrap;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--st-space-3);
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 920px) {
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+}
+
+.logsColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-2);
+  min-width: 0;
+  min-height: 320px;
+}
+
+.tabsList {
+  max-width: 480px;
+}
+
+.tabLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-1);
+}
+
+.tabCount {
+  font-size: var(--st-text-1);
+  color: var(--st-color-faint);
+}
+
+.sideColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  min-height: 0;
+  min-width: 0;
+}
+
+.pathsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-row-gap);
+  min-width: min(280px, 100%);
+}
+
+.pathsEmpty {
+  font-size: var(--st-text-1);
+  color: var(--st-color-muted);
+}
+
+.pathRow {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  min-width: 0;
+}
+
+.pathLabel {
+  font-size: var(--st-text-1);
+  font-weight: var(--st-weight-semibold);
+  color: var(--st-color-fg);
+  white-space: nowrap;
+}
+
+.pathValue {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-1);
+  color: var(--st-color-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

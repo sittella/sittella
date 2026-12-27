@@ -1,14 +1,14 @@
 <?xml version="1.0" ?>
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin require-restart="true">
-    <id>com.smallcloud.codify</id>
-    <name><![CDATA[Refact - Open-Source AI Agent, Code Generator & Chat]]></name>
-    <vendor url="https://github.com/JegernOUTT/refact">Refact</vendor>
+    <id>dev.sittella.plugin</id>
+    <name>Sittella</name>
+    <vendor url="https://github.com/sittella/sittella">Sittella</vendor>
 
     <description><![CDATA[
-<h2>Refact.ai - Open-Source AI Software Engineering Agent</h2>
+<h2>Sittella - Open-Source AI Software Engineering Agent</h2>
 <p>
-    Refact runs with BYOK or local model providers that you configure on your machine.
+    Sittella runs with BYOK or local model providers that you configure on your machine.
 </p>
 <p>
     Configure at least one provider in Provider Setup, choose default models, then use in-IDE chat,
@@ -20,16 +20,13 @@
     <li>Integrate with GitHub, GitLab, PostgreSQL, MySQL, PDB, Docker, shell commands, MCP servers, and browser tools.</li>
 </ul>
 <p>
-    Use GitHub issues or discussions to ask questions, report bugs, or propose features.
+    Report bugs or propose features in the <a href="https://github.com/sittella/sittella/issues">Sittella issue tracker</a>.
 </p>
 ]]></description>
 
     <change-notes><![CDATA[
 <ul>
-    <li>Removed inline code completion and the vector database (VecDB); chat context uses AST and CodeGraph</li>
-    <li>Enhanced performance for large codebases and extended AI sessions</li>
-    <li>New "Xperimental" settings section to access features in Beta</li>
-    <li>Stability & UI/UX improvements</li>
+    <li>Sittella uses a new plugin ID and stores its settings separately. Configure your providers in Sittella.</li>
 </ul>
 ]]></change-notes>
 
@@ -43,95 +40,95 @@
          defined since 2025.3.1 in builds bundling JCEF). Optional: older builds (251+)
          keep JCEF in the platform classpath and do not define this alias, and
          JCEF-less IDEs must still load the plugin (chat degrades gracefully). -->
-    <depends optional="true" config-file="refact-jcef.xml">com.intellij.modules.jcef</depends>
-    <depends optional="true" config-file="refact-air.xml">com.intellij.air</depends>
+    <depends optional="true" config-file="sittella-jcef.xml">com.intellij.modules.jcef</depends>
+    <depends optional="true" config-file="sittella-air.xml">com.intellij.air</depends>
 
     <!-- Extension points defined by the plugin.
          Read more: https://plugins.jetbrains.com/docs/intellij/plugin-extension-points.html -->
     <extensions defaultExtensionNs="com.intellij">
-        <applicationService serviceImplementation="com.smallcloud.refactai.PluginState"/>
-        <postStartupActivity implementation="com.smallcloud.refactai.Initializer"/>
-        <editorFactoryDocumentListener implementation="com.smallcloud.refactai.listeners.DocumentListener"/>
-        <editorFactoryDocumentListener implementation="com.smallcloud.refactai.listeners.LSPDocumentListener"/>
-        <editorFactoryListener implementation="com.smallcloud.refactai.code_lens.CodeLensEditorFactoryListener"/>
-        <statusBarWidgetFactory id="Refact AI Status Bar"
-                                implementation="com.smallcloud.refactai.status_bar.SMCStatusBarWidgetFactory"/>
-        <notificationGroup id="Refact AI Notification Group" displayType="BALLOON"/>
+        <applicationService serviceImplementation="dev.sittella.PluginState"/>
+        <postStartupActivity implementation="dev.sittella.Initializer"/>
+        <editorFactoryDocumentListener implementation="dev.sittella.listeners.DocumentListener"/>
+        <editorFactoryDocumentListener implementation="dev.sittella.listeners.LSPDocumentListener"/>
+        <editorFactoryListener implementation="dev.sittella.code_lens.CodeLensEditorFactoryListener"/>
+        <statusBarWidgetFactory id="Sittella.StatusBar"
+                                implementation="dev.sittella.status_bar.SittellaStatusBarWidgetFactory"/>
+        <notificationGroup id="Sittella" displayType="BALLOON"/>
 
         <applicationConfigurable parentId="tools"
-                                 instance="com.smallcloud.refactai.settings.AppSettingsConfigurable"
-                                 id="refactai_advanced_settings"
-                                 displayName="Refact.ai"/>
-        <errorHandler implementation="com.smallcloud.refactai.PluginErrorReportSubmitter"/>
+                                 instance="dev.sittella.settings.AppSettingsConfigurable"
+                                 id="sittella.settings"
+                                 displayName="Sittella"/>
+        <errorHandler implementation="dev.sittella.PluginErrorReportSubmitter"/>
 
-        <actionPromoter implementation="com.smallcloud.refactai.listeners.AcceptActionsPromoter"/>
-        <actionPromoter implementation="com.smallcloud.refactai.listeners.CancelActionsPromoter"/>
-        <actionPromoter implementation="com.smallcloud.refactai.panes.sharedchat.ChatPaneInvokeActionPromoter"/>
-        <toolWindow id="Refact" anchor="right"
+        <actionPromoter implementation="dev.sittella.listeners.AcceptActionsPromoter"/>
+        <actionPromoter implementation="dev.sittella.listeners.CancelActionsPromoter"/>
+        <actionPromoter implementation="dev.sittella.panes.sharedchat.ChatPaneInvokeActionPromoter"/>
+        <toolWindow id="Sittella" anchor="right"
                     canCloseContents="true"
-                    factoryClass="com.smallcloud.refactai.panes.RefactAIToolboxPaneFactory"/>
+                    factoryClass="dev.sittella.panes.SittellaToolboxPaneFactory"/>
 
-        <applicationService serviceImplementation="com.smallcloud.refactai.settings.AppSettingsState"/>
+        <applicationService serviceImplementation="dev.sittella.settings.AppSettingsState"/>
 
-        <editorFactoryListener implementation="com.smallcloud.refactai.listeners.LastEditorGetterListener"/>
+        <editorFactoryListener implementation="dev.sittella.listeners.LastEditorGetterListener"/>
 
-        <applicationService serviceImplementation="com.smallcloud.refactai.io.InferenceGlobalContext"/>
-        <applicationService serviceImplementation="com.smallcloud.refactai.UpdateChecker"/>
-        <projectService serviceImplementation="com.smallcloud.refactai.lsp.LSPProcessHolder"/>
-        <projectService serviceImplementation="com.smallcloud.refactai.lsp.LSPActiveDocNotifierService"/>
-        <projectService serviceImplementation="com.smallcloud.refactai.code_lens.CodeLensInlayService"/>
-        <projectService serviceImplementation="com.smallcloud.refactai.notifications.BusNotificationClient"/>
-        </extensions>
+        <applicationService serviceImplementation="dev.sittella.io.InferenceGlobalContext"/>
+        <applicationService serviceImplementation="dev.sittella.UpdateChecker"/>
+        <projectService serviceImplementation="dev.sittella.lsp.LSPProcessHolder"/>
+        <projectService serviceImplementation="dev.sittella.lsp.LSPActiveDocNotifierService"/>
+        <projectService serviceImplementation="dev.sittella.code_lens.CodeLensInlayService"/>
+        <projectService serviceImplementation="dev.sittella.notifications.BusNotificationClient"/>
+    </extensions>
     <actions>
-        <action id="RefactAI.NativeHostRelease"
-                class="com.smallcloud.refactai.lsp.NativeHostReleaseAction"
-                text="Refact: Install or Reconcile Exact Host Release"
+        <action id="Sittella.NativeHostRelease"
+                class="dev.sittella.lsp.NativeHostReleaseAction"
+                text="Sittella: Install or Reconcile Exact Host Release"
                 description="Confirm an issuing-user grant and schedule a verified local plugin package for manual restart"/>
-        <action id="RefactAI.AddToAir"
-                class="com.smallcloud.refactai.acp.AddToAirAction"
-                text="Add Refact to JetBrains Air"
-                description="Add Refact to the agents of JetBrains Air and AI Assistant"/>
-        <action id="RefactAI.RemoveFromAir"
-                class="com.smallcloud.refactai.acp.RemoveFromAirAction"
-                text="Remove Refact from JetBrains Air"
-                description="Remove Refact from the agents of JetBrains Air and AI Assistant"/>
-        <action id="RefactAI.OpenChatByLink"
-                class="com.smallcloud.refactai.panes.sharedchat.OpenChatByLinkAction"
-                text="Open Refact Chat by Link"
-                description="Open a Refact chat from its link or ID"/>
-        <action class="com.smallcloud.refactai.listeners.TabPressedAction"
-                id="TabPressedAction"
-                text="Approve Refact Diff"
-                description="Refact AI: approve the diff preview shown in the editor">
+        <action id="Sittella.AddToAir"
+                class="dev.sittella.acp.AddToAirAction"
+                text="Add Sittella to JetBrains Air"
+                description="Add Sittella to the agents of JetBrains Air and AI Assistant"/>
+        <action id="Sittella.RemoveFromAir"
+                class="dev.sittella.acp.RemoveFromAirAction"
+                text="Remove Sittella from JetBrains Air"
+                description="Remove Sittella from the agents of JetBrains Air and AI Assistant"/>
+        <action id="Sittella.OpenChatByLink"
+                class="dev.sittella.panes.sharedchat.OpenChatByLinkAction"
+                text="Open Sittella Chat by Link"
+                description="Open a Sittella chat from its link or ID"/>
+        <action class="dev.sittella.listeners.TabPressedAction"
+                id="Sittella.ApproveDiff"
+                text="Approve Sittella Diff"
+                description="Sittella: approve the diff preview shown in the editor">
             <keyboard-shortcut first-keystroke="TAB" keymap="$default"/>
         </action>
-        <action class="com.smallcloud.refactai.listeners.CancelPressedAction"
-                id="CancelPressedAction"
-                text="Reject Refact Diff"
-                description="Refact AI: reject the diff preview shown in the editor">
+        <action class="dev.sittella.listeners.CancelPressedAction"
+                id="Sittella.RejectDiff"
+                text="Reject Sittella Diff"
+                description="Sittella: reject the diff preview shown in the editor">
             <keyboard-shortcut first-keystroke="ESCAPE" keymap="$default"/>
         </action><!--        For display shortcut on the pane, action must be with mask "Activate${id.filterNot { it.isWhitespace() }}ToolWindow"-->
-        <action id="ActivateRefactChatToolWindow"
+        <action id="ActivateSittellaChatToolWindow"
                 text="Open Chat"
-                class="com.smallcloud.refactai.panes.sharedchat.ChatPaneInvokeAction">
+                class="dev.sittella.panes.sharedchat.ChatPaneInvokeAction">
             <keyboard-shortcut first-keystroke="F1" keymap="$default"/>
         </action>
 
-        <group id="RefactAIChatGroup">
+        <group id="SittellaChatGroup">
             <add-to-group group-id="EditorPopupMenu" anchor="first"/>
             <separator/>
         </group>
 
-        <action id="RefactAI.GenerateCommitMessage"
-                class="com.smallcloud.refactai.vcs.RefactCommitAction"
-                text="Generate Commit Message with Refact AI"
-                description="Generate a commit message using Refact AI based on staged changes">
+        <action id="Sittella.GenerateCommitMessage"
+                class="dev.sittella.vcs.SittellaCommitAction"
+                text="Generate Commit Message with Sittella"
+                description="Generate a commit message using Sittella based on staged changes">
             <add-to-group group-id="Vcs.MessageActionGroup" anchor="first"/>
         </action>
     </actions>
-    <resource-bundle>bundles.RefactAI</resource-bundle>
+    <resource-bundle>bundles.Sittella</resource-bundle>
     <applicationListeners>
-        <listener class="com.smallcloud.refactai.listeners.PluginListener"
+        <listener class="dev.sittella.listeners.PluginListener"
                   topic="com.intellij.ide.plugins.DynamicPluginListener"
                   activeInHeadlessMode="true"
         />

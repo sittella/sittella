@@ -14,23 +14,23 @@ if ([string]::IsNullOrWhiteSpace($HOME)) {
     exit 1
 }
 
-$RepoUrl = "https://github.com/JegernOUTT/refact"
-$ApiUrl = "https://api.github.com/repos/JegernOUTT/refact"
-$InstallDir = Join-Path $HOME ".refact\bin"
-$ExecutableName = "refact.exe"
+$RepoUrl = "https://github.com/sittella/sittella"
+$ApiUrl = "https://api.github.com/repos/sittella/sittella"
+$InstallDir = Join-Path $HOME ".sittella\bin"
+$ExecutableName = "sittella.exe"
 $InstallPath = Join-Path $InstallDir $ExecutableName
 
 function Show-Usage {
     @"
-Install Refact into `%USERPROFILE%\.refact\bin`.
+Install Sittella into `%USERPROFILE%\.sittella\bin`.
 
 Usage:
   install.ps1 [-Version <v>] [-Binary <path>] [-NoModifyPath]
 
 Options:
-  -Version <v>     Install a specific Refact version. VERSION env is also honored.
-  -Binary <path>   Install from a local refact.exe binary instead of GitHub Releases.
-  -NoModifyPath    Do not add ~/.refact/bin to the user PATH.
+  -Version <v>     Install a specific Sittella version. VERSION env is also honored.
+  -Binary <path>   Install from a local sittella.exe binary instead of GitHub Releases.
+  -NoModifyPath    Do not add ~/.sittella/bin to the user PATH.
   -Help            Show this help.
 "@ | Write-Host
 }
@@ -138,11 +138,11 @@ function Install-Binary([string]$SourcePath) {
 function Install-FromRelease {
     $resolvedVersion = Resolve-Version
     $target = Get-TargetTriple
-    $archiveName = "refact-$resolvedVersion-$target.zip"
+    $archiveName = "sittella-$resolvedVersion-$target.zip"
     $releaseBase = "$RepoUrl/releases/download/engine/v$resolvedVersion"
     $archiveUrl = "$releaseBase/$archiveName"
     $checksumUrl = "$archiveUrl.sha256"
-    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) "refact-install-$PID"
+    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) "sittella-install-$PID"
     $archivePath = Join-Path $tempDir $archiveName
     $checksumPath = Join-Path $tempDir "$archiveName.sha256"
     $extractDir = Join-Path $tempDir "extract"
@@ -210,15 +210,15 @@ if (-not [string]::IsNullOrWhiteSpace($Binary)) {
 
 $pathChanged = Add-ToUserPath
 
-Write-Host "Refact installed successfully at $InstallPath"
+Write-Host "Sittella installed successfully at $InstallPath"
 if ($NoModifyPath) {
-    Write-Host "PATH was not modified. Add $InstallDir to PATH to run refact from anywhere."
+    Write-Host "PATH was not modified. Add $InstallDir to PATH to run sittella from anywhere."
 } elseif ($pathChanged) {
     Write-Host "Added $InstallDir to your user PATH and to this terminal session."
 } else {
     Write-Host "$InstallDir is already in your user PATH."
 }
-Write-Host "Open Refact with:"
-Write-Host "  refact --background"
-Write-Host "Update Refact with:"
-Write-Host "  refact self-update"
+Write-Host "Open Sittella with:"
+Write-Host "  sittella --background"
+Write-Host "Update Sittella with:"
+Write-Host "  sittella self-update"

@@ -50,13 +50,13 @@ class DependencyPreparation(unittest.TestCase):
             if not path.is_symlink():
                 path.chmod(0o755 if path.is_dir() or path.stat().st_mode & 0o111 else 0o644)
         record, key = deps.inputs(self.source, self.environment)
-        receipt = {"schema": 1, "kind": "refact-managed-dependency-install", "producer": "temporary-fixture", "install_id": "fixture-only", "source": str(self.source), "inputs": record, "key": key, "tree_sha256": deps.digest(deps.encoded(deps.inventory(self.modules)))}
+        receipt = {"schema": 1, "kind": "sittella-managed-dependency-install", "producer": "temporary-fixture", "install_id": "fixture-only", "source": str(self.source), "inputs": record, "key": key, "tree_sha256": deps.digest(deps.encoded(deps.inventory(self.modules)))}
         self.receipt.write_bytes(deps.encoded(receipt))
         self.receipt.chmod(0o644)
         self.receipt_hash = deps.digest(self.receipt.read_bytes())
         self.ownership = self.root / "ownership.json"
         _, owner = deps.destination(self.checkout, self.package)
-        self.ownership.write_bytes(deps.encoded({"schema": 1, "kind": "refact-owned-checkout", "owner_id": "temporary-fixture", "owner": owner}))
+        self.ownership.write_bytes(deps.encoded({"schema": 1, "kind": "sittella-owned-checkout", "owner_id": "temporary-fixture", "owner": owner}))
         self.ownership.chmod(0o644)
         self.ownership_hash = deps.digest(self.ownership.read_bytes())
 

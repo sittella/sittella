@@ -79,7 +79,7 @@ export async function get_hints(
                 result += `<b>/${cmd}</b> ${text}<br/>\n`;
             }
             result += "</td></tr></table>\n";
-            result += "\n[Customize toolbox](command:refactaicmd.openPromptCustomizationPage)\n";
+            result += "\n[Customize toolbox](command:sittellacmd.openPromptCustomizationPage)\n";
             return [result, "Available commands:", ""];
         } else {
             for (let cmd in commands_available) {
@@ -111,7 +111,7 @@ export async function get_hints(
                 result += `<b>/${cmd}</b> ${text}<br/>\n`;
             }
             // TODO: find how to link to a file
-            result += "\n[Customize toolbox](command:refactaicmd.openPromptCustomizationPage)\n";
+            result += "\n[Customize toolbox](command:sittellacmd.openPromptCustomizationPage)\n";
             return [result, "Available commands:", top3[0][0]];
         }
     } else {
@@ -343,7 +343,7 @@ export async function register_commands(): Promise<void> {
         const commands_available = toolbox_config?.toolbox_commands;
 
         for (let cmd in commands_available) {
-            let d = vscode.commands.registerCommand('refactaicmd.cmd_' + cmd,
+            let d = vscode.commands.registerCommand('sittellacmd.cmd_' + cmd,
                 async (args, doc_uri, model_name: string, update_thread_callback: ThreadCallback, end_thread_callback: ThreadEndCallback) => {
                     if (!model_name) {
                         [model_name,] = await chatTab.chat_model_get();

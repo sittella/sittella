@@ -4,7 +4,7 @@ import * as rconsoleCommands from "./rconsoleCommands";
 import * as sidebar from "./sidebar";
 import * as chatTab from "./chatTab";
 import { v4 as uuidv4 } from 'uuid';
-import { ChatMessages } from 'refact-chat-js/dist/events';
+import { ChatMessages } from 'sittella-chat-js/dist/events';
 
 export class MyCommentAuthorInformation implements vscode.CommentAuthorInformation {
     name: string;
@@ -38,7 +38,7 @@ export class MyComment implements vscode.Comment {
     }
 }
 
-export class RefactConsoleProvider {
+export class SittellaConsoleProvider {
     comment_controller: vscode.CommentController;
     official_selection: vscode.Range;
     attach_range: vscode.Range;
@@ -70,18 +70,18 @@ export class RefactConsoleProvider {
 
     static async open_between_lines(editor: vscode.TextEditor) {
         let [model_name, _] = await chatTab.chat_model_get();
-        return new RefactConsoleProvider(editor, model_name);
+        return new SittellaConsoleProvider(editor, model_name);
     }
 
     constructor(
         editor: vscode.TextEditor,
         model_name: string,
     ) {
-        RefactConsoleProvider.close_all_consoles();
+        SittellaConsoleProvider.close_all_consoles();
 
         this.editor = editor;
         this.model_name = model_name;
-        this.comment_controller =  vscode.comments.createCommentController("refactai-test", "RefactAI Test Comments");
+        this.comment_controller =  vscode.comments.createCommentController("sittella-inline-chat", "Sittella Inline Chat");
         global.comment_file_uri = editor.document.uri;
 
         [
@@ -111,11 +111,11 @@ export class RefactConsoleProvider {
         );
 
         global.comment_disposables.push(
-            vscode.commands.registerCommand("refactaicmd.sendChatToSidebar", this.handle_move_chat_to_sidebar)
+            vscode.commands.registerCommand("sittellacmd.sendChatToSidebar", this.handle_move_chat_to_sidebar)
         );
 
         global.comment_disposables.push(
-            vscode.commands.registerCommand("refactaicmd.closeInlineChat", this.handle_close_inline_chat)
+            vscode.commands.registerCommand("sittellacmd.closeInlineChat", this.handle_close_inline_chat)
         );
 
         this.scroll_to_thread();
@@ -125,7 +125,7 @@ export class RefactConsoleProvider {
     }
 
     async initial_message() {
-        await vscode.commands.executeCommand('setContext', 'refactcx.runEsc', true);
+        await vscode.commands.executeCommand('setContext', 'sittellacx.runEsc', true);
         // This trick puts cursor into the input box, possibly VS thinks the only use for
         // the thread is to ask user if there are no messages. But then we add a message.
         await new Promise(resolve => setTimeout(resolve, 100));
@@ -154,7 +154,7 @@ export class RefactConsoleProvider {
         this.remove_click_handlers_for_commands();
         const toolbox_config = await rconsoleCommands.ensure_toolbox_config();
         if(!toolbox_config) {
-            console.log(["RefactConsoleCommands: No toolbox config found"]);
+            console.log(["SittellaConsoleCommands: No toolbox config found"]);
             return;
         }
         Object.keys(toolbox_config.toolbox_commands).forEach(cmd => {
@@ -193,7 +193,7 @@ export class RefactConsoleProvider {
             embellished_author = "You";
         }
         if (author === "assistant") {
-            embellished_author = "🤖 Refact";
+            embellished_author = "🤖 Sittella";
         }
         if (author === "error") {
             embellished_author = "🤖 Snap!";
@@ -239,7 +239,7 @@ export class RefactConsoleProvider {
         );
 
         thread.canReply = true;
-        thread.label = "Refact Console (F1)";
+        thread.label = "Sittella Console (F1)";
         thread.collapsibleState = vscode.CommentThreadCollapsibleState.Expanded;
 
         return thread;
@@ -286,14 +286,14 @@ export class RefactConsoleProvider {
         }
 
         this.send_messages_to_thread();
-        vscode.commands.executeCommand("setContext", "refactaicmd.openSidebarButtonEnabled", true);
+        vscode.commands.executeCommand("setContext", "sittellacmd.openSidebarButtonEnabled", true);
         // "comments/commentThread/additionalActions": [
         // 	{
-        // 		"command": "refactaicmd.sendChatToSidebar",
+        // 		"command": "sittellacmd.sendChatToSidebar",
         // 		"group": "inline@1"
         // 	},
         // 	{
-        // 		"command": "refactaicmd.closeInlineChat",
+        // 		"command": "sittellacmd.closeInlineChat",
         // 		"group": "inline@2"
         // 	}
         // ]
@@ -303,7 +303,7 @@ export class RefactConsoleProvider {
         if (e.uri.scheme !== "comment") {
             return;
         }
-        RefactConsoleProvider.close_all_consoles();
+        SittellaConsoleProvider.close_all_consoles();
     }
 
 
@@ -325,7 +325,7 @@ export class RefactConsoleProvider {
                 }
                 if (first_line.startsWith("/" + cmd)) { // maybe first_line.trim() === `/${cmd}`
                     this.hint_mode = false;
-                    vscode.commands.executeCommand("setContext", "refactaicmd.openSidebarButtonEnabled", false);
+                    vscode.commands.executeCommand("setContext", "sittellacmd.openSidebarButtonEnabled", false);
                     if (comment_editor) {
                         await comment_editor.edit(edit => {
                             edit.delete(new vscode.Range(0, 0, 1000, 0));
@@ -365,7 +365,7 @@ export class RefactConsoleProvider {
             }, 200);
         }
 
-        await vscode.commands.executeCommand('setContext', 'refactcx.runEsc', true);
+        await vscode.commands.executeCommand('setContext', 'sittellacx.runEsc', true);
 
         if (top1 && this.input_text.match(/\/[a-zA-Z0-9_]+[\t ]+$/)) {
             let comment_editor = vscode.window.visibleTextEditors.find((e1) => {
@@ -412,10 +412,10 @@ export class RefactConsoleProvider {
         cmd: string,
         args: string
     ) {
-        console.log(`activate_cmd refactaicmd.cmd_${cmd} args="${args}"`);
-        vscode.commands.executeCommand("setContext", "refactaicmd.runningChat", true);
+        console.log(`activate_cmd sittellacmd.cmd_${cmd} args="${args}"`);
+        vscode.commands.executeCommand("setContext", "sittellacmd.runningChat", true);
         vscode.commands.executeCommand(
-            "refactaicmd.cmd_" + cmd,
+            "sittellacmd.cmd_" + cmd,
             args,
             this.editor.document.uri.toString(),
             this.model_name,
@@ -429,8 +429,8 @@ export class RefactConsoleProvider {
         question: string,
     ) {
         console.log(`activate_chat question.length=${question.length}`);
-        RefactConsoleProvider.close_all_consoles();
-        await vscode.commands.executeCommand("refactai-toolbox.focus");
+        SittellaConsoleProvider.close_all_consoles();
+        await vscode.commands.executeCommand("sittella-toolbox.focus");
         for (let i = 0; i < 10; i++) {
             await new Promise((resolve) => setTimeout(resolve, 100));
             if (global.side_panel && global.side_panel._view) {

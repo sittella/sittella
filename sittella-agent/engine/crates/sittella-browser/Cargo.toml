@@ -1,0 +1,37 @@
+[package]
+name = "sittella-browser"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+# Test-only controls of the process-wide raw CDP poison (raw_cdp::test_support).
+test-support = []
+
+[dependencies]
+base64.workspace = true
+chrono.workspace = true
+sittella-chat-api = { path = "../sittella-chat-api" }
+sittella-core = { path = "../sittella-core" }
+sittella-integrations = { path = "../sittella-integrations" }
+sittella-privacy = { path = "../sittella-privacy" }
+headless_chrome.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_yaml.workspace = true
+serde_json.workspace = true
+url.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+image.workspace = true
+uuid.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Security", "Win32_Security_Authorization", "Win32_System_Memory", "Win32_System_Threading", "Win32_System_IO", "Wdk_Foundation", "Wdk_Storage_FileSystem"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+tungstenite = "0.28"

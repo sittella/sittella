@@ -1,0 +1,138 @@
+schema_version: 32
+id: setup_commands
+title: Setup Commands
+description: Create project-specific slash commands, toolbox prompts, and cmdline/service configs
+specific: true
+
+thread_defaults:
+  include_project_info: true
+  auto_approve_editing_tools: false
+  auto_approve_dangerous_commands: false
+
+ui:
+  order: 94
+  tags: [setup, commands]
+
+prompt: |
+  @sittella-workflow-prompt
+
+
+tools:
+  - python
+  - set_trajectory_label
+  - codegraph_overview
+  - code_health
+  - git_risk
+  - code_why
+  - code_duplication
+  - dead_code
+  - security_scan
+  - pr_blast
+  - code_map
+  - tree
+  - cat
+  - add_workspace_folder
+  - glob
+  - search_pattern
+  - search_symbol_definition
+  - web
+  - web_search
+  - shell
+  - process_start
+  - process_list
+  - process_read
+  - wait
+  - process_kill
+  - process_write_stdin
+  - schedule
+  - search_trajectories
+  - get_trajectory_context
+  - knowledge
+  - create_knowledge
+  - apply_patch
+  - create_textdoc
+  - update_textdoc
+  - update_textdoc_anchored
+  - update_textdoc_by_lines
+  - update_textdoc_regex
+  - undo_textdoc
+  - subagent
+  - agents_overview
+  - agent_message
+  - agent_mailbox
+  - agent_peer_grant
+  - set_goal
+  - update_goal
+  - get_goal
+  - validate_goal
+  - ask_questions
+
+  - agent_list
+  - agent_status
+  - agent_result
+  - agent_cancel
+  - agent_lifecycle
+tool_confirm:
+  rules:
+    - match: "undo_textdoc"
+      action: ask
+    - match: "apply_patch"
+      action: ask
+    - match: "agent_lifecycle"
+      action: ask
+    - match: "codegraph_overview"
+      action: auto
+    - match: "code_health"
+      action: auto
+    - match: "git_risk"
+      action: auto
+    - match: "code_why"
+      action: auto
+    - match: "code_duplication"
+      action: auto
+    - match: "dead_code"
+      action: auto
+    - match: "security_scan"
+      action: auto
+    - match: "pr_blast"
+      action: auto
+    - match: "code_map"
+      action: auto
+    - match: "tree"
+      action: auto
+    - match: "cat"
+      action: auto
+    - match: "add_workspace_folder"
+      action: auto
+    - match: "search_*"
+      action: auto
+    - match: "web*"
+      action: auto
+    - match: "knowledge"
+      action: auto
+    - match: "get_trajectory_context"
+      action: auto
+    - match: "subagent"
+      action: ask
+    - match: "agents_overview"
+      action: auto
+    - match: "agent_message"
+      action: auto
+    - match: "agent_peer_grant"
+      action: ask
+    - match: "ask_questions"
+      action: auto
+    - match: "shell"
+      action: ask
+    - match: "process_start"
+      action: ask
+    - match: "process_kill"
+      action: ask
+    - match: "schedule"
+      action: ask
+    - match: "create_textdoc"
+      action: ask
+    - match: "update_textdoc*"
+      action: ask
+    - match: "create_knowledge"
+      action: ask

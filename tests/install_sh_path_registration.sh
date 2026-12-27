@@ -9,10 +9,10 @@ if [ ! -f "$install_sh" ]; then
     exit 1
 fi
 
-begin_marker='# >>> Refact installer >>>'
-end_marker='# <<< Refact installer <<<'
-export_body='export PATH="$HOME/.refact/bin:$PATH"'
-fish_body='fish_add_path "$HOME/.refact/bin"'
+begin_marker='# >>> Sittella installer >>>'
+end_marker='# <<< Sittella installer <<<'
+export_body='export PATH="$HOME/.sittella/bin:$PATH"'
+fish_body='fish_add_path "$HOME/.sittella/bin"'
 
 failures=0
 
@@ -35,10 +35,10 @@ pass_test() {
 }
 
 make_sandbox() {
-    sandbox=$(mktemp -d 2>/dev/null || mktemp -d -t refact-install-test)
+    sandbox=$(mktemp -d 2>/dev/null || mktemp -d -t sittella-install-test)
     fake_home="$sandbox/home"
     mkdir -p "$fake_home"
-    fake_binary="$sandbox/refact"
+    fake_binary="$sandbox/sittella"
     printf '#!/bin/sh\nexit 0\n' > "$fake_binary"
     chmod 755 "$fake_binary"
 }
@@ -77,8 +77,8 @@ count_lines() {
 assert_installed() {
     label=$1
     home=$2
-    if [ ! -x "$home/.refact/bin/refact" ]; then
-        fail_test "$label: binary not installed at ~/.refact/bin/refact"
+    if [ ! -x "$home/.sittella/bin/sittella" ]; then
+        fail_test "$label: binary not installed at ~/.sittella/bin/sittella"
         return 1
     fi
     return 0
@@ -205,10 +205,10 @@ rm -rf "$sandbox"
 make_sandbox
 mkdir -p "$fake_home/.local/bin"
 run_install_with_path "$fake_home" "/bin/bash" "$fake_home/.local/bin:$PATH"
-managed_link="$fake_home/.local/bin/refact"
+managed_link="$fake_home/.local/bin/sittella"
 if assert_installed "link into on-PATH dir" "$fake_home" &&
     [ -L "$managed_link" ] &&
-    [ "$(link_target "$managed_link")" = "$fake_home/.refact/bin/refact" ]; then
+    [ "$(link_target "$managed_link")" = "$fake_home/.sittella/bin/sittella" ]; then
     pass_test "on-PATH dir receives a symlink to the installed binary"
 else
     fail_test "on-PATH dir symlink"
@@ -216,7 +216,7 @@ fi
 
 # Test 10: relinking is idempotent
 run_install_with_path "$fake_home" "/bin/bash" "$fake_home/.local/bin:$PATH"
-if [ -L "$managed_link" ] && [ "$(link_target "$managed_link")" = "$fake_home/.refact/bin/refact" ]; then
+if [ -L "$managed_link" ] && [ "$(link_target "$managed_link")" = "$fake_home/.sittella/bin/sittella" ]; then
     pass_test "symlink rerun is idempotent"
 else
     fail_test "symlink rerun idempotence"
@@ -226,7 +226,7 @@ rm -rf "$sandbox"
 # Test 11: a pre-existing real file is never clobbered
 make_sandbox
 mkdir -p "$fake_home/.local/bin"
-foreign_bin="$fake_home/.local/bin/refact"
+foreign_bin="$fake_home/.local/bin/sittella"
 printf '#!/bin/sh\necho foreign\n' > "$foreign_bin"
 chmod 755 "$foreign_bin"
 run_install_with_path "$fake_home" "/bin/bash" "$fake_home/.local/bin:$PATH"
@@ -241,9 +241,9 @@ rm -rf "$sandbox"
 
 # Test 12: a symlink escaping the install dir via .. is not treated as ours
 make_sandbox
-mkdir -p "$fake_home/.local/bin" "$fake_home/.refact/bin"
-traversal_link="$fake_home/.local/bin/refact"
-traversal_target="$fake_home/.refact/bin/../../evil"
+mkdir -p "$fake_home/.local/bin" "$fake_home/.sittella/bin"
+traversal_link="$fake_home/.local/bin/sittella"
+traversal_target="$fake_home/.sittella/bin/../../evil"
 ln -s "$traversal_target" "$traversal_link"
 run_install_with_path "$fake_home" "/bin/bash" "$fake_home/.local/bin:$PATH"
 if [ -L "$traversal_link" ] && [ "$(link_target "$traversal_link")" = "$traversal_target" ]; then
@@ -257,7 +257,7 @@ rm -rf "$sandbox"
 make_sandbox
 mkdir -p "$fake_home/.local/bin"
 run_install_with_path "$fake_home" "/bin/bash" "/usr/bin:/bin"
-if assert_installed "off-PATH dir" "$fake_home" && [ ! -e "$fake_home/.local/bin/refact" ]; then
+if assert_installed "off-PATH dir" "$fake_home" && [ ! -e "$fake_home/.local/bin/sittella" ]; then
     pass_test "directory not on PATH receives no symlink"
 else
     fail_test "off-PATH directory must not be linked into"
@@ -269,7 +269,7 @@ make_sandbox
 mkdir -p "$fake_home/.local/bin"
 run_install_with_path "$fake_home" "/bin/bash" "$fake_home/.local/bin:$PATH" --no-modify-path
 if assert_installed "no-modify-path link suppression" "$fake_home" &&
-    [ ! -e "$fake_home/.local/bin/refact" ] &&
+    [ ! -e "$fake_home/.local/bin/sittella" ] &&
     [ ! -f "$fake_home/$bash_profile_name" ]; then
     pass_test "--no-modify-path creates no symlink"
 else

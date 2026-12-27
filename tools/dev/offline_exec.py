@@ -51,9 +51,9 @@ def inside(host_namespace, command):
     interfaces = validate_network()
     if namespace() != current:
         raise RuntimeError('Offline namespace changed during bootstrap')
-    os.environ['REFACT_OFFLINE_NETNS'] = current
-    os.environ['REFACT_OFFLINE_HOST_NETNS'] = host_namespace
-    os.environ['REFACT_RUN_LIVE_CHAT_TESTS'] = '0'
+    os.environ['SITTELLA_OFFLINE_NETNS'] = current
+    os.environ['SITTELLA_OFFLINE_HOST_NETNS'] = host_namespace
+    os.environ['SITTELLA_RUN_LIVE_CHAT_TESTS'] = '0'
     for key in ('SSH_AUTH_SOCK', 'DBUS_SESSION_BUS_ADDRESS', 'DOCKER_HOST', 'DISPLAY', 'WAYLAND_DISPLAY'):
         os.environ.pop(key, None)
     print(json.dumps({'offline_namespace': current, 'host_namespace': host_namespace, 'interfaces': sorted(interfaces), 'command': command}), flush=True)

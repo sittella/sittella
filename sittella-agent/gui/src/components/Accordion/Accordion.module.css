@@ -1,0 +1,88 @@
+.reset {
+  all: unset;
+}
+
+.AccordionRoot {
+  width: 100%;
+  color: var(--st-color-fg);
+}
+
+.AccordionItem {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-bottom: var(--st-hairline) solid var(--st-border);
+}
+
+.AccordionItem:first-child {
+  border-top: var(--st-hairline) solid var(--st-border);
+}
+
+.AccordionItem:focus-within {
+  position: relative;
+  z-index: 1;
+}
+
+.AccordionHeader {
+  display: flex;
+  min-width: 0;
+}
+
+.AccordionTrigger {
+  display: flex;
+  width: 100%;
+  min-height: var(--st-control-h-lg);
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--st-space-2);
+  padding: 0 var(--st-space-3);
+  color: var(--st-color-fg);
+  background: transparent;
+  border-radius: var(--st-radius-ctl);
+  font: var(--st-weight-semibold) var(--st-text-3) / var(--st-line)
+    var(--st-font-ui);
+  cursor: pointer;
+  transition:
+    background-color var(--st-dur-fast) var(--st-ease-standard),
+    color var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.AccordionTrigger:hover {
+  background: var(--st-surface-1);
+}
+
+.AccordionTrigger:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: calc(-1 * var(--st-focus-ring-w));
+}
+
+.AccordionContent {
+  display: grid;
+  grid-template-rows: 0fr;
+  overflow: hidden;
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-2) / 1.5 var(--st-font-ui);
+  transition: grid-template-rows var(--st-dur-med) var(--st-ease-standard);
+}
+
+.AccordionContent[data-state="open"] {
+  grid-template-rows: 1fr;
+}
+
+.AccordionContentInner {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 var(--st-space-3) var(--st-space-3);
+}
+
+.AccordionChevron {
+  flex: 0 0 auto;
+  color: var(--st-color-muted);
+  transition: transform var(--st-dur-med) var(--st-ease-standard);
+}
+
+.AccordionTrigger[data-state="open"] > .AccordionChevron {
+  transform: rotate(180deg);
+}

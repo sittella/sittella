@@ -185,8 +185,8 @@ export async function switch_mode(state: StateOfEditor, new_mode: Mode)
 
     if (old_mode === Mode.Diff) {
         await interactiveDiff.dislike_and_rollback(state.editor);
-        vscode.commands.executeCommand('setContext', 'refactcx.runTab', false);
-        vscode.commands.executeCommand('setContext', 'refactcx.runEsc', false);
+        vscode.commands.executeCommand('setContext', 'sittellacx.runTab', false);
+        vscode.commands.executeCommand('setContext', 'sittellacx.runEsc', false);
     } else if (old_mode === Mode.Highlight) {
         // highlight.hl_clear(state.editor);
     } else if (old_mode === Mode.DiffWait) {
@@ -197,8 +197,8 @@ export async function switch_mode(state: StateOfEditor, new_mode: Mode)
         if (state.showing_diff_modif_doc !== undefined) {
             await interactiveDiff.present_diff_to_user(state.editor, state.showing_diff_modif_doc, state.showing_diff_move_cursor);
             state.showing_diff_move_cursor = false;
-            vscode.commands.executeCommand('setContext', 'refactcx.runTab', true);
-            vscode.commands.executeCommand('setContext', 'refactcx.runEsc', true);
+            vscode.commands.executeCommand('setContext', 'sittellacx.runTab', true);
+            vscode.commands.executeCommand('setContext', 'sittellacx.runEsc', true);
         } else {
             console.log(["cannot enter diff state, no diff modif doc"]);
         }
@@ -218,7 +218,7 @@ export async function switch_mode(state: StateOfEditor, new_mode: Mode)
         keyboard_events_on(state.editor);
     }
     if (new_mode !== Mode.Normal) {
-        vscode.commands.executeCommand('setContext', 'refactcx.runEsc', true);
+        vscode.commands.executeCommand('setContext', 'sittellacx.runEsc', true);
     } else {
         // keyboard_events_off(state);
     }

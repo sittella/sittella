@@ -1,0 +1,96 @@
+.container {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.segmentBar {
+  width: 100%;
+  min-width: 0;
+  height: 12px;
+  overflow: hidden;
+  background-color: var(--st-surface-2);
+  border-radius: var(--st-radius-chip);
+}
+
+.segment {
+  min-width: 0;
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.segment:first-child {
+  border-radius: var(--st-radius-chip) 0 0 var(--st-radius-chip);
+}
+
+.segment:last-child {
+  border-radius: 0 var(--st-radius-chip) var(--st-radius-chip) 0;
+}
+
+.segment:only-child {
+  border-radius: var(--st-radius-chip);
+}
+
+.categoryRow,
+.itemRow,
+.headerRow,
+.footerRow {
+  min-width: 0;
+}
+
+.categoryLabelGroup {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.categoryValueGroup {
+  min-width: 0;
+  max-width: 60%;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
+
+.colorDot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.categoryLabel,
+.itemLabel,
+.footerLabel,
+.footerValue,
+.percentage,
+.tokenValue {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.categoryLabel,
+.itemLabel,
+.footerLabel {
+  flex: 1 1 auto;
+}
+
+.percentage,
+.tokenValue,
+.footerValue {
+  flex: 0 1 auto;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.itemLabel {
+  direction: rtl;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment {
+    transition: none;
+  }
+}

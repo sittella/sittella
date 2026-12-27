@@ -1,1 +1,1 @@
-rootProject.name = "refact"
+rootProject.name = "sittella"

@@ -1,0 +1,5 @@
+.select {
+  width: 100%;
+  max-width: var(--st-input-max, var(--st-setting-item-control-max, 360px));
+  min-width: 0;
+}

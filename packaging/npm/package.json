@@ -1,22 +1,22 @@
 {
-  "name": "refact-ai",
-  "version": "__REFACT_VERSION__",
+  "name": "sittella",
+  "version": "__SITTELLA_VERSION__",
   "description": "Open-source, local-first agentic coding engine",
   "license": "BSD-3-Clause",
-  "homepage": "https://github.com/JegernOUTT/refact",
+  "homepage": "https://github.com/sittella/sittella",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JegernOUTT/refact.git",
+    "url": "git+https://github.com/sittella/sittella.git",
     "directory": "packaging/npm"
   },
   "bugs": {
-    "url": "https://github.com/JegernOUTT/refact/issues"
+    "url": "https://github.com/sittella/sittella/issues"
   },
   "bin": {
-    "refact": "bin/refact.js"
+    "sittella": "bin/sittella.js"
   },
   "files": [
-    "bin/refact.js",
+    "bin/sittella.js",
     "postinstall.js",
     "README.md",
     "vendor"

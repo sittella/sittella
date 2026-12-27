@@ -1,4 +1,4 @@
-name: Refact Plugin CI build
+name: Sittella Plugin CI build
 
 # Legacy manual entry point. build_only=true builds everything without publishing;
 # build_only=false publishes an UNTESTED GitHub prerelease only. Stable releases use release.yml.

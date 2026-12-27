@@ -1,0 +1,186 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-5);
+  min-width: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  min-width: 0;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  margin: 0;
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-3) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+}
+
+.th {
+  text-align: left;
+  padding: var(--st-space-2) var(--st-space-3);
+  border-bottom: var(--st-hairline) solid var(--st-border-strong);
+  color: var(--st-color-muted);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+  white-space: nowrap;
+}
+
+.td {
+  padding: var(--st-space-2) var(--st-space-3);
+  border-bottom: var(--st-hairline) solid var(--st-border);
+  color: var(--st-color-fg);
+  font: var(--st-text-2) / var(--st-line) var(--st-font-ui);
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--st-font-mono);
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--st-color-muted);
+  font: var(--st-text-3) / var(--st-line) var(--st-font-ui);
+}
+
+.reliabilityGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--st-space-3);
+  min-width: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  padding: var(--st-space-3);
+  min-width: 0;
+}
+
+.panelTitle {
+  margin: 0;
+  color: var(--st-color-muted);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.barList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-2);
+  min-width: 0;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: minmax(80px, 0.8fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: var(--st-space-2);
+  min-width: 0;
+}
+
+.barLabel {
+  overflow: hidden;
+  color: var(--st-color-fg);
+  font: var(--st-text-2) / var(--st-line) var(--st-font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barTrack {
+  height: var(--st-space-3);
+  overflow: hidden;
+  background: var(--st-surface-3);
+  border-radius: var(--st-radius-pill);
+}
+
+.barFill {
+  height: 100%;
+  width: var(--bar-pct);
+  background: var(--bar-color);
+  border-radius: inherit;
+  transition: width var(--st-dur-slow) var(--st-ease-standard);
+}
+
+.barValue {
+  color: var(--st-color-fg);
+  font: var(--st-text-2) / var(--st-line) var(--st-font-ui);
+  white-space: nowrap;
+}
+
+.barPct {
+  color: var(--st-color-faint);
+}
+
+.hourGrid {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--st-space-1);
+  min-width: 0;
+  height: 140px;
+}
+
+.hourCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--st-space-1);
+  min-width: 0;
+  height: 100%;
+}
+
+.hourBarTrack {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 100%;
+}
+
+.hourBarFill {
+  width: 100%;
+  height: var(--hour-pct);
+  min-height: 2px;
+  background: var(--st-color-accent);
+  border-radius: var(--st-radius-chip) var(--st-radius-chip) 0 0;
+  transition: height var(--st-dur-slow) var(--st-ease-standard);
+}
+
+.hourLabel {
+  color: var(--st-color-faint);
+  font: var(--st-text-1) / 1 var(--st-font-mono);
+}
+
+.hourCaption {
+  margin: 0;
+  color: var(--st-color-muted);
+  font: var(--st-text-1) / var(--st-line) var(--st-font-ui);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barFill,
+  .hourBarFill {
+    transition: none;
+  }
+}

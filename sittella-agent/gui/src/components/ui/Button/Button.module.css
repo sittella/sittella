@@ -1,0 +1,224 @@
+.button,
+.iconButton {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-ctl);
+  background: transparent;
+  color: var(--st-color-fg);
+  font-family: var(--st-font-ui);
+  font-weight: var(--st-weight-semibold);
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.button {
+  gap: var(--st-space-2);
+  padding: 0 var(--st-space-3);
+}
+
+.button.size-sm {
+  gap: var(--st-space-1);
+  padding: 0 var(--st-space-2);
+}
+
+.button.size-lg {
+  padding: 0 var(--st-space-4);
+}
+
+.iconButton {
+  padding: 0;
+}
+
+.icon,
+.iconButton > span,
+.label > svg {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.label > svg,
+.icon > svg,
+.iconButton > span > svg {
+  display: block;
+}
+
+.button:focus-visible,
+.iconButton:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: var(--st-hairline);
+}
+
+.button:disabled,
+.iconButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+  transform: none;
+}
+
+.button:disabled:hover,
+.iconButton:disabled:hover {
+  transform: none;
+}
+
+.button:hover:not(:disabled),
+.iconButton:hover:not(:disabled) {
+  border-color: var(--st-border-strong);
+}
+
+.button.iconOnly {
+  width: max(var(--st-control-h), var(--st-control-h-icon-sm));
+  min-width: max(var(--st-control-h), var(--st-control-h-icon-sm));
+  padding: 0;
+}
+
+.button.size-sm.iconOnly {
+  width: var(--st-control-h-icon-sm);
+  min-width: var(--st-control-h-icon-sm);
+}
+
+.button.size-lg.iconOnly {
+  width: var(--st-control-h-lg);
+  min-width: var(--st-control-h-lg);
+}
+
+.size-sm {
+  height: var(--st-control-h-sm);
+  font-size: var(--st-text-2);
+}
+
+.size-md {
+  height: var(--st-control-h);
+  font-size: var(--st-text-3);
+}
+
+.size-lg {
+  height: var(--st-control-h-lg);
+  font-size: var(--st-text-4);
+}
+
+.iconButton.size-sm {
+  width: var(--st-control-h-icon-sm);
+  min-width: var(--st-control-h-icon-sm);
+  height: var(--st-control-h-icon-sm);
+}
+
+.iconButton.size-md {
+  width: var(--st-control-h);
+  min-width: var(--st-control-h);
+}
+
+.iconButton.size-lg {
+  width: var(--st-control-h-lg);
+  min-width: var(--st-control-h-lg);
+}
+
+.label {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-1);
+  overflow: hidden;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.variant-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.variant-ghost:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--st-surface-1);
+}
+
+.button.variant-ghost {
+  border-color: var(--st-border);
+}
+
+.button.variant-ghost:hover:not(:disabled) {
+  border-color: var(--st-border-strong);
+}
+
+.iconButton.variant-ghost[aria-pressed="true"],
+.iconButton.variant-ghost[aria-pressed="true"]:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--st-color-accent-soft);
+}
+
+.iconButton.variant-ghost[aria-pressed="true"] > span {
+  color: var(--st-color-accent);
+}
+
+.variant-soft {
+  background: var(--st-surface-1);
+}
+
+.variant-soft:hover:not(:disabled) {
+  background: var(--st-surface-2);
+}
+
+.variant-primary {
+  border-color: var(--st-color-accent);
+  background: var(--st-color-accent-soft);
+}
+
+.variant-primary:hover:not(:disabled) {
+  border-color: var(--st-color-accent);
+  background: var(--st-surface-2);
+}
+
+.variant-danger {
+  border-color: var(--st-color-danger);
+  color: var(--st-color-danger);
+}
+
+.variant-danger:hover:not(:disabled) {
+  background: var(--st-surface-1);
+}
+
+.variant-plain {
+  border-color: transparent;
+  background: transparent;
+}
+
+.variant-plain:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--st-color-accent);
+}
+
+.iconButton.variant-plain:hover:not(:disabled) {
+  background: var(--st-surface-1);
+}
+
+.group {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.spinner {
+  animation: spin var(--st-dur-slow) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

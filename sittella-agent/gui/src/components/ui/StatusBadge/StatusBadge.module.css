@@ -1,0 +1,35 @@
+.statusBadge {
+  min-width: 0;
+}
+
+.icon {
+  flex: 0 0 auto;
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pulse {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulse {
+    animation: st-soft-pulse calc(var(--st-dur-slow) * 4)
+      var(--st-ease-standard) infinite alternate;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+:global(html[data-low-power="on"]) .pulse {
+  animation-play-state: paused;
+}

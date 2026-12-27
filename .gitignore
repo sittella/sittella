@@ -47,7 +47,7 @@ eggs/
 .eggs/
 lib/
 lib64/
-!refact-agent/gui/src/lib/
+!sittella-agent/gui/src/lib/
 parts/
 sdist/
 var/
@@ -106,7 +106,7 @@ docs/_build/
 # PyBuilder
 target/
 target-e2e/
-/refact-agent/engine/target-cdp-deadline/
+/sittella-agent/engine/target-cdp-deadline/
 
 # Jupyter Notebook
 .ipynb_checkpoints
@@ -187,7 +187,7 @@ workdir
 Cargo.lock
 # ...but track the engine workspace lock so CI builds are reproducible
 # (a gitignored lock let rust-cache pin a bad aws-lc-sys 0.42.0 that build-aborts on CI gcc).
-!refact-agent/engine/Cargo.lock
+!sittella-agent/engine/Cargo.lock
 
 # Misc
 zutils/
@@ -240,7 +240,7 @@ coverage
 
 # Dependency directories
 **/node_modules/
-refact-agent/engine/crates/refact-browser/injected/node_modules/
+sittella-agent/engine/crates/sittella-browser/injected/node_modules/
 **/jspm_packages/
 
 # Snowpack dependency directory (https://snowpack.dev/)
@@ -300,33 +300,37 @@ dist
 
 # vite cache
 .vite
-# Refact binary/symlink
-**/refact/bin/refact-lsp
+# Sittella binary/symlink
+**/sittella/bin/sittella-lsp
 
+# Keep pre-rename local data out of Git.
 .refact/
-.refact_knowledge*/
 .refact*/
-.refact-tmp/
+.sittella/
+.sittella_knowledge*/
+.sittella*/
+.sittella-tmp/
 
 # Plugin build outputs after monorepo migration
 plugins/vscode/out/
 plugins/vscode/node_modules/
 plugins/vscode/chat_package*/
 plugins/vscode/*.vsix
-plugins/vscode/assets/refact*
-!plugins/vscode/assets/refact-logo*
+plugins/vscode/assets/sittella*
+!plugins/vscode/assets/sittella-logo*
+!plugins/vscode/assets/sittella.woff
 plugins/intellij/build/
 plugins/intellij/out/
 plugins/intellij/.gradle/
 plugins/intellij/.kotlin/
 plugins/intellij/.intellijPlatform/
-plugins/intellij/.refact/
+plugins/intellij/.sittella/
 plugins/intellij/chat_package*/
 plugins/intellij/src/main/resources/bin/
 plugins/intellij/src/main/resources/webview/dist/
 # Local JetBrains release packaging script and copied archive
 /build-jb-plugin-local.sh
-/refact-*.zip
+/sittella-*.zip
 
 .playwright-mcp/
 issue-18.png
@@ -334,10 +338,10 @@ ui-audit-*.html
 /ui-*.png
 /cockpit-*.png
 /final-*.png
-refact-agent/engine/e2e-*.txt
+sittella-agent/engine/e2e-*.txt
 node_modules
 
-.refact/review_scratch/
+.sittella/review_scratch/
 
 # vite temp config artifacts
 vite.config.ts.timestamp-*

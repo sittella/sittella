@@ -1,0 +1,18 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  min-width: 0;
+}
+
+.section:focus-visible {
+  outline: none;
+}
+
+.section > * {
+  flex-shrink: 0;
+}
+
+.settingsSection {
+  min-width: 0;
+}

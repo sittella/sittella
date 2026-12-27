@@ -1,0 +1,17 @@
+.summary {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-2);
+}
+
+.description {
+  margin: 0;
+  color: var(--st-color-muted);
+}
+
+.rebuilt {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-1);
+  margin-bottom: var(--st-space-2);
+}

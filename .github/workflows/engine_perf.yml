@@ -6,7 +6,7 @@ name: Engine Performance
 # something. Linux only: the CPU and IO counters are cfg(target_os = "linux").
 # The tool-pool fixture runs its catalog tools from `python` calls, and the full
 # soak starts Buddy: core's own tests can install neither runtime, so both
-# fixtures run from refact-app, which installs every runtime the binary does;
+# fixtures run from sittella-app, which installs every runtime the binary does;
 # the full soak's Buddy-never-starts case has a process of its own
 # (full_soak_without_buddy).
 
@@ -44,10 +44,10 @@ concurrency:
 
 defaults:
   run:
-    working-directory: refact-agent/engine
+    working-directory: sittella-agent/engine
 
 env:
-  REFACT_SOURCE_SHA: ${{ inputs.source_sha || github.sha }}
+  SITTELLA_SOURCE_SHA: ${{ inputs.source_sha || github.sha }}
   RUSTUP_TOOLCHAIN: ${{ inputs.rust_toolchain || 'stable' }}
   CARGO_INCREMENTAL: 0
   CARGO_NET_RETRY: 10
@@ -84,10 +84,10 @@ jobs:
         with:
           node-version: ${{ inputs.node_version || '22' }}
           cache: npm
-          cache-dependency-path: refact-agent/gui/package-lock.json
+          cache-dependency-path: sittella-agent/gui/package-lock.json
 
       - name: Install GUI build dependencies
-        working-directory: refact-agent/gui
+        working-directory: sittella-agent/gui
         run: npm ci --include=dev
 
       - name: Disable local development defaults and install stable Rust
@@ -101,7 +101,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang mold lld
 
-      # refact-lsp's library-test harness (test profile, line-tables debuginfo) needs ~13 GiB on
+      # sittella-lsp's library-test harness (test profile, line-tables debuginfo) needs ~13 GiB on
       # 1ed5d9e24, close to the 16 GB runner: its runner was shut down mid-build on 1b32ef2d4
       # (job 148040543759). The other Linux engine test jobs add the same swap.
       - name: Add swap space
@@ -117,7 +117,7 @@ jobs:
       - name: Restore cached cargo
         uses: swatinem/rust-cache@v2
         with:
-          workspaces: refact-agent/engine -> target
+          workspaces: sittella-agent/engine -> target
           key: ubuntu-engine-perf-cargo-bundled-whisper-v1
           shared-key: ubuntu-engine-perf-cargo-bundled-whisper-v1
           cache-bin: false
@@ -125,33 +125,33 @@ jobs:
       - name: Run engine performance benchmarks
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
-          cargo test -p refact-lsp --lib --features perf-tests -- chat::perf_harness --include-ignored --test-threads=1 --nocapture 2>&1 | tee test-output.txt
+          cargo test -p sittella-lsp --lib --features perf-tests -- chat::perf_harness --include-ignored --test-threads=1 --nocapture 2>&1 | tee test-output.txt
           python3 ../../tools/dev/ci_tests.py verify-output test-output.txt
 
       - name: Run tool pool benchmark
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
-          cargo test -p refact-app --features perf-tests --test tool_pool -- chat::perf_harness --include-ignored --test-threads=1 --nocapture 2>&1 | tee tool-pool-output.txt
+          cargo test -p sittella-app --features perf-tests --test tool_pool -- chat::perf_harness --include-ignored --test-threads=1 --nocapture 2>&1 | tee tool-pool-output.txt
           python3 ../../tools/dev/ci_tests.py verify-output tool-pool-output.txt
 
       - name: Run all ignored coordination benchmarks
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
-          cargo test -p refact-lsp --lib --features perf-tests -- coordination:: --ignored --test-threads=1 --nocapture 2>&1 | tee coordination-output.txt
+          cargo test -p sittella-lsp --lib --features perf-tests -- coordination:: --ignored --test-threads=1 --nocapture 2>&1 | tee coordination-output.txt
           python3 ../../tools/dev/ci_tests.py verify-output coordination-output.txt
 
       - name: Run full soak benchmark
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
-          cargo test -p refact-app --features perf-tests --test full_soak --test full_soak_without_buddy -- chat::perf_harness --include-ignored --test-threads=1 --nocapture 2>&1 | tee full-soak-output.txt
+          cargo test -p sittella-app --features perf-tests --test full_soak --test full_soak_without_buddy -- chat::perf_harness --include-ignored --test-threads=1 --nocapture 2>&1 | tee full-soak-output.txt
           python3 ../../tools/dev/ci_tests.py verify-output full-soak-output.txt
 
       - name: Retain benchmark comparison evidence
@@ -160,9 +160,9 @@ jobs:
         with:
           name: engine-perf-${{ inputs.source_sha || github.sha }}
           path: |
-            refact-agent/engine/test-output.txt
-            refact-agent/engine/tool-pool-output.txt
-            refact-agent/engine/coordination-output.txt
-            refact-agent/engine/full-soak-output.txt
-            refact-agent/engine/target/*benchmark*.json
+            sittella-agent/engine/test-output.txt
+            sittella-agent/engine/tool-pool-output.txt
+            sittella-agent/engine/coordination-output.txt
+            sittella-agent/engine/full-soak-output.txt
+            sittella-agent/engine/target/*benchmark*.json
           if-no-files-found: error

@@ -1,0 +1,31 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 var(--st-space-3) var(--st-space-3);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.stateBlock {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.offlineState {
+  flex: 1;
+  min-height: 0;
+}

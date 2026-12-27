@@ -1,0 +1,11 @@
+[package]
+name = "sittella-scope-utils"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-core = { path = "../sittella-core" }
+sittella-worktrees = { path = "../sittella-worktrees" }
+
+[dev-dependencies]
+tempfile.workspace = true

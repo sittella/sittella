@@ -1,0 +1,31 @@
+.switchRow {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--st-space-4);
+}
+
+.bodyTextarea {
+  composes: scrollbarThin from "../../../components/shared/scrollbar.module.css";
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: calc(7 * var(--st-control-h-lg));
+  padding: var(--st-space-2);
+  overflow: auto;
+  color: var(--st-color-fg);
+  background-color: var(--st-surface-1);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-ctl);
+  outline: none;
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-1);
+  resize: vertical;
+}
+
+.bodyTextarea:focus-visible {
+  border-color: var(--st-focus-ring);
+  box-shadow: 0 0 0 var(--st-focus-ring-w)
+    color-mix(in srgb, var(--st-focus-ring) 24%, transparent);
+}

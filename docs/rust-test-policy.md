@@ -40,7 +40,7 @@ for effects on their consumers even when test bodies are unchanged.
 
 Run affected crate/module checks first, followed by workspace compilation, library,
 integration and documentation tests in the CI profile as appropriate. Keep formatting
-checks and independent code review. For example, from `refact-agent/engine`:
+checks and independent code review. For example, from `sittella-agent/engine`:
 
 ```bash
 cargo fmt --check

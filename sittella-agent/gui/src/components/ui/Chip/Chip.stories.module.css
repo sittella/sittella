@@ -1,0 +1,23 @@
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  padding: var(--st-space-5);
+  color: var(--st-color-fg);
+  font-family: var(--st-font-ui);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--st-text-5);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+.narrow {
+  width: min(180px, 100%);
+}

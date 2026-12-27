@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/naming-convention */
 import * as assert from "assert";
 import { EventEmitter } from "events";
-import { WorkspaceBusyError } from "./refactDaemon";
+import { WorkspaceBusyError } from "./sittellaDaemon";
 import { backendConfigForStatus } from "./backendStatus";
 import { FakeBusTransport, FakeClock, flush, frame, type FakeStream } from "./eventBus/testSupport";
 import { BusHttpError } from "./eventBus/transport";
@@ -63,6 +63,10 @@ async function withBlob(run: (c: any) => Promise<void>): Promise<void> {
         destroy() { this.destroyed = true; }
     }
     class FakeClient {
+        constructor(id: string, name: string) {
+            assert.strictEqual(id, "sittella-lsp");
+            assert.strictEqual(name, "Sittella LSP");
+        }
         start() { return { dispose() {} }; }
         async onReady() {
             if (state.mode === "lsp_failure") { throw new Error("LSP initialization failed"); }
@@ -71,7 +75,7 @@ async function withBlob(run: (c: any) => Promise<void>): Promise<void> {
         async stop() {}
     }
     const daemon = {
-        ...require("./refactDaemon"),
+        ...require("./sittellaDaemon"),
         daemonEndpoints: () => [],
         sha256OfFile: async () => "inert-hash",
         findExistingDaemon: async () => {
@@ -97,7 +101,7 @@ async function withBlob(run: (c: any) => Promise<void>): Promise<void> {
             workspace: {
                 get workspaceFolders() { return state.folders; },
                 getConfiguration: () => ({
-                    get: (key: string) => key === "refactai.daemonPort" ? state.port : key === "refactai.xDebug" ? state.debug : undefined,
+                    get: (key: string) => key === "sittella.daemonPort" ? state.port : key === "sittella.xDebug" ? state.debug : undefined,
                     inspect: () => undefined,
                 }),
             },
@@ -114,17 +118,17 @@ async function withBlob(run: (c: any) => Promise<void>): Promise<void> {
         "./fetchAPI": { lsp_set_active_document: (editor: unknown) => { activeDocuments.push(editor); } },
         "./rconsoleCommands": { register_commands: async () => { registered.count++; } },
         "./quickProvider": { QuickActionProvider: { updateActions: async (commands: Record<string, unknown>) => { quickActions.push(Object.keys(commands)); } } },
-        "./refactPathRegistration": {},
-        "./refactDaemon": daemon,
-        "./refactBinaryResolver": {
-            resolveLocalRefactBinaryDetailedOrNull: async () => {
+        "./sittellaPathRegistration": {},
+        "./sittellaDaemon": daemon,
+        "./sittellaBinaryResolver": {
+            resolveLocalSittellaBinaryDetailedOrNull: async () => {
                 calls.resolve++;
                 if (state.mode === "resolution_failure") { throw new Error("resolution failed"); }
-                return { binPath: "/inert/refact", version: state.localVersion };
+                return { binPath: "/inert/sittella", version: state.localVersion };
             },
-            resolveCompatibleSharedRefactBinaryOrNull: async () => null,
-            resolveRefactBinaryDetailed: async () => { calls.download++; return { binPath: "/inert/refact" }; },
-            isSharedRefactBinaryPath: () => false,
+            resolveCompatibleSharedSittellaBinaryOrNull: async () => null,
+            resolveSittellaBinaryDetailed: async () => { calls.download++; return { binPath: "/inert/sittella" }; },
+            isSharedSittellaBinaryPath: () => false,
         },
     };
     const modulePath = require.resolve("./launchRust");

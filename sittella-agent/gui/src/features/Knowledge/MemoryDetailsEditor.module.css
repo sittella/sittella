@@ -1,0 +1,150 @@
+.container {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.scrollArea {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  overflow-y: auto;
+  padding: var(--st-space-3);
+}
+
+.emptyState {
+  margin: auto;
+  color: var(--st-color-muted);
+  font: var(--st-weight-medium) var(--st-text-3) / var(--st-line)
+    var(--st-font-ui);
+  text-align: center;
+}
+
+.dirtyIndicator {
+  color: var(--st-color-accent);
+  font-size: var(--st-text-3);
+}
+
+.input {
+  width: 100%;
+  max-width: none;
+}
+
+.readOnlyValue {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  min-height: var(--st-control-h);
+  padding: 0 var(--st-space-3);
+  color: var(--st-color-muted);
+  font: var(--st-weight-medium) var(--st-text-2) / var(--st-line)
+    var(--st-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.readOnlyValue.readOnlyValue {
+  border-color: var(--st-border);
+  background: color-mix(in srgb, var(--st-surface-glass) 68%, transparent);
+  box-shadow: none;
+}
+
+.warning {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-1);
+  color: var(--st-color-warning);
+  font-family: var(--st-font-ui);
+}
+
+.tagsContainer {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--st-space-1);
+}
+
+.tag {
+  gap: var(--st-space-1);
+  color: var(--st-color-muted);
+}
+
+.tagRemove {
+  width: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  margin-right: calc(var(--st-space-1) * -1);
+  color: currentColor;
+}
+
+.textarea {
+  width: 100%;
+  max-width: none;
+  min-height: 300px;
+  font-family: var(--st-font-mono);
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 0;
+  gap: var(--st-space-2);
+  padding: var(--st-space-3);
+  border-top: var(--st-hairline) solid var(--st-border);
+  background: color-mix(in srgb, var(--st-surface-glass) 70%, transparent);
+}
+
+.actionButton {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--st-control-h-icon-sm);
+  border-radius: var(--st-radius-chip);
+}
+
+.dialogBody {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-3);
+}
+
+.dialogBody p {
+  margin: 0;
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-3) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.dialogActions {
+  justify-content: end;
+  flex-wrap: wrap;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .readOnlyValue.readOnlyValue,
+  .actions {
+    backdrop-filter: none;
+  }
+}
+
+:global(.radix-themes[data-host="jetbrains"]) .readOnlyValue,
+:global(.radix-themes[data-host="jetbrains"]) .actions {
+  backdrop-filter: none;
+}
+
+@media (width <= 520px) {
+  .actions,
+  .dialogActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

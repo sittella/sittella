@@ -1,0 +1,50 @@
+.scrollbarThin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--st-scrollbar-thumb-idle, transparent) transparent;
+}
+
+.scrollbarThin::-webkit-scrollbar {
+  width: var(--st-scrollbar-size, 8px);
+  height: var(--st-scrollbar-size, 8px);
+}
+
+.scrollbarThin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbarThin::-webkit-scrollbar-thumb {
+  background-color: var(--st-scrollbar-thumb-idle, transparent);
+  border-radius: var(--st-radius-pill);
+  transition: background-color var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.scrollbarThin:hover {
+  scrollbar-color: var(--st-scrollbar-thumb-hover, var(--st-border-strong))
+    transparent;
+}
+
+.scrollbarThin:hover::-webkit-scrollbar-thumb {
+  background-color: var(--st-scrollbar-thumb-hover, var(--st-border-strong));
+}
+
+.scrollbarThin::-webkit-scrollbar-thumb:hover,
+.scrollbarThin::-webkit-scrollbar-thumb:active {
+  background-color: var(--st-scrollbar-thumb-active, var(--st-color-faint));
+}
+
+.scrollbarHoverOnly {
+  scrollbar-color: var(--st-scrollbar-thumb-idle, transparent) transparent;
+}
+
+.scrollbarHoverOnly::-webkit-scrollbar-thumb {
+  background-color: var(--st-scrollbar-thumb-idle, transparent);
+}
+
+.scrollbarHoverOnly:hover {
+  scrollbar-color: var(--st-scrollbar-thumb-hover, var(--st-border-strong))
+    transparent;
+}
+
+.scrollbarHoverOnly:hover::-webkit-scrollbar-thumb {
+  background-color: var(--st-scrollbar-thumb-hover, var(--st-border-strong));
+}

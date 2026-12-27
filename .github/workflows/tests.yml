@@ -97,7 +97,7 @@ jobs:
             test "$SOURCE_SHA" = "$GITHUB_SHA"
             pinned="$(sed -nE 's/^channel = "(nightly-[0-9]{4}-[0-9]{2}-[0-9]{2})"$/\1/p' rust-toolchain.toml)"
             [[ -n "$pinned" && "$resolved" == "$pinned" ]]
-            version="$(sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' refact-agent/engine/Cargo.toml)"
+            version="$(sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' sittella-agent/engine/Cargo.toml)"
             [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
             echo "distribution_version=$version" >> "$GITHUB_OUTPUT"
           fi
@@ -158,14 +158,14 @@ jobs:
         with:
           node-version: ${{ needs.resolve.outputs.node_version }}
       - run: npm ci --include=dev
-        working-directory: refact-agent/gui
+        working-directory: sittella-agent/gui
       - name: Install Chromium and its Ubuntu dependencies
-        working-directory: refact-agent/gui
+        working-directory: sittella-agent/gui
         shell: bash
         run: |
           set -euo pipefail
           test -s /etc/apt/sources.list.d/ubuntu.sources
-          apt_config=$(sudo mktemp /etc/apt/apt.conf.d/zz-refact-playwright-XXXXXXXX)
+          apt_config=$(sudo mktemp /etc/apt/apt.conf.d/zz-sittella-playwright-XXXXXXXX)
           trap 'sudo rm -f -- "$apt_config"' EXIT
           sudo tee "$apt_config" >/dev/null <<'APT'
           Dir::Etc::sourcelist "/etc/apt/sources.list.d/ubuntu.sources";
@@ -203,10 +203,10 @@ jobs:
         with:
           node-version: ${{ needs.resolve.outputs.node_version }}
       - run: npm ci --include=dev
-        working-directory: refact-agent/gui
+        working-directory: sittella-agent/gui
       - name: Build GUI local dependency as test subject only
         run: npm run build
-        working-directory: refact-agent/gui
+        working-directory: sittella-agent/gui
       - run: npm ci --include=dev
         working-directory: plugins/vscode
       - name: Execute required vscode inventory
@@ -298,11 +298,11 @@ jobs:
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
       - uses: swatinem/rust-cache@v2
         with:
-          workspaces: refact-agent/engine -> target
+          workspaces: sittella-agent/engine -> target
           key: build-freshness-${{ needs.resolve.outputs.rust_toolchain }}
           cache-bin: false
       - name: Bootstrap fixture download cache without building distribution
-        working-directory: refact-agent/engine
+        working-directory: sittella-agent/engine
         env:
           RUSTUP_TOOLCHAIN: ${{ needs.resolve.outputs.rust_toolchain }}
         run: cargo fetch --locked

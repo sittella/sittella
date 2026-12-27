@@ -1,0 +1,86 @@
+.list {
+  composes: scrollbarThin from "../../shared/scrollbar.module.css";
+  composes: strip from "./TabAppearance.module.css";
+
+  --st-scrollbar-size: var(--st-space-1);
+  --st-scrollbar-thumb-idle: var(--st-border-strong);
+
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(max-content, 1fr);
+  grid-auto-flow: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+
+.indicator {
+  visibility: hidden;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / var(--st-tabs-count, 1));
+  height: calc(2 * var(--st-hairline));
+  background: var(--st-color-accent);
+  border-radius: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--st-tabs-index, 0) * 100%));
+}
+
+.list[data-tabs-measured="true"] .indicator {
+  left: var(--st-tabs-indicator-left);
+  width: var(--st-tabs-indicator-width);
+  transform: none;
+}
+
+.trigger {
+  composes: item from "./TabAppearance.module.css";
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow: hidden;
+  scroll-snap-align: start;
+  text-overflow: ellipsis;
+}
+
+.content {
+  min-width: 0;
+  padding-top: var(--st-space-3);
+  color: var(--st-color-fg);
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.content[hidden] {
+  display: none;
+}
+
+.content:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: var(--st-space-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .indicator {
+    transition:
+      left var(--st-dur-med) var(--st-ease-standard),
+      width var(--st-dur-med) var(--st-ease-standard),
+      transform var(--st-dur-med) var(--st-ease-standard);
+    will-change: left, width, transform;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator {
+    transition: none;
+    will-change: auto;
+  }
+}
+
+:global(html[data-reduced-motion="on"]) .list .indicator {
+  transition: none;
+  will-change: auto;
+}

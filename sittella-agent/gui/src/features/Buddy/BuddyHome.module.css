@@ -1,0 +1,155 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--st-color-fg);
+}
+
+.page :is(button, select, input, summary):not([role="tab"]) {
+  min-height: var(--st-hit-min);
+  min-width: var(--st-hit-min);
+}
+
+@media (pointer: coarse) {
+  .page {
+    --st-hit-min: var(--st-hit-min-touch);
+  }
+}
+
+.content {
+  composes: scrollbarThin from "../../components/shared/scrollbar.module.css";
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.contentPadded,
+.homeContent {
+  padding: var(--st-space-3);
+}
+
+.homeContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-3);
+}
+
+.homeContent > * {
+  flex-shrink: 0;
+}
+
+.tabsList {
+  min-width: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--st-border-strong) transparent;
+  scroll-snap-type: x proximity;
+}
+
+.tabsList::-webkit-scrollbar {
+  height: var(--st-space-1);
+}
+
+.tabsList::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tabsList::-webkit-scrollbar-thumb {
+  background-color: var(--st-border-strong);
+  border-radius: var(--st-radius-pill);
+}
+
+.tabsList [role="tab"] {
+  scroll-snap-align: start;
+}
+
+@media (max-width: 359px) {
+  .tabsList {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--st-color-fg) var(--st-space-2),
+      var(--st-color-fg) calc(100% - var(--st-space-5)),
+      transparent
+    );
+  }
+}
+
+.sections .tabsList {
+  grid-auto-columns: minmax(max-content, 1fr);
+}
+
+.sections {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.sections > .tabsList {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: auto;
+  max-width: calc(100% - 2 * var(--st-space-3));
+  margin: var(--st-space-2) var(--st-space-3) 0;
+}
+
+.tabContent {
+  min-width: 0;
+}
+
+.tabContent:focus-visible {
+  outline: none;
+}
+
+.settingsSection {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.settingsSection > * {
+  min-width: 0;
+}
+
+.unavailableBody {
+  flex: 1;
+}
+
+.disabledState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  min-height: min(360px, 60vh);
+  min-width: 0;
+  padding: var(--st-panel-pad);
+}
+
+@media (max-width: 720px) {
+  .contentPadded,
+  .homeContent {
+    padding: var(--st-space-2);
+  }
+}
+
+@media (max-width: 520px) {
+  .homeContent {
+    gap: var(--st-space-2);
+  }
+
+  .sections .tabsList {
+    grid-auto-columns: minmax(max-content, 1fr);
+  }
+
+  .sections > .tabsList {
+    max-width: calc(100% - 2 * var(--st-space-1));
+    margin: var(--st-space-1) var(--st-space-1) 0;
+  }
+}

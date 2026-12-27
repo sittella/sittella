@@ -1,0 +1,71 @@
+.container {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  padding: var(--st-space-3);
+}
+
+.headerRow,
+.inlineRow,
+.actionRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+  flex-wrap: wrap;
+}
+
+.headerRow {
+  justify-content: space-between;
+}
+
+.title {
+  color: var(--st-color-fg);
+  font-size: var(--st-text-3);
+  font-weight: var(--st-weight-semibold);
+}
+
+.connected {
+  color: var(--st-color-success);
+}
+
+.copy,
+.errorText,
+.urlLink,
+.codeBox {
+  min-width: 0;
+  font-size: var(--st-text-2);
+  line-height: var(--st-line-2);
+}
+
+.copy {
+  color: var(--st-color-muted);
+}
+
+.errorText {
+  color: var(--st-color-danger);
+}
+
+.urlLink {
+  color: var(--st-color-accent);
+  overflow-wrap: anywhere;
+}
+
+.codeBox {
+  width: fit-content;
+  max-width: 100%;
+  border-radius: var(--st-radius-ctl);
+  border: var(--st-hairline) solid var(--st-border);
+  background: var(--st-surface-glass);
+  padding: var(--st-space-2) var(--st-space-3);
+  color: var(--st-color-fg);
+  font-family: var(--st-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.fullWidthInput {
+  flex: 1 1 12rem;
+  min-width: min(100%, 12rem);
+}

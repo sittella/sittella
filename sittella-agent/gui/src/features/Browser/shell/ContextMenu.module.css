@@ -1,0 +1,4 @@
+.content {
+  --st-overlay-ideal-width: var(--st-overlay-popover-min);
+  padding: var(--st-space-1);
+}

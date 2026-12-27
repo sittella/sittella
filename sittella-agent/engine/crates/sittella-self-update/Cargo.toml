@@ -1,0 +1,28 @@
+[package]
+name = "sittella-self-update"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-core = { path = "../sittella-core" }
+flate2.workspace = true
+hex.workspace = true
+percent-encoding.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+sha2.workspace = true
+tar = "0.4"
+zip.workspace = true
+serde_json.workspace = true
+fd-lock.workspace = true
+dunce.workspace = true
+tempfile.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+tempfile.workspace = true
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+tokio-rustls = "0.26.4"

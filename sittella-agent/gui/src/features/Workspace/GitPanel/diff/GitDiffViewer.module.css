@@ -1,0 +1,306 @@
+.viewer {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--st-color-fg);
+  background: var(--st-bg);
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+  padding: var(--st-space-1) var(--st-space-3);
+  border-bottom: 1px solid var(--st-border);
+  background: var(--st-surface-1);
+  overflow-x: auto;
+}
+
+.toolbarGroup {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--st-space-1);
+}
+
+.toolbarDivider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: var(--st-space-4);
+  background: var(--st-border);
+}
+
+.count {
+  flex: 0 0 auto;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+  white-space: nowrap;
+}
+
+.toolbarSpacer {
+  flex: 1 1 auto;
+  min-width: var(--st-space-2);
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--st-color-muted);
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--st-space-1);
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.toggle input {
+  margin: 0;
+  accent-color: var(--st-color-accent);
+}
+
+.banner {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--st-space-2);
+  padding: var(--st-space-1) var(--st-space-3);
+  border-bottom: 1px solid var(--st-border);
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+}
+
+.bannerInserted {
+  background: var(--st-diff-inserted-bg);
+}
+
+.bannerDeleted {
+  background: var(--st-diff-deleted-bg);
+}
+
+.bannerInfo {
+  background: var(--st-diff-modified-bg);
+}
+
+.bannerWarning {
+  background: var(--st-color-warning-soft);
+}
+
+.paneHeaders {
+  display: flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  border-bottom: 1px solid var(--st-border);
+  background: var(--st-surface-1);
+}
+
+.paneHeader {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: baseline;
+  gap: var(--st-space-2);
+  padding: var(--st-space-1) var(--st-space-3);
+  font-size: var(--st-text-1);
+}
+
+.paneHeader + .paneHeader {
+  border-left: 1px solid var(--st-border);
+}
+
+.paneRev {
+  flex: 0 0 auto;
+  color: var(--st-color-fg);
+  font-weight: var(--st-weight-medium);
+}
+
+.panePath {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--st-color-muted);
+  font-family: var(--st-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.host {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.state {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--st-space-2);
+  padding: var(--st-space-4);
+  color: var(--st-color-muted);
+  text-align: center;
+}
+
+.stateTitle {
+  margin: 0;
+  color: var(--st-color-fg);
+  font-size: var(--st-text-3);
+}
+
+.stateText {
+  margin: 0;
+}
+
+.errorText {
+  margin: 0;
+  color: var(--st-color-danger);
+}
+
+/* CodeMirror merge view: scroll container + JetBrains palette. */
+.host :global(.cm-mergeView) {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.host > :global(.cm-editor) {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.host :global(.cm-mergeViewEditor + .cm-mergeViewEditor) {
+  border-left: 1px solid var(--st-border);
+}
+
+.jetbrains :global(.cm-editor .cm-line.st-diff-inserted) {
+  background: var(--st-diff-inserted-bg);
+}
+
+.jetbrains :global(.cm-editor .cm-line.st-diff-deleted) {
+  background: var(--st-diff-deleted-bg);
+}
+
+.jetbrains :global(.cm-editor .cm-line.st-diff-modified) {
+  background: var(--st-diff-modified-bg);
+}
+
+.jetbrains :global(.cm-editor .cm-line.st-diff-inserted .cm-changedText),
+.jetbrains :global(.cm-editor .cm-line.st-diff-deleted .cm-changedText) {
+  background: none;
+}
+
+.jetbrains :global(.cm-editor .cm-line.st-diff-modified .cm-changedText) {
+  border-radius: var(--st-space-2xs);
+  background: var(--st-diff-modified-inline);
+}
+
+.jetbrains :global(.cm-editor .cm-gutterElement.st-diff-gutter-inserted) {
+  background: var(--st-diff-inserted-bg);
+  box-shadow: inset var(--st-space-2xs) 0 0 var(--st-diff-inserted-marker);
+}
+
+.jetbrains :global(.cm-editor .cm-gutterElement.st-diff-gutter-deleted) {
+  background: var(--st-diff-deleted-bg);
+  box-shadow: inset var(--st-space-2xs) 0 0 var(--st-diff-deleted-marker);
+}
+
+.jetbrains :global(.cm-editor .cm-gutterElement.st-diff-gutter-modified) {
+  background: var(--st-diff-modified-bg);
+  box-shadow: inset var(--st-space-2xs) 0 0 var(--st-diff-modified-marker);
+}
+
+/* Unified mode: deleted lines are rendered as a block widget before the
+   new lines; tint it blue when it belongs to a modified chunk. */
+.jetbrains :global(.cm-editor .cm-deletedChunk) {
+  padding-left: 0;
+  background: var(--st-diff-deleted-bg);
+  box-shadow: inset var(--st-space-2xs) 0 0 var(--st-diff-deleted-marker);
+}
+
+.jetbrains
+  :global(.cm-editor .cm-deletedChunk:has(+ .cm-line.st-diff-modified)) {
+  background: var(--st-diff-modified-bg);
+  box-shadow: inset var(--st-space-2xs) 0 0 var(--st-diff-modified-marker);
+}
+
+.jetbrains :global(.cm-editor .cm-deletedChunk .cm-deletedLine) {
+  padding: 0 var(--st-space-2) 0 var(--st-space-1);
+}
+
+.jetbrains :global(.cm-editor .cm-deletedChunk .cm-deletedText) {
+  background: none;
+}
+
+.jetbrains
+  :global(
+    .cm-editor .cm-deletedChunk:has(+ .cm-line.st-diff-modified) .cm-deletedText
+  ) {
+  border-radius: var(--st-space-2xs);
+  background: var(--st-diff-deleted-inline);
+}
+
+.jetbrains :global(.cm-editor .cm-mergeSpacer) {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 var(--st-space-1),
+    var(--st-surface-2) var(--st-space-1) var(--st-space-2)
+  );
+}
+
+.jetbrains :global(.cm-editor .cm-collapsedLines) {
+  padding: var(--st-space-1) var(--st-space-3);
+  border-block: 1px solid var(--st-border);
+  color: var(--st-color-muted);
+  background: var(--st-diff-collapsed-bg);
+  font-family: var(--st-font-ui);
+  font-size: var(--st-text-1);
+}
+
+.jetbrains :global(.cm-editor .cm-collapsedLines::before),
+.jetbrains :global(.cm-editor .cm-collapsedLines::after) {
+  content: none;
+}
+
+.jetbrains :global(.cm-editor .cm-collapsedLines:hover) {
+  color: var(--st-color-fg);
+}
+
+.host :global(.cm-editor .cm-insertedLine),
+.host :global(.cm-editor .cm-deletedLine),
+.host :global(.cm-editor .cm-deletedLine del) {
+  text-decoration: none;
+}

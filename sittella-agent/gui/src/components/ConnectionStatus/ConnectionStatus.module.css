@@ -1,0 +1,141 @@
+.indicator {
+  display: inline-flex;
+  padding: 0;
+}
+
+.ragStatuses {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--st-space-1);
+}
+
+.iconConnected {
+  color: var(--st-color-success);
+}
+
+.iconDisconnected {
+  color: var(--st-color-danger);
+}
+
+.iconReconnecting,
+.iconRefreshing {
+  color: var(--st-color-warning);
+  animation: spin var(--st-dur-slow) linear infinite;
+}
+
+.reconnectingPulse {
+  animation: reconnectingPulse var(--st-dur-slow) var(--st-ease-standard)
+    infinite;
+}
+
+@keyframes reconnectingPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0
+      color-mix(in oklab, var(--st-color-warning) 35%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 var(--st-space-1) transparent;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.statusButton {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--st-radius-ctl);
+  cursor: pointer;
+  transition: background-color var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.statusButton.statusConnected:hover {
+  background: color-mix(in oklab, var(--st-color-success) 16%, transparent);
+}
+
+.statusButton.statusDisconnected:hover {
+  background: color-mix(in oklab, var(--st-color-danger) 16%, transparent);
+}
+
+.statusButton.statusReconnecting:hover {
+  background: color-mix(in oklab, var(--st-color-warning) 16%, transparent);
+}
+
+.statusButton.statusRefreshing:hover {
+  background: var(--st-surface-1);
+}
+
+.statusButton:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: calc(var(--st-hairline) * -2);
+}
+
+.statusButton:disabled {
+  cursor: default;
+  opacity: var(--st-motion-opacity-muted);
+}
+
+.statusButton:disabled:hover {
+  background: transparent;
+}
+
+.miniStatusButton {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--st-radius-ctl);
+  cursor: default;
+}
+
+.miniStatusButton:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: calc(var(--st-hairline) * -2);
+}
+
+.miniStatusButton:hover,
+.miniStatusButton:focus-visible {
+  background: var(--st-surface-1);
+}
+
+.iconIdle {
+  color: var(--st-color-muted);
+}
+
+.miniStatus-success:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--st-color-success) 16%, transparent);
+}
+
+.miniStatus-working:hover:not(:disabled),
+.miniStatus-warning:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--st-color-warning) 16%, transparent);
+}
+
+.miniStatus-error:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--st-color-danger) 16%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconReconnecting,
+  .iconRefreshing,
+  .reconnectingPulse {
+    animation: none;
+  }
+}

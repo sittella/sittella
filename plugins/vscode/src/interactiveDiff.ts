@@ -258,7 +258,7 @@ export async function present_diff_to_user(editor: vscode.TextEditor, modif_doc:
         //     color: ghost_text_color,
         //     isWholeLine: true,
         // });
-        let extension_path = vscode.extensions.getExtension('smallcloud.codify')!.extensionPath;
+        let extension_path = vscode.extensions.getExtension('sittella.sittella')!.extensionPath;
         let green_type = vscode.window.createTextEditorDecorationType({
             backgroundColor: 'rgba(0, 255, 0, 0.1)',
             color: norm_fg,
@@ -390,9 +390,9 @@ export async function like_and_accept(editor: vscode.TextEditor)
         }
         state.diff_changing_doc = false;
         _remove_decoration(editor);
-        vscode.commands.executeCommand('setContext', 'refactcx.runTab', false);
+        vscode.commands.executeCommand('setContext', 'sittellacx.runTab', false);
         console.log(["TAB OFF DIFF"]);
-        vscode.commands.executeCommand('setContext', 'refactcx.runEsc', false);
+        vscode.commands.executeCommand('setContext', 'sittellacx.runEsc', false);
         console.log(["ESC OFF DIFF"]);
         if (state.highlight_json_backup) {
             state.highlight_json_backup = undefined;

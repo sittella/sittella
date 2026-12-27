@@ -1,0 +1,107 @@
+.chip {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: var(--st-control-h-icon-sm);
+  align-items: center;
+  gap: var(--st-space-1);
+  padding: var(--st-space-2xs) var(--st-space-xs);
+  border: var(--st-hairline) solid var(--st-border);
+  background: var(--st-surface-1);
+  color: var(--st-color-fg);
+  font-family: var(--st-font-ui);
+  font-size: var(--st-text-2);
+  line-height: 1;
+  vertical-align: middle;
+  transition:
+    border-color var(--st-dur-fast) var(--st-ease-standard),
+    background var(--st-dur-fast) var(--st-ease-standard),
+    color var(--st-dur-fast) var(--st-ease-standard),
+    transform var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.chip:hover:not(.disabled) {
+  border-color: var(--st-border-strong);
+  background: var(--st-surface-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip:hover:not(.disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+.selected {
+  border-color: var(--st-color-accent);
+  background: var(--st-color-accent-soft);
+  color: var(--st-color-fg);
+}
+
+.disabled {
+  color: var(--st-color-muted);
+  cursor: default;
+  opacity: 0.62;
+}
+
+.radiusChip {
+  border-radius: var(--st-radius-chip);
+}
+
+.radiusPill {
+  padding: var(--st-space-1) var(--st-space-2);
+  border-radius: var(--st-radius-pill);
+}
+
+.icon,
+.remove {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+  line-height: 0;
+}
+
+.icon svg,
+.remove svg {
+  width: var(--st-icon-sm);
+  height: var(--st-icon-sm);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove {
+  position: relative;
+  width: var(--st-icon-lg);
+  height: var(--st-icon-lg);
+  margin-right: calc(var(--st-space-2xs) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--st-radius-pill);
+  background: transparent;
+  cursor: pointer;
+}
+
+.remove::before {
+  position: absolute;
+  inset: calc((var(--st-control-h-icon-sm) - var(--st-icon-lg)) / -2);
+  content: "";
+}
+
+.remove:disabled {
+  cursor: default;
+}
+
+.remove:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: var(--st-hairline);
+}
+
+.remove:hover:not(:disabled) {
+  background: var(--st-surface-3);
+}

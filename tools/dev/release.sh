@@ -3,9 +3,9 @@
 #
 # Wraps tools/bump_release_version.py and creates the right tag for the
 # release type. Tag taxonomy (from .github/workflows):
-#   build    -> tag v<version>            : ALL CI builds, no publish
-#   plugins  -> tag release/v<version>    : VS Code + JetBrains publish
-#   engine   -> tag engine/v<version>     : engine release
+#   build    -> tag v<version>            : version tag only
+#   plugins  -> tag release/v<version>    : gated runtime + plugins release
+#   engine   -> tag engine/v<version>     : runtime asset tag, not a trigger
 #
 # Usage:
 #   tools/dev/release.sh <version> <build|plugins|engine> [--push]
@@ -83,16 +83,15 @@ if [ "$PUSH" = "--push" ]; then
   git push origin main
   git push origin "$TAG"
   echo
-  echo "✅ Released $TAG. Triggered workflows:"
+  echo "Pushed $TAG. Tag behavior:"
   case "$TYPE" in
-    build)   echo "   - all CI builds (engine, gui, vscode, intellij)" ;;
-    plugins) echo "   - VS Code publish + JetBrains release" ;;
-    engine)  echo "   - engine release" ;;
+    build)   echo "   - version tag only (dispatch Tests to build)" ;;
+    plugins) echo "   - gated runtime, VS Code and JetBrains release" ;;
+    engine)  echo "   - runtime asset tag only (no release triggered)" ;;
   esac
-  echo "   Watch:  tools/dev/ci-status.sh \$(gh run list --repo \${GH_REPO:-JegernOUTT/refact} -L1 --json databaseId --jq '.[0].databaseId')"
+  echo "   Watch:  tools/dev/ci-status.sh \$(gh run list --repo \${GH_REPO:-sittella/sittella} -L1 --json databaseId --jq '.[0].databaseId')"
 else
   echo
   echo "✅ Prepared $TAG locally (NOT pushed)."
   echo "   Review, then:  git push origin main && git push origin $TAG"
-  echo "   Or re-run with --push."
 fi

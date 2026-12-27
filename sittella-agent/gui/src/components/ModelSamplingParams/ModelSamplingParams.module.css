@@ -1,0 +1,93 @@
+.container {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-2);
+}
+
+.sliderRow,
+.reasoningSection {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-2);
+}
+
+.reasoningHeader,
+.effortRow,
+.sliderHeader,
+.valueGroup,
+.sliderTrack {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.reasoningHeader,
+.effortRow,
+.sliderHeader {
+  justify-content: space-between;
+}
+
+.labelGroup {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-1);
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.label,
+.boundary {
+  color: var(--st-color-muted);
+  font: var(--st-weight-medium) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.value {
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.sliderTrack {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.slider {
+  width: 100%;
+}
+
+.resetButton {
+  color: var(--st-color-muted);
+}
+
+.resetButton:hover:not(:disabled) {
+  color: var(--st-color-fg);
+}
+
+.segmented {
+  width: min(100%, 360px);
+}
+
+.reasoningHeader,
+.effortRow,
+.sliderHeader,
+.sliderTrack {
+  padding: var(--st-row-pad, var(--st-space-2));
+}
+
+@media (width <= 640px) {
+  .reasoningHeader,
+  .effortRow,
+  .sliderHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .segmented {
+    width: 100%;
+  }
+}

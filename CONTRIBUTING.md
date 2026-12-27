@@ -1,17 +1,17 @@
-## 🤝 Contributing to Refact Agent
+## 🤝 Contributing to Sittella
 
-Thanks for your interest in contributing to Refact Agent! Refact is an open-source, local-first agentic coding engine: the engine runs on your machine, project state lives under `<project>/.refact/`, and model access is configured through BYOK providers or local runtimes.
+Thanks for your interest in contributing to Sittella! The open-source engine runs on your machine, project state lives under `<project>/.sittella/`, and you can use your own provider keys or a local model runtime.
 
-Whether you are fixing a bug, adding a model, improving docs, or extending tools and integrations, your work helps make Refact better for everyone.
+Whether you are fixing a bug, adding a model, improving docs, or extending tools and integrations, your work helps make Sittella better for everyone.
 
 ## 🌱 How You Can Contribute
 
-- Try Refact locally and open issues when you hit bugs or have feature ideas.
+- Try Sittella locally and open issues when you hit bugs or have feature ideas.
 - Add or update a model/provider definition.
 - Improve agent tools, MCP integrations, IDE integrations, or the React GUI.
 - Improve documentation and examples.
 
-If you have something else in mind, start a GitHub Discussion or issue in [JegernOUTT/refact](https://github.com/JegernOUTT/refact). We are happy to help shape a useful contribution.
+If you have something else in mind, open an issue in [sittella/sittella](https://github.com/sittella/sittella/issues). We are happy to help shape a useful contribution.
 
 ## 📚 Table of Contents
 
@@ -30,18 +30,18 @@ If you have something else in mind, start a GitHub Discussion or issue in [Jeger
 
 Before diving deep, here are the moving parts:
 
-1. **Engine**: Rust binary `refact-lsp`, serving HTTP and/or LSP locally.
-2. **GUI**: React frontend in `refact-agent/gui/`, connecting to the local engine on port `8001` during development.
+1. **Engine**: The `sittella-app` crate builds the standalone CLI (`sittella`) and the local HTTP/LSP server (`sittella-lsp`).
+2. **GUI**: The shared React frontend (`sittella-chat-js`) in `sittella-agent/gui/` connects to the local engine on port `8001` during development.
 3. **Chat Models**: conversational/agentic models such as Claude, GPT, DeepSeek, or local OpenAI-compatible runtimes.
-4. **Providers**: YAML definitions and user configuration that tell Refact how to reach a model host.
+4. **Providers**: YAML definitions and user configuration that tell Sittella how to reach a model host.
 
-For deeper docs, see the GitHub Wiki pages for [BYOK](https://github.com/JegernOUTT/refact/wiki/BYOK), [Providers](https://github.com/JegernOUTT/refact/wiki/Providers), [Supported Models](https://github.com/JegernOUTT/refact/wiki/Supported-Models), and [Agent Tools](https://github.com/JegernOUTT/refact/wiki/Agent-Tools).
+See [provider setup](#-model-providers-byok-or-local-runtime), the [built-in provider and model definitions](sittella-agent/engine/src/yaml_configs/default_providers/), and the [guide to agent skills and tools](docs/skills/gui-and-compatibility.md).
 
 ## 🛠️ Development Environment Setup
 
 ### Prerequisites
 
-- **Rust** latest stable toolchain.
+- **Rust** via `rustup`, which selects the [repository-pinned toolchain](rust-toolchain.toml).
 - **Node.js** and **npm** for the React GUI.
 - **Chrome/Chromium** for browser/tooling features that need it.
 - **Git**.
@@ -51,36 +51,39 @@ For deeper docs, see the GitHub Wiki pages for [BYOK](https://github.com/JegernO
 
 ```bash
 # Clone the repository
-git clone https://github.com/JegernOUTT/refact.git
-cd refact
+git clone https://github.com/sittella/sittella.git
+cd sittella
 
 # Install Rust if needed
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source ~/.cargo/env
 
+# Install the local TypeScript and Vite tools used by the engine build
+(cd sittella-agent/gui && npm ci --include=dev)
+
 # Build and check the engine
-cd refact-agent/engine
+cd sittella-agent/engine
 cargo check
 cargo build
 
 # Run the engine with a dedicated HTTP port for Vite and IDEs
-cargo run --bin refact-lsp -- --http-port 8443 --local-http-port 8001 --lsp-port 8002 --logs-stderr --workspace-folder ../..
+cargo run -p sittella-app --bin sittella-lsp -- --http-port 8443 --local-http-port 8001 --lsp-port 8002 --logs-stderr --workspace-folder ../..
 ```
 
-Useful current engine flags are defined in `refact-agent/engine/src/global_context.rs` and wired through `refact-agent/engine/crates/refact-app/src/main.rs`/`src/lib.rs`:
+Useful current engine flags are defined in `sittella-agent/engine/src/global_context.rs` and wired through `sittella-agent/engine/crates/sittella-app/src/main.rs`/`src/lib.rs`:
 
 - `--http-port 8443` sets the standalone HTTPS port. Direct loopback HTTP clients can share it by default.
 - `--local-http-port 8001` moves HTTP to a separate loopback port for the Vite `/v1` proxy, which preserves the frontend's Host and Origin.
 - `--lsp-port 8002` starts a TCP LSP server; use `--lsp-stdin-stdout 1` for stdio LSP mode instead.
-- `--logs-stderr` prints logs in the terminal; otherwise logs go under `~/.cache/refact/logs/`.
-- CodeGraph source indexing starts with the engine and stores project databases under `~/.cache/refact/codegraph/`. Use the Indexing indicator or the `indexing` section of `/v1/client-state/subscribe` for initial status and updates. Do not poll the legacy status endpoints.
+- `--logs-stderr` prints logs in the terminal; otherwise logs go under `~/.cache/sittella/logs/`.
+- CodeGraph source indexing starts with the engine and stores project databases under `~/.cache/sittella/codegraph/`. Use the Indexing indicator or the `indexing` section of `/v1/client-state/subscribe` for initial status and updates. Do not poll the legacy status endpoints.
 - `--workspace-folder <path>` seeds the workspace files for CodeGraph.
 
 ### Setting Up the React Frontend (GUI)
 
 ```bash
 # In a new terminal from the repository root
-cd refact-agent/gui
+cd sittella-agent/gui
 npm ci
 npm run dev
 ```
@@ -89,13 +92,13 @@ The development frontend connects to the local engine on `http://127.0.0.1:8001`
 
 ## 🔑 Model Providers: BYOK or Local Runtime
 
-Refact no longer depends on a hosted Refact service for development. Configure model access in one of these ways:
+Sittella runs locally. If you choose a remote model, requests go to that provider. Configure model access in one of these ways:
 
 - Use the GUI Provider Setup to add your own provider credentials.
-- Add provider YAML under `~/.config/refact/providers.d/*.yaml` for user-local configuration.
+- Add provider YAML under `~/.config/sittella/providers.d/*.yaml` for user-local configuration.
 - Run a local OpenAI-compatible runtime such as Ollama, LM Studio, or vLLM and point a provider config at it.
 
-User config lives under `~/.config/refact/`, cache/log data under `~/.cache/refact/`, and project-local state under `<project>/.refact/`.
+User config lives under `~/.config/sittella/`, cache/log data under `~/.cache/sittella/`, and project-local state under `<project>/.sittella/`.
 
 ## 🧠 Adding Chat Models
 
@@ -103,7 +106,7 @@ Chat models are used for conversational and agentic interactions.
 
 ### Step 1: Add to Provider Configuration
 
-For existing providers, edit the appropriate YAML file in `refact-agent/engine/src/yaml_configs/default_providers/`:
+For existing providers, edit the appropriate YAML file in `sittella-agent/engine/src/yaml_configs/default_providers/`:
 
 ```yaml
 # Example: anthropic.yaml
@@ -123,7 +126,7 @@ chat_models:
 
 ### Step 2: Test the Model
 
-Once configured, test the model in the Refact GUI:
+Once configured, test the model in the Sittella GUI:
 
 - Does it appear in `/v1/caps`?
 - Can it run a normal chat?
@@ -137,7 +140,7 @@ To add a completely new OpenAI-compatible provider:
 
 ### Step 1: Create Provider Configuration
 
-Create `refact-agent/engine/src/yaml_configs/default_providers/your-provider.yaml`:
+Create `sittella-agent/engine/src/yaml_configs/default_providers/your-provider.yaml`:
 
 ```yaml
 chat_endpoint: https://api.your-provider.com/v1/chat/completions
@@ -159,7 +162,7 @@ model_default_settings_ui:
 
 ### Step 2: Add to Provider List
 
-Edit `refact-agent/engine/src/caps/providers.rs` and add your provider to the `PROVIDER_TEMPLATES` array:
+Edit `sittella-agent/engine/src/caps/providers.rs` and add your provider to the `PROVIDER_TEMPLATES` array:
 
 ```rust
 const PROVIDER_TEMPLATES: &[(&str, &str)] = &[
@@ -185,7 +188,7 @@ critical-contract review and deterministic fixtures. Obtain independent code rev
 report the checks actually executed, including any untested platforms or feature paths.
 
 ```bash
-cd refact-agent/engine
+cd sittella-agent/engine
 cargo check
 cargo test --lib
 cargo test --doc
@@ -200,7 +203,7 @@ cargo build --release
 ### GUI Checks
 
 ```bash
-cd refact-agent/gui
+cd sittella-agent/gui
 npm ci
 npm run types
 npm run lint
@@ -269,7 +272,7 @@ curl http://127.0.0.1:8001/v1/caps
 curl -N --max-time 5 http://127.0.0.1:8001/v1/client-state/subscribe
 
 # Validate engine code
-cd refact-agent/engine
+cd sittella-agent/engine
 cargo check
 ```
 
@@ -328,8 +331,7 @@ model_default_settings_ui:
 
 ## 🎯 Next Steps
 
-1. Join community discussions at [GitHub Discussions](https://github.com/JegernOUTT/refact/discussions).
-2. Check [GitHub Issues](https://github.com/JegernOUTT/refact/issues) for contribution opportunities.
-3. Read the [GitHub Wiki](https://github.com/JegernOUTT/refact/wiki) for deeper guides.
+1. Check [GitHub Issues](https://github.com/sittella/sittella/issues) for contribution opportunities.
+2. Explore the [engine guide](sittella-agent/engine/README.md) and [project documentation](docs/).
 
 Happy contributing! 🚀

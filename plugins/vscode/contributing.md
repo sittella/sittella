@@ -1,23 +1,23 @@
-# Contributing to the Refact VS Code Plugin
+# Developing Sittella for VS Code
 
-The VS Code plugin now lives in the Refact monorepo under `plugins/vscode`.
-
-## Setup
+From the [repository](https://github.com/sittella/sittella) root, build the shared chat UI before compiling the extension. The extension uses a local `sittella-chat-js` dependency, so no npm publication or tarball is needed for development.
 
 ```bash
-cd refact-agent/gui
-npm ci
+cd sittella-agent/gui
+npm ci --prefer-offline
 npm run build
-npm pack
 cd ../../plugins/vscode
-npm ci
-npm install ../../refact-agent/gui/refact-chat-js-*.tgz --no-save
-npm run compile
-npm run lint
+npm ci --prefer-offline
+npm run types
+npm test
 ```
 
-For local packaging, build or copy the engine binary into `plugins/vscode/assets/refact`.
+`npm test` compiles and lints the extension before running the Node tests. Rebuild the GUI after changing its event exports or webview bundle.
 
-## Issues
+## Try the extension
 
-Report plugin issues in the monorepo issue tracker: <https://github.com/JegernOUTT/refact/issues>.
+Open `plugins/vscode` in VS Code and launch **Run Extension** (F5). In the Extension Development Host, set `sittella.binaryPath` to a [locally built engine](../../sittella-agent/engine/README.md#build-and-run) if you want to use it instead of engine discovery. Open a project folder and run **Sittella: Chat**.
+
+## Packaging
+
+The [build workflow](../../.github/workflows/build_all.yml) installs a packed GUI from the same revision, sets `sittellaRuntimeVersion` and creates a universal VSIX. The engine is resolved at runtime; you don't need to copy it into the extension.

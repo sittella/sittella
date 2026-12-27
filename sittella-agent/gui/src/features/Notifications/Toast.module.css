@@ -1,0 +1,74 @@
+.region {
+  position: fixed;
+  top: var(--st-space-4);
+  right: var(--st-space-4);
+  z-index: var(--st-z-overlay);
+  display: flex;
+  width: min(360px, calc(100vw - 2 * var(--st-space-4)));
+  flex-direction: column;
+  gap: var(--st-space-2);
+  pointer-events: none;
+}
+
+.toast {
+  padding: var(--st-panel-pad);
+  pointer-events: auto;
+  box-shadow: var(--st-elev-overlay);
+}
+
+.layout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--st-space-3);
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.legacyIcon {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--st-space-2);
+}
+
+.titleRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--st-color-fg);
+  font-size: var(--st-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.processId {
+  overflow: hidden;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+}

@@ -3,10 +3,10 @@ node_modules
 src/test/*
 *.vsix
 out/*
-package.json
 images/.DS_Store
 .DS_Store
-assets/refact*
-!assets/refact-logo*
-.refact/*
+assets/sittella*
+!assets/sittella-logo*
+!assets/sittella.woff
+.sittella/*
 .idea/*

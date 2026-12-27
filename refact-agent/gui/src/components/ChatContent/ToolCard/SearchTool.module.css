@@ -1,9 +1,0 @@
-.results {
-  display: grid;
-  gap: var(--rf-space-2);
-  min-width: 0;
-}
-
-.scope {
-  font-family: var(--rf-font-mono);
-}

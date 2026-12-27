@@ -1,0 +1,17 @@
+.chevron {
+  flex: 0 0 auto;
+  color: currentColor;
+  transition: transform var(--st-dur-med) var(--st-ease-standard);
+}
+
+.up {
+  transform: rotate(180deg);
+}
+
+.right {
+  transform: rotate(270deg);
+}
+
+.down {
+  transform: rotate(0deg);
+}

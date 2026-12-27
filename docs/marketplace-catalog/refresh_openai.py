@@ -12,7 +12,7 @@ import urllib.request
 REPO = "https://github.com/openai/plugins"
 SEGMENT = re.compile(r"[a-zA-Z0-9_.-]{1,128}")
 DESTINATION = Path(__file__).resolve().parents[2] / (
-    "refact-agent/engine/crates/refact-skills/data/openai-plugins.json"
+    "sittella-agent/engine/crates/sittella-skills/data/openai-plugins.json"
 )
 
 

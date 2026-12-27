@@ -1,0 +1,13 @@
+.link {
+  color: var(--st-color-accent);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.jetbrains {
+  opacity: 0.8;
+}

@@ -192,7 +192,7 @@ def main():
     print("For each shell/product child invocation (not .bashrc):")
     print("env CARGO_HOME=" + shlex.quote(str(home)) + " CARGO_INCREMENTAL=0 RUSTC_WRAPPER=sccache SCCACHE_CACHE_SIZE=" + shlex.quote(os.environ.get("SCCACHE_CACHE_SIZE", "50G")) + " cargo <arguments>")
     print("[env].CARGO_INCREMENTAL force=true can override that recommendation; resolve any conflict manually.")
-    print("Refact scrubbed exec needs explicit request env/passthrough; this script changes no engine policy or parent environment.")
+    print("Sittella scrubbed exec needs explicit request env/passthrough; this script changes no engine policy or parent environment.")
 
 
 try:

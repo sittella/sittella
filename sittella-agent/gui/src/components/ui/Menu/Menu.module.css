@@ -1,0 +1,82 @@
+.content {
+  --st-overlay-ideal-width: var(
+    --st-overlay-max-width,
+    var(--st-overlay-popover-max)
+  );
+  --st-overlay-viewport-max-height: calc(100dvh - var(--st-space-5));
+  --st-overlay-ideal-height: var(
+    --st-overlay-max-height,
+    var(--st-overlay-viewport-max-height)
+  );
+
+  z-index: var(--st-z-popover);
+  width: min(
+    var(--st-overlay-ideal-width),
+    calc(100vw - 2 * var(--st-space-3))
+  );
+  min-width: min(
+    var(--st-overlay-popover-min),
+    calc(100vw - 2 * var(--st-space-3))
+  );
+  max-height: min(
+    var(--st-overlay-ideal-height),
+    var(--st-overlay-viewport-max-height)
+  );
+  overflow-y: auto;
+  padding: var(--st-popup-inset);
+  color: var(--st-color-fg);
+  background: var(--st-surface-overlay);
+  border: var(--st-hairline) solid var(--st-border-strong);
+  border-radius: var(--st-radius-card);
+  box-shadow: var(--st-elev-overlay);
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+.contentInModal {
+  z-index: var(--st-z-popover-modal);
+}
+
+.item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+  min-height: var(--st-control-h);
+  padding: 0 var(--st-space-2);
+  color: var(--st-color-fg);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+  outline: none;
+  user-select: none;
+  transition:
+    background-color var(--st-dur-fast) var(--st-ease-standard),
+    color var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.item[data-highlighted] {
+  color: var(--st-color-fg);
+  background: var(--st-surface-1);
+}
+
+.item[data-disabled] {
+  color: var(--st-color-faint);
+  pointer-events: none;
+}
+
+.label {
+  padding: var(--st-space-2);
+  color: var(--st-color-muted);
+  font: var(--st-weight-semibold) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.separator {
+  height: var(--st-hairline);
+  margin: var(--st-space-1) 0;
+  background: var(--st-border);
+}

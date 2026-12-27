@@ -34,10 +34,10 @@ export class StatusBarMenu {
     createStatusBarBlock(context: vscode.ExtensionContext)
     {
         const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
-        item.command = "refactaicmd.statusBarClick";
+        item.command = "sittellacmd.statusBarClick";
 
         context.subscriptions.push(item);
-        item.text = `$(codify-logo) Refact.ai`;
+        item.text = `$(sittella-logo) Sittella`;
         item.tooltip = `Settings`;
         item.show();
 
@@ -49,14 +49,14 @@ export class StatusBarMenu {
     choose_color()
     {
         const backendStatus = global.rust_binary_blob?.backend_status?.();
-        const backendLabel = backendStatus ? backendStatusLabel(backendStatus) : "Connecting to Refact";
+        const backendLabel = backendStatus ? backendStatusLabel(backendStatus) : "Connecting to Sittella";
         const backendReady = backendStatus ? backendReadyForStatus(backendStatus) : false;
         if (this.access_level === 0) {
-            this.menu.text = `$(refact-icon-privacy) Refact.ai`;
+            this.menu.text = `$(sittella-icon-privacy) Sittella`;
             this.menu.backgroundColor = undefined;
-            this.menu.tooltip = `Refact can't access this file because of the privacy rules`;
+            this.menu.tooltip = `Sittella can't access this file because of the privacy rules`;
         } else if (this.socketerror) {
-            this.menu.text = `$(debug-disconnect) Refact.ai`;
+            this.menu.text = `$(debug-disconnect) Sittella`;
             this.menu.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
             if (this.socketerror_msg.indexOf("no model") !== -1) {
                 this.menu.tooltip = `Either an outage on the server side, or your settings might be outdated:\n${this.socketerror_msg}`;
@@ -66,33 +66,33 @@ export class StatusBarMenu {
                 this.menu.tooltip = `Cannot reach the server:\n` + this.socketerror_msg;
             }
         } else if (backendStatus && !backendReady) {
-            this.menu.text = backendStatus === "failed" ? `$(debug-disconnect) Refact.ai` : `$(sync~spin) Refact.ai`;
+            this.menu.text = backendStatus === "failed" ? `$(debug-disconnect) Sittella` : `$(sync~spin) Sittella`;
             this.menu.backgroundColor = backendStatus === "failed"
                 ? new vscode.ThemeColor('statusBarItem.warningBackground')
                 : undefined;
             let reach = global.rust_binary_blob ? global.rust_binary_blob.attemping_to_reach() : "";
             this.menu.tooltip = reach ? `${backendLabel}\n${reach}` : backendLabel;
         } else if (!global.have_caps) {
-            this.menu.text = `$(codify-logo) Refact.ai`;
+            this.menu.text = `$(sittella-logo) Sittella`;
             this.menu.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
             let reach = global.rust_binary_blob ? global.rust_binary_blob.attemping_to_reach() : "";
             this.menu.tooltip = `Inference server is currently unavailable\nAttempting to reach '${reach}'`;
         } else if (this.spinner) {
-            this.menu.text = `$(sync~spin) Refact.ai`;
+            this.menu.text = `$(sync~spin) Sittella`;
             this.menu.backgroundColor = undefined;
         } else if (this.codegraph_limit_hit) {
             this.menu.text = `$(debug-disconnect) CodeGraph files limit`;
             this.menu.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
             this.menu.tooltip = "Click to make changes in settings";
         } else if (this.codegraph_warning !== '') {
-            this.menu.text = `$(debug-disconnect) Refact.ai`;
+            this.menu.text = `$(debug-disconnect) Sittella`;
             this.menu.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
             this.menu.tooltip = this.codegraph_warning;
         } else {
-            this.menu.text = this.rag_status || `$(codify-logo) Refact.ai`;
+            this.menu.text = this.rag_status || `$(sittella-logo) Sittella`;
             this.menu.backgroundColor = undefined;
             let reach = global.rust_binary_blob ? global.rust_binary_blob.attemping_to_reach() : "";
-            this.menu.tooltip = _website_message || _inference_message || `Refact Plugin\nCommunicating with server '${reach}'`;
+            this.menu.tooltip = _website_message || _inference_message || `Sittella Plugin\nCommunicating with server '${reach}'`;
             if (this.rag_tootip) {
                 this.menu.tooltip += `\n\n${this.rag_tootip}`;
             }
@@ -130,7 +130,7 @@ export class StatusBarMenu {
     }
 
     update_indexing_status(status: IndexingMetadata | null) {
-        const fileLimit = vscode.workspace.getConfiguration().get<number>("refactai.codegraphFileLimit") ?? 35000;
+        const fileLimit = vscode.workspace.getConfiguration().get<number>("sittella.codegraphFileLimit") ?? 35000;
         this.codegraph_limit_hit = status !== null && status.state !== "turned_off" &&
             status.counts !== null && status.counts.files >= fileLimit;
         this.codegraph_warning = status?.state === "error" ? "CodeGraph indexing error" : "";

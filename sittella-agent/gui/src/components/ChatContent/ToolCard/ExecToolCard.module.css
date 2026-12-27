@@ -1,0 +1,135 @@
+.code {
+  font-family: var(--st-font-mono);
+}
+
+.note {
+  margin: 0;
+  color: var(--st-color-muted);
+}
+
+.statusBadge {
+  text-transform: capitalize;
+}
+
+.statusStarting,
+.statusRunning,
+.statusRunningInBackground,
+.statusExited,
+.statusFailed,
+.statusKilled,
+.statusTimedOut,
+.statusUnknown {
+  background: transparent;
+}
+
+.statusStarting {
+  color: var(--st-color-accent);
+}
+
+.statusRunning,
+.statusRunningInBackground {
+  color: var(--st-color-success);
+}
+
+.statusExited,
+.statusUnknown {
+  color: var(--st-color-muted);
+}
+
+.statusFailed,
+.statusKilled,
+.statusTimedOut {
+  color: var(--st-color-danger);
+}
+
+.pathReferences {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-1);
+  min-width: 0;
+}
+
+.pathReference {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--st-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outputView {
+  display: grid;
+  gap: var(--st-space-2);
+  min-width: 0;
+}
+
+.outputSection {
+  display: grid;
+  gap: var(--st-space-2xs);
+  min-width: 0;
+}
+
+.streamLabel {
+  color: var(--st-color-muted);
+}
+
+.outputPre {
+  margin: 0;
+  font-family: var(--st-font-mono);
+  font-size: var(--st-transcript-mono-size);
+  line-height: var(--st-transcript-mono-line);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.processList {
+  display: grid;
+  gap: var(--st-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.processListItem {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  min-width: 0;
+}
+
+.processLabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stdinInputRow {
+  padding: var(--st-space-2);
+  margin-top: var(--st-space-3);
+  background: color-mix(in oklab, var(--st-surface-glass) 52%, transparent);
+  border: var(--st-hairline) solid var(--st-border);
+  border-left-color: var(--st-color-accent);
+  border-radius: var(--st-radius-card);
+  box-shadow: var(--st-elev-panel);
+}
+
+.stdinBanner {
+  color: var(--st-color-accent);
+}
+
+.stdinTextField {
+  flex: 1 1 auto;
+  padding: 0;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .stdinInputRow {
+    background: var(--st-surface-glass);
+  }
+}
+
+:global(.radix-themes[data-host="jetbrains"]) .stdinInputRow {
+  background: var(--st-surface-glass);
+}

@@ -1,0 +1,37 @@
+.note {
+  color: var(--st-color-muted);
+}
+
+.tickStream {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.tickDot {
+  width: var(--st-space-2);
+  height: var(--st-space-2);
+  border-radius: var(--st-radius-pill);
+  background: var(--st-color-accent);
+  animation: tickBlip var(--st-motion-spin-duration) var(--st-ease-standard)
+    infinite;
+}
+
+@keyframes tickBlip {
+  0% {
+    opacity: var(--st-motion-opacity-hidden);
+  }
+  20% {
+    opacity: var(--st-motion-opacity-visible);
+  }
+  100% {
+    opacity: var(--st-motion-opacity-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tickDot {
+    animation: none;
+  }
+}

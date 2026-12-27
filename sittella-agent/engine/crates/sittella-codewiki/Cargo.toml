@@ -1,0 +1,10 @@
+[package]
+name = "sittella-codewiki"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-core = { path = "../sittella-core" }
+serde.workspace = true
+tree-sitter.workspace = true
+sittella-codegraph-parsers = { path = "../sittella-codegraph-parsers" }

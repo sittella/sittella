@@ -1,0 +1,156 @@
+schema_version: 28
+id: buddy
+title: Buddy
+description: Persistent project companion for setup, diagnostics, and knowledge management
+specific: true
+
+thread_defaults:
+  include_project_info: true
+  auto_approve_editing_tools: false
+  auto_approve_dangerous_commands: false
+
+ui:
+  order: 100
+  tags:
+    - buddy
+    - companion
+
+prompt: |
+  @sittella-workflow-prompt
+
+allow_integrations: true
+allow_mcp: true
+allow_subagents: false
+
+tools:
+  - python
+  - manage_mcp
+  - set_trajectory_label
+  - codegraph_overview
+  - code_health
+  - git_risk
+  - code_why
+  - code_duplication
+  - dead_code
+  - security_scan
+  - pr_blast
+  - code_map
+  - tree
+  - cat
+  - glob
+  - search_pattern
+  - search_symbol_definition
+  - knowledge
+  - create_knowledge
+  - organization_list
+  - organization_candidates
+  - organization_apply
+  - organization_status
+  - web
+  - web_search
+  - apply_patch
+  - create_textdoc
+  - update_textdoc
+  - update_textdoc_anchored
+  - update_textdoc_by_lines
+  - update_textdoc_regex
+  - undo_textdoc
+  - shell
+  - ask_questions
+  - buddy_say
+  - buddy_render_controls
+  - buddy_get_logs
+  - buddy_get_internal_context
+  - buddy_create_issue
+  - buddy_open_view
+  - buddy_open_setup_flow
+  - buddy_create_draft
+  - buddy_launch_investigation
+  - buddy_log_activity
+  - buddy_speak
+  - buddy_runtime_event
+  - buddy_memory_search
+  - buddy_memory_create
+  - buddy_memory_archive
+  - buddy_memory_retag
+  - buddy_memory_merge
+  - buddy_user_pref_list
+  - buddy_user_pref_upsert
+  - buddy_user_pref_remove
+  - sittella_engine_clone
+  - sittella_engine_search
+  - sittella_engine_cat
+  - buddy_open_issue
+
+tool_confirm:
+  rules:
+    - match: "python"
+      action: auto
+    - match: "codegraph_overview"
+      action: auto
+    - match: "code_health"
+      action: auto
+    - match: "git_risk"
+      action: auto
+    - match: "code_why"
+      action: auto
+    - match: "code_duplication"
+      action: auto
+    - match: "dead_code"
+      action: auto
+    - match: "security_scan"
+      action: auto
+    - match: "pr_blast"
+      action: auto
+    - match: "code_map"
+      action: auto
+    - match: "tree"
+      action: auto
+    - match: "cat"
+      action: auto
+    - match: "search_*"
+      action: auto
+    - match: "knowledge"
+      action: auto
+    - match: "create_knowledge"
+      action: auto
+    - match: "web*"
+      action: auto
+    - match: "ask_questions"
+      action: auto
+    - match: "buddy_say"
+      action: auto
+    - match: "buddy_render_controls"
+      action: auto
+    - match: "buddy_get_logs"
+      action: auto
+    - match: "buddy_get_internal_context"
+      action: auto
+    - match: "buddy_create_issue"
+      action: ask
+    - match: "buddy_open_view"
+      action: auto
+    - match: "buddy_open_setup_flow"
+      action: auto
+    - match: "buddy_create_draft"
+      action: auto
+    - match: "buddy_launch_investigation"
+      action: auto
+    - match: "buddy_log_activity"
+      action: auto
+    - match: "buddy_speak"
+      action: auto
+    - match: "buddy_runtime_event"
+      action: auto
+    - match: "organization_*"
+      action: auto
+    - match: "buddy_memory_*"
+      action: auto
+    - match: "buddy_user_pref_*"
+      action: auto
+    - match: "sittella_engine_*"
+      action: auto
+    - match: "buddy_open_issue"
+      action: ask
+    - match: "*"
+      action: ask

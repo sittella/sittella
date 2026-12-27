@@ -1,0 +1,332 @@
+.capabilityBanner {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--st-panel-pad);
+  border: var(--st-hairline) solid var(--st-border-strong);
+  border-radius: var(--st-radius-card);
+  background: var(--st-surface-2);
+}
+
+.groupContent {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  justify-items: start;
+  gap: var(--st-space-2);
+}
+
+.zoneStack {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--st-space-3);
+}
+
+.zoneStack > button {
+  justify-self: start;
+}
+
+.zoneCards {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--st-space-3);
+}
+
+.zoneCard {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--st-space-3);
+}
+
+.zoneCardHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--st-space-2);
+}
+
+.zoneCardHeaderEnd {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.deletePlaceholder {
+  width: var(--st-control-h-sm);
+  height: var(--st-control-h-sm);
+  flex-shrink: 0;
+  visibility: hidden;
+}
+
+.zoneName {
+  overflow: hidden;
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zoneNameInput {
+  min-width: 0;
+  max-width: 100%;
+  font-weight: var(--st-weight-semibold);
+}
+
+.zoneShellRow {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-1);
+}
+
+.zoneShellLabel {
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.chipRow {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.patternChip {
+  font-family: var(--st-font-mono, ui-monospace, monospace);
+}
+
+.patternInput {
+  width: auto;
+  min-width: 160px;
+  max-width: 100%;
+}
+
+.emptyHint {
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.blockedBox {
+  width: 100%;
+  min-width: 0;
+  padding: var(--st-panel-pad);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+  background: var(--st-surface-1);
+}
+
+.destinationBlock {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--st-space-3);
+}
+
+.tabRow {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+.destinationList {
+  display: grid;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+  list-style: none;
+}
+
+.destinationItem {
+  min-width: 0;
+  border-bottom: var(--st-hairline) solid var(--st-border);
+}
+
+.destinationItem:last-child {
+  border-bottom: 0;
+}
+
+.destinationRow {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--st-space-3);
+  border: 0;
+  background: none;
+  color: var(--st-color-fg);
+  cursor: pointer;
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+  gap: var(--st-space-3);
+  text-align: start;
+}
+
+.destinationRow:hover {
+  background: var(--st-surface-1);
+}
+
+.destinationName {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+  font-weight: var(--st-weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.destinationSummary {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--st-space-3);
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.summaryPart {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-1);
+}
+
+.destinationPanel {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  padding: 0 var(--st-space-3) var(--st-space-3);
+  gap: var(--st-space-4);
+  background: var(--st-surface-1);
+}
+
+.panelColumn {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--st-space-2);
+}
+
+.panelHeading {
+  margin: 0;
+  color: var(--st-color-muted);
+  font: var(--st-weight-semibold) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.switchLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.switchMeta {
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.noteLine {
+  margin: 0;
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.auditBox {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--st-space-3);
+}
+
+.auditBox > button {
+  justify-self: start;
+}
+
+.matrixScroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.matrix {
+  width: 100%;
+  min-width: max-content;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--st-color-fg);
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.matrix th,
+.matrix td {
+  padding: var(--st-space-2);
+  border-right: var(--st-hairline) solid var(--st-border);
+  border-bottom: var(--st-hairline) solid var(--st-border);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.matrix thead th {
+  border-top: var(--st-hairline) solid var(--st-border);
+  background: var(--st-surface-2);
+}
+
+.matrixCorner,
+.matrixRowHead {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  border-left: var(--st-hairline) solid var(--st-border);
+  background: var(--st-surface-2);
+}
+
+.matrixRowHeadInner {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.matrixHeading {
+  display: grid;
+  justify-items: start;
+  gap: var(--st-space-1);
+}
+
+.matrixCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-1);
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

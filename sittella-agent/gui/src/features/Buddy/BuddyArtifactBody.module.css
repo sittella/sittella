@@ -1,0 +1,36 @@
+.body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.body .heading {
+  color: var(--st-color-fg);
+  font-weight: var(--st-weight-semibold);
+}
+
+.body .section {
+  font-size: var(--st-text-4);
+  line-height: var(--st-line-4);
+}
+
+.body .subsection {
+  font-size: var(--st-text-3);
+  line-height: var(--st-line-3);
+}
+
+.body .minor {
+  color: var(--st-color-muted);
+  font-size: var(--st-text-2);
+  line-height: var(--st-line-2);
+}
+
+.inertLink {
+  color: var(--st-color-accent);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+}
+
+.taskMark {
+  margin-inline-end: var(--st-space-1);
+  color: var(--st-color-muted);
+}

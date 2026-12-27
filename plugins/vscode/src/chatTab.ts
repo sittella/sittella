@@ -36,7 +36,7 @@ import {
     // ToolCommand,
     // RecieveTools,
     // QuestionFromChat
-} from "refact-chat-js/dist/events";
+} from "sittella-chat-js/dist/events";
 import { backendConfigForStatus, effectiveLspPortForStatus } from "./backendStatus";
 import { getIdeLogSnapshot } from "./ideLogBuffer";
 
@@ -127,7 +127,7 @@ export class ChatTab {
         }));
 
         this._disposables.push(vscode.workspace.onDidChangeConfiguration(event => {
-            if(event.affectsConfiguration("refactai.ast") || event.affectsConfiguration("refactai.codegraph")) {
+            if(event.affectsConfiguration("sittella.ast") || event.affectsConfiguration("sittella.codegraph")) {
                 this.handleSettingsChange();
             }
         }));
@@ -185,8 +185,8 @@ export class ChatTab {
 
 
     //     const panel = vscode.window.createWebviewPanel(
-    //         "refact-chat-tab",
-    //         truncate(`Refact.ai ${chat_title}`, 24),
+    //         "sittella-chat-tab",
+    //         truncate(`Sittella ${chat_title}`, 24),
     //         vscode.ViewColumn.One,
     //         {
     //             enableScripts: true,
@@ -712,7 +712,7 @@ export class ChatTab {
     // }
 
     async handleOpenSettings() {
-        return vscode.commands.executeCommand("workbench.action.openSettings", "refactai");
+        return vscode.commands.executeCommand("sittellacmd.openSettings");
     }
 
     async setChatModel(id: string) {
@@ -761,7 +761,7 @@ export class ChatTab {
     }
 
     // async handleSendToSideBar() {
-    //     await vscode.commands.executeCommand("refactai-toolbox.focus");
+    //     await vscode.commands.executeCommand("sittella-toolbox.focus");
 
     //     let editor = vscode.window.activeTextEditor;
     //     const history = await this.getHistory();
@@ -882,12 +882,12 @@ export class ChatTab {
         isTab = false
     ): string {
 
-        const ast = vscode.workspace.getConfiguration()?.get<boolean>("refactai.ast") ?? false;
+        const ast = vscode.workspace.getConfiguration()?.get<boolean>("sittella.ast") ?? false;
 
-        const codegraph = vscode.workspace.getConfiguration()?.get<boolean>("refactai.codegraph") ?? false;
+        const codegraph = vscode.workspace.getConfiguration()?.get<boolean>("sittella.codegraph") ?? false;
 
         const scriptUri = webview.asWebviewUri(
-            vscode.Uri.joinPath(extensionUri, "node_modules", "refact-chat-js", "dist", "chat", "index.umd.cjs")
+            vscode.Uri.joinPath(extensionUri, "node_modules", "sittella-chat-js", "dist", "chat", "index.umd.cjs")
         );
         
         const styleOverride = webview.asWebviewUri(
@@ -895,7 +895,7 @@ export class ChatTab {
         );
         
         const styleMainUri = webview.asWebviewUri(
-            vscode.Uri.joinPath(extensionUri, "node_modules", "refact-chat-js", "dist", "chat", "style.css")
+            vscode.Uri.joinPath(extensionUri, "node_modules", "sittella-chat-js", "dist", "chat", "style.css")
         );
 
         const fontSize = vscode.workspace.getConfiguration().get<number>("editor.fontSize") ?? 12;
@@ -937,19 +937,19 @@ export class ChatTab {
                 } 'unsafe-inline'; img-src 'self' data: https: http://127.0.0.1:*; script-src 'nonce-${nonce}' 'wasm-unsafe-eval'; worker-src blob:; style-src-attr 'sha256-tQhKwS01F0Bsw/EwspVgMAqfidY8gpn/+DKLIxQ65hg=' 'unsafe-hashes';">
                 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 
-                <title>Refact.ai Chat</title>
+                <title>Sittella Chat</title>
                 <link href="${styleMainUri}" rel="stylesheet">
                 <link href="${styleOverride}" rel="stylesheet">
             </head>
             <body>
-                <div id="refact-chat" ${isTab ? "data-state-tabbed" : ""}></div>
+                <div id="sittella-chat" ${isTab ? "data-state-tabbed" : ""}></div>
 
                 <script nonce="${nonce}" src="${scriptUri}"></script>
 
                 <script nonce="${nonce}">
                 window.onload = function() {
-                    const root = document.getElementById("refact-chat")
-                    RefactChat.render(root, ${serializedConfig})
+                    const root = document.getElementById("sittella-chat")
+                    SittellaChat.render(root, ${serializedConfig})
                 }
                 </script>
             </body>

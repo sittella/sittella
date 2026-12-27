@@ -1,0 +1,115 @@
+package dev.sittella.listeners
+
+import com.intellij.openapi.actionSystem.ActionManager
+import com.intellij.openapi.actionSystem.AnAction
+import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.actionSystem.DataContext
+import com.intellij.openapi.actionSystem.impl.SimpleDataContext
+import com.intellij.openapi.editor.Editor
+import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.testFramework.replaceService
+import dev.sittella.code_lens.CodeLensInlayService
+import dev.sittella.lsp.LSPProcessHolder
+import dev.sittella.modes.ModeProvider
+import dev.sittella.modes.diff.DiffModeWithSideEffects
+import org.junit.Test
+import org.mockito.kotlin.mock
+
+class DiffKeyActionsTest : BasePlatformTestCase() {
+    private class OtherAction : AnAction() {
+        override fun actionPerformed(e: AnActionEvent) {}
+    }
+
+    private fun configureEditor(): Editor {
+        project.replaceService(CodeLensInlayService::class.java, mock(), testRootDisposable)
+        project.replaceService(LSPProcessHolder::class.java, mock(), testRootDisposable)
+        myFixture.configureByText("a.txt", "hello<caret>")
+        return myFixture.editor
+    }
+
+    private fun editorContext(): DataContext =
+        SimpleDataContext.getSimpleContext(CommonDataKeys.EDITOR, myFixture.editor)
+
+    @Test
+    fun testPromotionIsEmptyWithoutActiveDiff() {
+        val tab = TabPressedAction()
+        val actions = listOf(OtherAction(), tab)
+
+        assertEquals(emptyList<AnAction>(), diffActionsToPromote(actions, false, TabPressedAction::class.java))
+        assertEquals(listOf(tab), diffActionsToPromote(actions, true, TabPressedAction::class.java))
+    }
+
+    @Test
+    fun testSittellaDoesNotOverrideThePlatformInlineCompletionAction() {
+        val actionManager = ActionManager.getInstance()
+
+        assertTrue(actionManager.getAction("Sittella.ApproveDiff") is TabPressedAction)
+        assertTrue(actionManager.getAction("Sittella.RejectDiff") is CancelPressedAction)
+        val platformInsert = actionManager.getAction("InsertInlineCompletionAction")
+        assertFalse(platformInsert is TabPressedAction)
+    }
+
+    @Test
+    fun testTabAndEscAreInactiveOutsideSittellaDiff() {
+        val editor = configureEditor()
+        val caret = editor.caretModel.currentCaret
+
+        assertFalse(isSittellaDiffActive(editor))
+        assertFalse(TabPressedAction.ApproveDiffHandler().isEnabled(editor, caret, editorContext()))
+        assertFalse(CancelPressedAction.RejectDiffHandler().isEnabled(editor, caret, editorContext()))
+        assertEquals(emptyList<AnAction>(), AcceptActionsPromoter().promote(mutableListOf(OtherAction(), TabPressedAction()), editorContext()))
+        assertEquals(emptyList<AnAction>(), CancelActionsPromoter().promote(mutableListOf(OtherAction(), CancelPressedAction()), editorContext()))
+    }
+
+    @Test
+    fun testTabAndEscArePromotedDuringSittellaDiffAndReleasedAfterExit() {
+        val editor = configureEditor()
+        val provider = ModeProvider.getOrCreateModeProvider(editor)
+        val mode: DiffModeWithSideEffects = provider.addSideEffects({ _, _, _ -> }, { _, _, _ -> })
+        editor.selectionModel.setSelection(0, editor.document.textLength)
+        mode.actionPerformed(editor, "world")
+        val caret = editor.caretModel.currentCaret
+        val tab = TabPressedAction()
+        val esc = CancelPressedAction()
+
+        assertTrue(isSittellaDiffActive(editor))
+        assertTrue(TabPressedAction.ApproveDiffHandler().isEnabled(editor, caret, editorContext()))
+        assertTrue(CancelPressedAction.RejectDiffHandler().isEnabled(editor, caret, editorContext()))
+        assertEquals(listOf(tab), AcceptActionsPromoter().promote(mutableListOf(OtherAction(), tab), editorContext()))
+        assertEquals(listOf(esc), CancelActionsPromoter().promote(mutableListOf(OtherAction(), esc), editorContext()))
+
+        provider.onEscPressed(editor, caret, editorContext())
+
+        assertFalse(isSittellaDiffActive(editor))
+        assertFalse(provider.isDiffMode())
+        assertEquals(emptyList<AnAction>(), AcceptActionsPromoter().promote(mutableListOf(OtherAction(), tab), editorContext()))
+    }
+
+    @Test
+    fun testTabAcceptAppliesDiffAndEndsSittellaDiff() {
+        val editor = configureEditor()
+        val provider = ModeProvider.getOrCreateModeProvider(editor)
+        var tabCallbacks = 0
+        val mode: DiffModeWithSideEffects = provider.addSideEffects({ _, _, _ -> tabCallbacks++ }, { _, _, _ -> })
+        editor.selectionModel.setSelection(0, editor.document.textLength)
+        mode.actionPerformed(editor, "world")
+        val tab = TabPressedAction()
+        val esc = CancelPressedAction()
+
+        assertTrue(isSittellaDiffActive(editor))
+        assertTrue(provider.isDiffMode())
+
+        myFixture.performEditorAction("Sittella.ApproveDiff")
+
+        val caret = editor.caretModel.currentCaret
+        assertEquals("world", editor.document.text)
+        assertEquals(1, tabCallbacks)
+        assertFalse(isSittellaDiffActive(editor))
+        assertFalse(provider.isDiffMode())
+        assertFalse(TabPressedAction.ApproveDiffHandler().isEnabled(editor, caret, editorContext()))
+        assertFalse(CancelPressedAction.RejectDiffHandler().isEnabled(editor, caret, editorContext()))
+        assertEquals(emptyList<AnAction>(), AcceptActionsPromoter().promote(mutableListOf(OtherAction(), tab), editorContext()))
+        assertEquals(emptyList<AnAction>(), CancelActionsPromoter().promote(mutableListOf(OtherAction(), esc), editorContext()))
+    }
+}

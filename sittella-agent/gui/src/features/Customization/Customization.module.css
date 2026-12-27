@@ -1,0 +1,402 @@
+.pageShell {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: var(--st-space-3);
+}
+
+.configRow {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: var(--st-control-h-lg);
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--st-space-2);
+  padding: var(--st-space-2);
+  color: var(--st-color-fg);
+  background: transparent;
+  border: var(--st-hairline) solid transparent;
+  border-radius: var(--st-radius-ctl);
+  cursor: pointer;
+}
+
+.configRow:hover {
+  background: var(--st-surface-1);
+  border-color: var(--st-border);
+}
+
+.configRow:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: var(--st-hairline);
+}
+
+.configRow.selected {
+  background: var(--st-color-accent-soft);
+  border-color: var(--st-border-strong);
+}
+
+.configRow.selected:hover {
+  background: var(--st-color-accent-soft);
+}
+
+.rowInfo {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-1);
+}
+
+.rowTitle {
+  overflow: hidden;
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowId {
+  overflow: hidden;
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scopeBadge,
+.deleteBtn {
+  flex-shrink: 0;
+}
+
+.deleteBtn {
+  color: var(--st-color-danger);
+}
+
+.emptyText {
+  padding: var(--st-space-4) var(--st-space-2);
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.kindTabs {
+  width: 100%;
+  max-width: 100%;
+}
+
+.kindTabs > * {
+  min-width: 0;
+}
+
+.tabTriggerContent {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--st-space-1);
+}
+
+.tabText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabCount {
+  flex: 0 0 auto;
+}
+
+.listPanel {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.listPanel * {
+  min-width: 0;
+}
+
+.editorPanel {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: var(--st-space-3);
+}
+
+.backToListBtn {
+  justify-self: start;
+}
+
+.configEditor {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: var(--st-space-3);
+}
+
+.configTitle {
+  flex: 1 1 min(100%, calc(var(--st-space-6) * 7));
+  min-width: 0;
+  overflow: hidden;
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-3) / var(--st-line)
+    var(--st-font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editorHeader {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--st-space-2);
+}
+
+.editorActions,
+.scopeRow {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.editorActions {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
+
+.editorToggle,
+.scopeToggle {
+  flex: 0 0 auto;
+}
+
+.dialogScopeToggle {
+  width: 100%;
+}
+
+.formContainer {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.formContainer,
+.formContainer * {
+}
+
+.yamlEditor {
+  composes: scrollbarThin from "../../components/shared/scrollbar.module.css";
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: calc(10 * var(--st-control-h-lg));
+  padding: var(--st-space-3);
+  overflow: auto;
+  color: var(--st-color-fg);
+  background: var(--st-surface-glass);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+  box-shadow: var(--st-elev-panel);
+  backdrop-filter: blur(var(--st-blur-overlay));
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-1);
+  resize: vertical;
+}
+
+.yamlEditor:focus {
+  border-color: var(--st-color-accent);
+  outline: none;
+}
+
+.backRow {
+  max-width: 100%;
+  min-width: 0;
+  padding: var(--st-space-3) var(--st-space-3) 0;
+}
+
+.errorBanner {
+  max-width: calc(100% - 2 * var(--st-space-3));
+  margin: 0 var(--st-space-3);
+  padding: var(--st-space-2) var(--st-space-3);
+  background: color-mix(
+    in srgb,
+    var(--st-color-danger) 10%,
+    var(--st-surface-glass)
+  );
+  border: var(--st-hairline) solid var(--st-color-danger);
+  border-radius: var(--st-radius-ctl);
+  box-shadow: var(--st-elev-panel);
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+.errorText {
+  color: var(--st-color-danger);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.mutedText {
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.callout {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+  padding: var(--st-space-2) var(--st-space-3);
+  color: var(--st-color-fg);
+  background: var(--st-surface-glass);
+  border: var(--st-hairline) solid var(--st-color-warning);
+  border-radius: var(--st-radius-ctl);
+  box-shadow: var(--st-elev-panel);
+  backdrop-filter: blur(var(--st-blur-overlay));
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.dialogBody {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  padding: var(--st-space-2) 0;
+}
+
+.scopeField {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--st-space-1);
+}
+
+.scopeLabel {
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.scopeOption {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-1);
+}
+
+.dialogFooter {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--st-space-2);
+  margin-top: var(--st-space-4);
+}
+
+.dialogFooter > button {
+  min-width: max-content;
+}
+
+.errorBanner,
+.errorText,
+.mutedText,
+.callout > span,
+.scopeLabel,
+.scopeOption,
+.dialogFooter {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .yamlEditor,
+  .errorBanner,
+  .callout {
+    backdrop-filter: none;
+  }
+}
+
+:global(.radix-themes[data-host="jetbrains"]) .yamlEditor,
+:global(.radix-themes[data-host="jetbrains"]) .errorBanner,
+:global(.radix-themes[data-host="jetbrains"]) .callout {
+  backdrop-filter: none;
+}
+
+@media (width <= 42rem) {
+  .configRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .scopeBadge {
+    justify-self: start;
+  }
+
+  .deleteBtn {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .editorHeader,
+  .editorActions,
+  .scopeRow,
+  .dialogFooter {
+    justify-content: flex-start;
+  }
+}
+
+@media (width <= 30rem) {
+  .configTitle {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .editorActions {
+    width: 100%;
+  }
+}
+
+@media (width <= 24rem) {
+  .configRow {
+    align-items: start;
+  }
+
+  .kindTabs {
+    grid-auto-flow: row;
+  }
+
+  .tabTriggerContent {
+    justify-content: flex-start;
+  }
+
+  .editorActions,
+  .editorActions > button {
+    width: 100%;
+  }
+
+  .editorActions > button {
+    min-width: max-content;
+  }
+
+  .editorToggle {
+    width: 100%;
+  }
+}

@@ -1,6 +1,6 @@
-# Refact vX.Y.Z
+# Sittella vX.Y.Z
 
-Refact vX.Y.Z ships [one or two sentence summary of the release].
+Sittella vX.Y.Z ships [one or two sentence summary of the release].
 
 ## Highlights
 
@@ -10,4 +10,4 @@ Refact vX.Y.Z ships [one or two sentence summary of the release].
 
 ## Release-note convention
 
-For each release, copy this file to `docs/release-notes/v{X.Y.Z}.md` and replace the summary and highlights with focused user-visible changes from that release only. Do not carry forward legacy warnings, preview notices, installation instructions, or unrelated historical context. Release workflows use that file as `body_path`; if it is absent, they fall back to generated release notes.
+For each release, copy this file to `docs/release-notes/v{X.Y.Z}.md` and replace the summary and highlights with focused user-visible changes from that release only. Do not carry forward legacy warnings, preview notices, installation instructions, or unrelated historical context. When creating `engine/v{X.Y.Z}`, the release workflow uses that file as `--notes-file` if present in the trusted checkout; otherwise it requests generated notes. Remove this section from the finished notes.

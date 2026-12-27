@@ -1,0 +1,37 @@
+.options {
+  display: grid;
+  gap: var(--st-row-gap);
+  font-size: var(--st-text-2);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-1);
+  min-width: 0;
+}
+
+.options > strong,
+.row > span {
+  padding-inline-start: var(--st-row-pad);
+}
+
+.row > span {
+  margin-inline-end: auto;
+}
+
+button.handle,
+button.dragTitle {
+  cursor: grab;
+  touch-action: none;
+}
+
+button.handle {
+  flex: 0 0 auto;
+}
+
+button.dragTitle,
+button.selector {
+  flex: 1;
+  justify-content: flex-start;
+}

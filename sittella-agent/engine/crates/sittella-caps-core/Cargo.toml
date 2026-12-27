@@ -1,0 +1,12 @@
+[package]
+name = "sittella-caps-core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-core = { path = "../sittella-core" }
+serde.workspace = true
+serde_yaml.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true

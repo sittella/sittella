@@ -1,0 +1,372 @@
+.st-enter,
+.st-enter-rise,
+.st-enter-scale,
+.st-grow-in,
+.st-popover-motion {
+  opacity: var(--st-motion-opacity-visible);
+}
+
+.st-enter-rise {
+  transform: translateY(var(--st-motion-distance-none));
+}
+
+.st-enter-scale {
+  transform: scale(var(--st-motion-scale-active));
+}
+
+.st-grow-in {
+  transform: translate(
+      var(--st-motion-distance-none),
+      var(--st-motion-distance-none)
+    )
+    scale(var(--st-motion-scale-active));
+  transform-origin: var(--st-motion-origin, center);
+}
+
+.st-popover-motion {
+  transform: var(--st-motion-transform-base)
+    scale(var(--st-motion-scale-active));
+  transform-origin: var(--radix-popover-content-transform-origin, center);
+}
+
+.st-expand-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.st-expand-grid[data-state="open"],
+.st-expand-grid[data-open="true"],
+.st-expand-grid.is-open {
+  grid-template-rows: 1fr;
+}
+
+.st-expand-grid > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.st-pressable {
+  transform: translateY(var(--st-motion-distance-none))
+    scale(var(--st-motion-scale-active));
+}
+
+.st-active-pulse,
+.st-status-pulse {
+  opacity: var(--st-motion-opacity-visible);
+}
+
+.st-text-shimmer {
+  --st-shimmer-text-base: var(--st-color-muted);
+  --st-shimmer-text-glow: var(--st-color-fg);
+}
+
+.st-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: var(--st-surface-2);
+}
+
+.st-shimmer::after {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    var(--st-motion-gradient-angle),
+    transparent,
+    var(--st-surface-3),
+    transparent
+  );
+  content: "";
+  opacity: var(--st-motion-opacity-soft);
+  pointer-events: none;
+  transform: translateX(var(--st-motion-shimmer-start));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .st-enter {
+    animation: st-fade var(--st-dur-med) var(--st-ease-entrance) both;
+  }
+
+  .st-enter-rise {
+    animation: st-fade-rise var(--st-dur-med) var(--st-ease-entrance) both;
+  }
+
+  .st-enter-scale {
+    animation: st-scale-fade var(--st-dur-med) var(--st-ease-entrance) both;
+  }
+
+  .st-grow-in {
+    animation: st-grow-in var(--st-dur-med) var(--st-ease-entrance) both;
+  }
+
+  .st-stagger > * {
+    animation-delay: 0s;
+  }
+
+  .st-stagger > :nth-child(2) {
+    animation-delay: var(--st-stagger);
+  }
+
+  .st-stagger > :nth-child(3) {
+    animation-delay: calc(var(--st-stagger) * 2);
+  }
+
+  .st-stagger > :nth-child(4) {
+    animation-delay: calc(var(--st-stagger) * 3);
+  }
+
+  .st-stagger > :nth-child(5) {
+    animation-delay: calc(var(--st-stagger) * 4);
+  }
+
+  .st-stagger > :nth-child(6) {
+    animation-delay: calc(var(--st-stagger) * 5);
+  }
+
+  .st-stagger > :nth-child(7) {
+    animation-delay: calc(var(--st-stagger) * 6);
+  }
+
+  .st-stagger > :nth-child(8) {
+    animation-delay: calc(var(--st-stagger) * 7);
+  }
+
+  .st-stagger > :nth-child(9) {
+    animation-delay: calc(var(--st-stagger) * 8);
+  }
+
+  .st-stagger > :nth-child(10) {
+    animation-delay: calc(var(--st-stagger) * 9);
+  }
+
+  .st-stagger > :nth-child(11) {
+    animation-delay: calc(var(--st-stagger) * 10);
+  }
+
+  .st-stagger > :nth-child(12) {
+    animation-delay: calc(var(--st-stagger) * 11);
+  }
+
+  .st-popover-motion {
+    animation: st-scale-fade var(--st-dur-med) var(--st-ease-entrance) both;
+  }
+
+  .st-expand-grid {
+    transition: grid-template-rows var(--st-collapse-duration)
+      var(--st-ease-entrance);
+  }
+
+  .st-pressable {
+    transition: transform var(--st-dur-fast) var(--st-ease-standard);
+  }
+
+  .st-pressable:hover {
+    transform: translateY(calc(-1 * var(--st-motion-distance-2xs)))
+      scale(var(--st-motion-scale-active));
+  }
+
+  .st-pressable:active {
+    transform: translateY(var(--st-motion-distance-none))
+      scale(var(--st-motion-scale-press));
+  }
+
+  .st-active-pulse,
+  .st-status-pulse {
+    animation: st-soft-pulse calc(var(--st-dur-slow) * 4)
+      var(--st-ease-standard) infinite alternate;
+  }
+
+  .st-text-shimmer {
+    background-image: linear-gradient(
+      var(--st-motion-gradient-angle),
+      var(--st-shimmer-text-base) var(--st-motion-gradient-start),
+      var(--st-shimmer-text-base) var(--st-motion-gradient-mid-start),
+      var(--st-shimmer-text-glow) var(--st-motion-gradient-mid),
+      var(--st-shimmer-text-base) var(--st-motion-gradient-mid-end),
+      var(--st-shimmer-text-base) var(--st-motion-gradient-end)
+    );
+    background-size: var(--st-motion-shimmer-size);
+    background-position: var(--st-motion-gradient-end)
+      var(--st-motion-gradient-start);
+    animation: st-text-shimmer var(--st-motion-shimmer-duration) linear infinite;
+    color: transparent;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .st-spin {
+    animation: st-spin var(--st-motion-spin-duration) linear infinite;
+  }
+
+  .st-shimmer::after {
+    animation: st-shimmer var(--st-dur-slow) var(--st-ease-standard) infinite;
+  }
+}
+
+/* The html[data-reduced-motion="on"] mirror below must stay in sync. */
+@media (prefers-reduced-motion: reduce) {
+  .st-enter,
+  .st-enter-rise,
+  .st-enter-scale,
+  .st-grow-in,
+  .st-popover-motion,
+  .st-active-pulse,
+  .st-status-pulse,
+  .st-text-shimmer,
+  .st-spin,
+  .st-shimmer::after,
+  .st-stagger > * {
+    animation: none;
+    transition: none;
+  }
+
+  .st-expand-grid,
+  .st-pressable {
+    transition: none;
+  }
+
+  .st-pressable:hover,
+  .st-pressable:active {
+    transform: translateY(var(--st-motion-distance-none))
+      scale(var(--st-motion-scale-active));
+  }
+}
+
+/*
+ * Attribute-driven mirror of the reduced-motion media block (audit N-09).
+ * Hosts that cannot flip the OS media query (IDE settings, the Storybook
+ * reduced-motion toolbar) set data-reduced-motion="on" on <html>; rooting
+ * at html reaches portaled overlay content that class-on-wrapper toggles
+ * miss (Radix portals mount at document.body).
+ */
+html[data-reduced-motion="on"] .st-enter,
+html[data-reduced-motion="on"] .st-enter-rise,
+html[data-reduced-motion="on"] .st-enter-scale,
+html[data-reduced-motion="on"] .st-grow-in,
+html[data-reduced-motion="on"] .st-popover-motion,
+html[data-reduced-motion="on"] .st-active-pulse,
+html[data-reduced-motion="on"] .st-status-pulse,
+html[data-reduced-motion="on"] .st-text-shimmer,
+html[data-reduced-motion="on"] .st-spin,
+html[data-reduced-motion="on"] .st-shimmer::after,
+html[data-reduced-motion="on"] .st-stagger > * {
+  animation: none;
+  transition: none;
+}
+
+html[data-reduced-motion="on"] .st-expand-grid,
+html[data-reduced-motion="on"] .st-pressable {
+  transition: none;
+}
+
+html[data-low-power="on"] .st-active-pulse,
+html[data-low-power="on"] .st-status-pulse {
+  animation-play-state: paused;
+}
+
+html[data-reduced-motion="on"] .st-pressable:hover,
+html[data-reduced-motion="on"] .st-pressable:active {
+  transform: translateY(var(--st-motion-distance-none))
+    scale(var(--st-motion-scale-active));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .st-shimmer::after {
+    opacity: var(--st-motion-opacity-hidden);
+  }
+}
+
+@keyframes st-fade {
+  from {
+    opacity: var(--st-motion-opacity-hidden);
+  }
+
+  to {
+    opacity: var(--st-motion-opacity-visible);
+  }
+}
+
+@keyframes st-fade-rise {
+  from {
+    opacity: var(--st-motion-opacity-hidden);
+    transform: translateY(var(--st-motion-distance-sm));
+  }
+
+  to {
+    opacity: var(--st-motion-opacity-visible);
+    transform: translateY(var(--st-motion-distance-none));
+  }
+}
+
+@keyframes st-scale-fade {
+  from {
+    opacity: var(--st-motion-opacity-hidden);
+    transform: var(--st-motion-transform-base)
+      scale(var(--st-motion-scale-enter));
+  }
+
+  to {
+    opacity: var(--st-motion-opacity-visible);
+    transform: var(--st-motion-transform-base)
+      scale(var(--st-motion-scale-active));
+  }
+}
+
+@keyframes st-grow-in {
+  from {
+    opacity: var(--st-motion-opacity-hidden);
+    transform: translate(
+        var(--st-motion-enter-x, var(--st-motion-distance-none)),
+        var(--st-motion-enter-y, var(--st-motion-distance-sm))
+      )
+      scale(var(--st-motion-scale-enter));
+  }
+
+  to {
+    opacity: var(--st-motion-opacity-visible);
+    transform: translate(
+        var(--st-motion-distance-none),
+        var(--st-motion-distance-none)
+      )
+      scale(var(--st-motion-scale-active));
+  }
+}
+
+@keyframes st-soft-pulse {
+  from {
+    opacity: var(--st-motion-opacity-visible);
+  }
+
+  to {
+    opacity: var(--st-motion-opacity-muted);
+  }
+}
+
+@keyframes st-text-shimmer {
+  from {
+    background-position: var(--st-motion-gradient-end)
+      var(--st-motion-gradient-start);
+  }
+
+  to {
+    background-position: var(--st-motion-gradient-start)
+      var(--st-motion-gradient-start);
+  }
+}
+
+@keyframes st-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes st-shimmer {
+  from {
+    opacity: var(--st-motion-opacity-hidden);
+    transform: translateX(var(--st-motion-shimmer-start));
+  }
+
+  to {
+    opacity: var(--st-motion-opacity-soft);
+    transform: translateX(var(--st-motion-shimmer-end));
+  }
+}

@@ -1,4 +1,4 @@
-name: Refact Agent GUI CI build (Node.js)
+name: Sittella Agent GUI CI build (Node.js)
 
 on:
   workflow_call:
@@ -23,11 +23,11 @@ concurrency:
 defaults:
   run:
     shell: bash
-    working-directory: refact-agent/gui
+    working-directory: sittella-agent/gui
 
 env:
   NODE_OPTIONS: --max-old-space-size=8192
-  REFACT_BUILD_VERSION: ${{ inputs.build_version }}
+  SITTELLA_BUILD_VERSION: ${{ inputs.build_version }}
 
 jobs:
   build:
@@ -44,7 +44,7 @@ jobs:
           NODE_VERSION: ${{ inputs.node_version }}
         run: |
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ && "$NODE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          [[ "$REFACT_BUILD_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+          [[ "$SITTELLA_BUILD_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
 
       - name: Use Node.js
@@ -52,7 +52,7 @@ jobs:
         with:
           node-version: ${{ inputs.node_version }}
           cache: "npm"
-          cache-dependency-path: refact-agent/gui/package-lock.json
+          cache-dependency-path: sittella-agent/gui/package-lock.json
 
       - name: Install native canvas build dependencies
         working-directory: .
@@ -74,7 +74,7 @@ jobs:
           set -euo pipefail
           npm pack
           shopt -s nullglob
-          packages=(refact-chat-js-*.tgz)
+          packages=(sittella-chat-js-*.tgz)
           [[ ${#packages[@]} -eq 1 ]] || { echo "expected exactly one packed GUI tarball" >&2; exit 1; }
           tar -xzOf "${packages[0]}" package/package.json | node -e 'JSON.parse(require("fs").readFileSync(0))'
           echo "package=${packages[0]}" >> "$GITHUB_OUTPUT"
@@ -85,5 +85,5 @@ jobs:
         with:
           name: lts-${{ steps.pack.outputs.package }}
           if-no-files-found: error
-          path: refact-agent/gui/${{ steps.pack.outputs.package }}
+          path: sittella-agent/gui/${{ steps.pack.outputs.package }}
           compression-level: 0

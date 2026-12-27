@@ -1,0 +1,29 @@
+.ghost {
+  position: fixed;
+  z-index: var(--st-z-modal);
+  max-width: var(--st-nav-w);
+  padding: var(--st-space-1) var(--st-space-3);
+  overflow: hidden;
+  color: var(--st-color-fg);
+  background: var(--st-surface-2);
+  border: var(--st-hairline) solid var(--st-color-accent);
+  border-radius: var(--st-radius-pill);
+  box-shadow: var(--st-elev-overlay);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transform: translate(var(--st-space-3), var(--st-space-3));
+}
+
+/* While a pointer drag is in flight, neutralise iframe surfaces so they cannot
+ * swallow the pointer stream, and signal the grab globally. */
+:global(body[data-st-dragging]) {
+  cursor: grabbing;
+  user-select: none;
+}
+
+:global(body[data-st-dragging] iframe) {
+  pointer-events: none;
+}

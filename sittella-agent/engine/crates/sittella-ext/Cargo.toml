@@ -1,0 +1,23 @@
+[package]
+name = "sittella-ext"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-core = { path = "../sittella-core" }
+sittella-ext-common = { path = "../sittella-ext-common" }
+sittella-skills = { path = "../sittella-skills" }
+serde.workspace = true
+serde_yaml.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+sha2.workspace = true
+chrono.workspace = true
+walkdir.workspace = true
+dunce.workspace = true
+tracing.workspace = true
+hex.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

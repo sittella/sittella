@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sittella daemon projects</title>
+    <link rel="icon" href="/favicon.ico" />
+    <style>
+      :root {
+        color-scheme: dark light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #101114;
+        color: #f5f6f8;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top left, #283044 0, #101114 34rem);
+      }
+      main {
+        width: min(1120px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 32px 0 48px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-end;
+        margin-bottom: 24px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: clamp(28px, 5vw, 46px);
+        line-height: 1;
+      }
+      .muted {
+        color: #aeb4c1;
+      }
+      .status {
+        text-align: right;
+        font-size: 14px;
+      }
+      .panel {
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 18px;
+        background: rgba(18, 20, 26, 0.78);
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+        overflow: hidden;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 13px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        text-align: left;
+        vertical-align: middle;
+        font-size: 14px;
+      }
+      th {
+        color: #cbd0da;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      .project {
+        display: grid;
+        gap: 4px;
+      }
+      .project strong {
+        font-size: 15px;
+      }
+      .root {
+        max-width: 420px;
+        overflow-wrap: anywhere;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+      }
+      .dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        margin-right: 8px;
+        background: #8a92a3;
+      }
+      .dot-ready {
+        background: #57d681;
+      }
+      .dot-starting,
+      .dot-stopping {
+        background: #f2c94c;
+      }
+      .dot-crashed,
+      .dot-failed {
+        background: #ff6b6b;
+      }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: #7c8cff;
+        color: #fff;
+        text-decoration: none;
+        font-weight: 650;
+        border: 0;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .button.ghost {
+        background: rgba(255, 255, 255, 0.08);
+        color: #e7e9ee;
+      }
+      .button.ghost:hover {
+        background: rgba(255, 255, 255, 0.16);
+      }
+      .row-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .empty {
+        padding: 28px 16px;
+        text-align: center;
+      }
+      .section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 28px 0 12px;
+      }
+      .section-title h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .log-path {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        color: #aeb4c1;
+        overflow-wrap: anywhere;
+        margin: 0 0 10px;
+      }
+      .log-output {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: #0b0c0f;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 12px 14px;
+        height: 320px;
+        overflow: auto;
+        margin: 0;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(6, 7, 10, 0.66);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        z-index: 30;
+      }
+      .overlay[hidden] {
+        display: none;
+      }
+      .modal {
+        width: min(860px, 100%);
+        max-height: calc(100dvh - 48px);
+        display: flex;
+        flex-direction: column;
+        padding: 20px 22px 22px;
+      }
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .modal-head h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .field label {
+        font-size: 13px;
+        color: #cbd0da;
+      }
+      .field input[type="text"],
+      .field input[type="password"] {
+        background: #0b0c0f;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        color: #f5f6f8;
+        padding: 9px 11px;
+        font-size: 14px;
+      }
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        font-size: 14px;
+      }
+      .hint {
+        font-size: 12px;
+        color: #aeb4c1;
+        margin: -4px 0 14px;
+      }
+      .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 6px;
+      }
+      @media (max-width: 760px) {
+        header {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .status {
+          text-align: left;
+        }
+        table,
+        thead,
+        tbody,
+        tr,
+        th,
+        td {
+          display: block;
+        }
+        thead {
+          display: none;
+        }
+        tr {
+          border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        td {
+          border-bottom: 0;
+          padding: 9px 16px;
+        }
+        td::before {
+          content: attr(data-label);
+          display: block;
+          color: #aeb4c1;
+          font-size: 11px;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          margin-bottom: 3px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Sittella projects</h1>
+          <div class="muted">Open a daemon-managed workspace or watch worker status.</div>
+        </div>
+        <div class="status">
+          <div id="daemon-meta">__SITTELLA_DAEMON_PICKER_META__</div>
+          <div id="refresh-state" class="muted">Refreshing every 5s</div>
+          <div style="margin-top: 8px">
+            <button class="button ghost" type="button" id="open-settings">Settings</button>
+          </div>
+        </div>
+      </header>
+      <section class="panel" aria-label="Projects">
+        <table>
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Worker</th>
+              <th>LSP clients</th>
+              <th>Cron next fire</th>
+              <th>Last active</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="projects-body">__SITTELLA_DAEMON_PICKER_ROWS__</tbody>
+        </table>
+      </section>
+
+      <div class="section-title">
+        <h2>Daemon logs</h2>
+        <div class="toolbar">
+          <button class="button ghost" type="button" id="daemon-log-toggle">Pause</button>
+        </div>
+      </div>
+      <section class="panel" aria-label="Daemon logs" style="padding: 16px">
+        <p class="log-path" id="daemon-log-path"></p>
+        <pre class="log-output" id="daemon-log-output"></pre>
+      </section>
+    </main>
+
+    <div class="overlay" id="log-modal" hidden>
+      <section class="panel modal" role="dialog" aria-modal="true" aria-label="Worker logs">
+        <div class="modal-head">
+          <h2 id="log-modal-title">Logs</h2>
+          <button class="button ghost" type="button" id="log-modal-close">Close</button>
+        </div>
+        <p class="log-path" id="log-modal-path"></p>
+        <pre class="log-output" id="log-modal-output"></pre>
+      </section>
+    </div>
+
+    <div class="overlay" id="settings-modal" hidden>
+      <section class="panel modal" role="dialog" aria-modal="true" aria-label="Daemon settings">
+        <div class="modal-head">
+          <h2>Daemon settings</h2>
+          <button class="button ghost" type="button" id="settings-close">Close</button>
+        </div>
+        <div class="toggle">
+          <input type="checkbox" id="set-lan" />
+          <label for="set-lan">Allow access from other devices (bind 0.0.0.0)</label>
+        </div>
+        <div class="toggle">
+          <input type="checkbox" id="set-mdns" />
+          <label for="set-mdns">Advertise on the local network (mDNS / .local)</label>
+        </div>
+        <div class="toggle">
+          <input type="checkbox" id="set-auth" />
+          <label for="set-auth">Require username &amp; password for remote access</label>
+        </div>
+        <p class="hint">
+          Connections from this machine (127.0.0.1) never need a password. LAN access
+          requires authentication with a username and password.
+        </p>
+        <div class="field">
+          <label for="set-username">Username</label>
+          <input type="text" id="set-username" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="set-password">Password</label>
+          <input type="password" id="set-password" autocomplete="new-password" />
+        </div>
+        <p class="hint" id="settings-mdns-url"></p>
+        <div class="form-actions">
+          <button class="button" type="button" id="settings-save">Save &amp; restart</button>
+          <span class="muted" id="settings-status"></span>
+        </div>
+      </section>
+    </div>
+    <script>
+      const initialData = __SITTELLA_DAEMON_PICKER_DATA__;
+      const state = { data: initialData };
+      let logRequest = null;
+      let daemonLogsPaused = false;
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (ch) {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          }[ch];
+        });
+      }
+
+      function stateClass(value) {
+        return String(value || "stopped").replace(/[^a-z0-9_-]/gi, "-").toLowerCase();
+      }
+
+      function formatTime(ms) {
+        if (!ms) return "—";
+        const date = new Date(Number(ms));
+        if (Number.isNaN(date.getTime())) return "—";
+        return date.toLocaleString();
+      }
+
+      function formatUptime(seconds) {
+        const value = Number(seconds || 0);
+        if (value < 60) return `${value}s`;
+        if (value < 3600) return `${Math.floor(value / 60)}m ${value % 60}s`;
+        return `${Math.floor(value / 3600)}h ${Math.floor((value % 3600) / 60)}m`;
+      }
+
+      function openLogs(projectId, label, logPath) {
+        closeLogs();
+        const request = logRequest = new AbortController();
+        document.getElementById("log-modal").hidden = false;
+        document.getElementById("log-modal-title").textContent = `Logs · ${label}`;
+        document.getElementById("log-modal-path").textContent = logPath || "";
+        const out = document.getElementById("log-modal-output");
+        out.textContent = "Loading…";
+        fetch(`/daemon/v1/logs?project_id=${encodeURIComponent(projectId)}&tail=300`, {signal: request.signal})
+          .then(response => { if (!response.ok) throw new Error(`Log download failed (${response.status})`); return response.text(); })
+          .then(text => { if (logRequest === request) out.textContent = text; })
+          .catch(error => { if (logRequest === request) out.textContent = error.message; });
+      }
+
+      function closeLogs() {
+        if (logRequest) logRequest.abort();
+        logRequest = null;
+        document.getElementById("log-modal").hidden = true;
+      }
+
+      function renderDaemonLogs() {
+        if (daemonLogsPaused || !Array.isArray(busValues["daemon.logs"]?.lines)) return;
+        const out = document.getElementById("daemon-log-output");
+        const atBottom = out.scrollHeight - out.scrollTop - out.clientHeight < 48;
+        out.textContent = busValues["daemon.logs"].lines.join("\n");
+        if (atBottom) out.scrollTop = out.scrollHeight;
+      }
+
+      function render(data) {
+        const daemon = data.daemon || {};
+        document.getElementById("daemon-meta").textContent = `v${daemon.version || "unknown"} · port ${daemon.port || "—"} · uptime ${formatUptime(daemon.uptime_secs)}`;
+        if (daemon.log_path) {
+          document.getElementById("daemon-log-path").textContent = daemon.log_path;
+        }
+        const projects = Array.isArray(data.projects) ? data.projects : [];
+        const body = document.getElementById("projects-body");
+        if (projects.length === 0) {
+          body.innerHTML = '<tr><td class="empty" colspan="6">No projects registered yet. Run <code>sittella projects open .</code> from a workspace.</td></tr>';
+          return;
+        }
+        body.innerHTML = projects.map(function (project) {
+          const workerState = project.worker_state || "stopped";
+          const id = encodeURIComponent(project.id || "");
+          const label = escapeHtml(project.slug || project.id);
+          const logPath = escapeHtml(project.log_path || "");
+          return `<tr>
+            <td data-label="Project"><div class="project"><strong>${escapeHtml(project.slug || project.id)}</strong><span class="root muted">${escapeHtml(project.root)}</span></div></td>
+            <td data-label="Worker"><span class="dot dot-${stateClass(workerState)}"></span>${escapeHtml(workerState)}</td>
+            <td data-label="LSP clients">${Number(project.lsp_clients || 0)}</td>
+            <td data-label="Cron next fire">${formatTime(project.cron_next_fire_ms)}</td>
+            <td data-label="Last active">${formatTime(project.last_active_ms)}</td>
+            <td data-label="Action"><div class="row-actions"><a class="button" href="/p/${id}/">Open GUI</a><button class="button ghost" type="button" data-logs="${escapeHtml(project.id || "")}" data-log-label="${label}" data-log-path="${logPath}">Logs</button></div></td>
+          </tr>`;
+        }).join("");
+      }
+
+      function mergeData(status, workers, previous) {
+        const rows = (workers || []).map(function (worker) {
+          return {
+            id: worker.project_id,
+            slug: worker.slug,
+            root: worker.root || "",
+            worker_state: worker.state || "stopped",
+            lsp_clients: Number(worker.lsp_clients || 0),
+            busy_chats: Number(worker.busy_chats || 0),
+            exec_running: Number(worker.exec_running || 0),
+            cron_next_fire_ms: worker.cron_next_fire_ms || null,
+            last_active_ms: worker.last_active_ms || 0,
+            log_path: worker.log_path || "",
+          };
+        });
+        return {
+          daemon: {
+            version: status.version,
+            port: status.port,
+            uptime_secs: status.uptime_secs,
+            started_at_ms: status.started_at_ms,
+            log_path: (previous.daemon && previous.daemon.log_path) || "",
+          },
+          projects: rows,
+        };
+      }
+
+      const busValues = Object.create(null);
+      const busTopics = ["daemon.identity", "daemon.projects", "daemon.workers", "daemon.logs", "daemon.settings"];
+      const daemonScope = {kind: "daemon"};
+      let disposed = false;
+      let busController;
+
+      function applyBusValue(topic, payload) {
+        busValues[topic] = payload;
+        if (topic === "daemon.logs") renderDaemonLogs();
+        if (topic === "daemon.settings" && !document.getElementById("settings-modal").hidden) fillSettings(payload);
+        if (["daemon.identity", "daemon.projects", "daemon.workers"].includes(topic)) {
+          const identity = busValues["daemon.identity"] || state.data.daemon || {};
+          const workers = busValues["daemon.workers"];
+          if (workers) {
+            const uptime = identity.started_at_ms ? Math.max(0, Math.floor((Date.now() - identity.started_at_ms) / 1000)) : 0;
+            state.data = mergeData({...identity, uptime_secs: uptime}, workers, state.data);
+          }
+          render(state.data);
+        }
+        document.getElementById("refresh-state").textContent = "Live";
+      }
+
+      async function readBus(controller) {
+        const response = await fetch("/daemon/v1/event-bus", {signal: controller.signal, cache: "no-store", headers: {Accept: "text/event-stream"}});
+        if (response.status === 401 || response.status === 403) return false;
+        if (!response.ok || !response.body) throw new Error(`Event bus unavailable (${response.status})`);
+        let activeRevision = 0, expectedRevision = 0, connectionId;
+        const chunks = new Map();
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        try {
+          for (;;) {
+            const {value, done} = await reader.read();
+            if (done) return true;
+            buffer += decoder.decode(value, {stream: true});
+            let boundary;
+            while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+              const line = buffer.slice(0, boundary);
+              buffer = buffer.slice(boundary + 2);
+              if (!line.startsWith("data:")) continue;
+              if (line.length > 256 * 1024 + 6) throw new Error("Oversized event bus record");
+              const frame = JSON.parse(line.slice(5));
+              if (frame.v !== 1) throw new Error("Unsupported event bus protocol");
+              if (frame.topic === "_bus") {
+                if (frame.type === "hello") {
+                  connectionId = frame.payload.connection_id;
+                  const result = await fetch("/daemon/v1/event-bus/control", {
+                    signal: controller.signal, method: "POST", headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({connection_id: connectionId, request_id: 1, replace: busTopics.map(topic => ({topic, scope: daemonScope}))}),
+                  });
+                  if (result.status === 401 || result.status === 403) return false;
+                  if (!result.ok) throw new Error(`Subscription refused (${result.status})`);
+                  expectedRevision = (await result.json()).subscription_revision;
+                } else if (frame.type === "subscription_ack" && frame.payload.request_id === 1 && frame.payload.subscription_revision === expectedRevision) {
+                  activeRevision = expectedRevision;
+                } else if (frame.type === "closing") {
+                  return frame.payload.code !== "revoked" && frame.payload.code !== "unauthorized";
+                }
+                continue;
+              }
+              if (frame.scope?.kind !== "daemon" || !busTopics.includes(frame.topic) || !activeRevision || frame.subscription_revision !== activeRevision) continue;
+              const payload = frame.payload;
+              if (frame.type === "snapshot" || frame.type === "delta") applyBusValue(frame.topic, payload);
+              else if (frame.type === "gap" || frame.type === "unavailable") chunks.delete(frame.topic);
+              else if (frame.type === "snapshot_begin") {
+                if (payload.encoding !== "base64-json" || payload.byte_length > 64 * 1024 * 1024) throw new Error("Unsupported snapshot size");
+                chunks.set(frame.topic, {epoch: frame.epoch, seq: frame.seq, size: payload.byte_length, count: payload.chunk_count, index: 0, offset: 0, data: new Uint8Array(payload.byte_length)});
+              } else if (frame.type === "snapshot_chunk" || frame.type === "snapshot_end") {
+                const tx = chunks.get(frame.topic);
+                if (!tx || tx.epoch !== frame.epoch || tx.seq !== frame.seq) throw new Error("Invalid snapshot sequence");
+                if (frame.type === "snapshot_end") {
+                  if (tx.count !== payload.chunk_count || tx.index !== tx.count || tx.offset !== tx.size) throw new Error("Incomplete snapshot");
+                  chunks.delete(frame.topic);
+                  applyBusValue(frame.topic, JSON.parse(new TextDecoder("utf-8", {fatal: true}).decode(tx.data)));
+                } else {
+                  const bytes = atob(payload.data);
+                  if (payload.index !== tx.index || tx.offset + bytes.length > tx.size) throw new Error("Invalid snapshot chunk");
+                  for (let i = 0; i < bytes.length; i++) tx.data[tx.offset++] = bytes.charCodeAt(i);
+                  tx.index++;
+                }
+              }
+            }
+            if (buffer.length > 256 * 1024 + 6) throw new Error("Oversized event bus frame");
+          }
+        } finally {
+          await reader.cancel().catch(() => {});
+        }
+      }
+
+      async function connectBus() {
+        const label = document.getElementById("refresh-state");
+        let attempts = 0;
+        while (!disposed) {
+          busController = new AbortController();
+          try {
+            if (!await readBus(busController)) { label.textContent = "Authentication required"; return; }
+            label.textContent = "Disconnected";
+          } catch (error) {
+            if (disposed) return;
+            label.textContent = error.message;
+          }
+          await new Promise(resolve => setTimeout(resolve, Math.min(15000, 500 * 2 ** Math.min(attempts++, 5)) * (0.8 + Math.random() * 0.4)));
+        }
+      }
+
+      function openSettings() {
+        document.getElementById("settings-modal").hidden = false;
+        document.getElementById("settings-status").textContent = "Loading…";
+        if (busValues["daemon.settings"]) fillSettings(busValues["daemon.settings"]);
+      }
+
+      function fillSettings(settings) {
+        document.getElementById("set-lan").checked = !!settings.lan_enabled;
+        document.getElementById("set-mdns").checked = !!settings.mdns_enabled;
+        document.getElementById("set-auth").checked = !!settings.auth_enabled;
+        document.getElementById("set-username").value = settings.username || "";
+        const password = document.getElementById("set-password");
+        password.value = "";
+        password.placeholder = settings.has_password ? "•••••••• (unchanged)" : "Set a password";
+        const mdns = (settings.urls && (settings.urls.https || settings.urls.mdns)) || "";
+        document.getElementById("settings-mdns-url").textContent = settings.lan_enabled && mdns ? `Reachable at ${mdns}` : "";
+        document.getElementById("settings-status").textContent = "";
+      }
+
+      function closeSettings() {
+        document.getElementById("settings-modal").hidden = true;
+      }
+
+      async function saveSettings() {
+        const status = document.getElementById("settings-status");
+        const body = {
+          lan_enabled: document.getElementById("set-lan").checked,
+          mdns_enabled: document.getElementById("set-mdns").checked,
+          auth_enabled: document.getElementById("set-auth").checked,
+          username: document.getElementById("set-username").value,
+          password: document.getElementById("set-password").value,
+        };
+        status.textContent = "Saving…";
+        try {
+          const response = await fetch("/daemon/v1/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          const data = await response.json().catch(function () { return {}; });
+          if (!response.ok) throw new Error(data.error || "save failed");
+          status.textContent = "Saved. The daemon is restarting to apply the changes…";
+        } catch (error) {
+          status.textContent = `Error: ${error.message || error}`;
+        }
+      }
+
+      document.getElementById("projects-body").addEventListener("click", function (event) {
+        const button = event.target.closest("[data-logs]");
+        if (!button) return;
+        openLogs(
+          button.getAttribute("data-logs"),
+          button.getAttribute("data-log-label"),
+          button.getAttribute("data-log-path"),
+        );
+      });
+      document.getElementById("log-modal-close").addEventListener("click", closeLogs);
+      document.getElementById("log-modal").addEventListener("click", function (event) {
+        if (event.target === this) closeLogs();
+      });
+      document.getElementById("open-settings").addEventListener("click", openSettings);
+      document.getElementById("settings-close").addEventListener("click", closeSettings);
+      document.getElementById("settings-modal").addEventListener("click", function (event) {
+        if (event.target === this) closeSettings();
+      });
+      document.getElementById("settings-save").addEventListener("click", saveSettings);
+      document.getElementById("set-lan").addEventListener("change", function () {
+        if (this.checked) {
+          document.getElementById("set-auth").checked = true;
+        }
+      });
+      document.getElementById("daemon-log-toggle").addEventListener("click", function () {
+        daemonLogsPaused = !daemonLogsPaused;
+        this.textContent = daemonLogsPaused ? "Resume" : "Pause";
+        renderDaemonLogs();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          closeLogs();
+          closeSettings();
+        }
+      });
+
+      render(initialData);
+      window.addEventListener("pagehide", () => { disposed = true; busController?.abort(); });
+      connectBus();
+    </script>
+  </body>
+</html>

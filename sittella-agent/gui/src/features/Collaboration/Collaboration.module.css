@@ -1,0 +1,220 @@
+/* Collaboration surfaces shared with the transcript and chat shell. */
+
+.side {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  width: clamp(18rem, 38%, 30rem);
+  min-width: 0;
+  min-height: 0;
+  border-inline-start: var(--st-hairline) solid var(--st-border);
+  background: var(--st-surface-glass);
+}
+
+/* Covers the transcript: the overlay tone is laid over the solid app
+   background, so no host or theme shows the transcript through it. */
+.takeover {
+  position: absolute;
+  z-index: var(--st-z-overlay);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background-color: var(--st-bg);
+  background-image: linear-gradient(
+    var(--st-surface-overlay),
+    var(--st-surface-overlay)
+  );
+  inset: 0;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .side {
+    background: var(--st-surface-1);
+  }
+}
+
+.pending {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--st-space-3);
+  padding: var(--st-space-2);
+  overflow: auto;
+}
+
+.teamEntry {
+  gap: var(--st-space-1);
+}
+
+.teamLabel {
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+}
+
+/* Visible summary row under a committed message; empty rows take no room. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--st-space-1);
+  min-width: 0;
+  padding-block: var(--st-space-2xs);
+}
+
+.bar[data-align="end"] {
+  justify-content: flex-end;
+}
+
+.bar:empty {
+  padding: 0;
+}
+
+.threadChip,
+.reactionChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-1);
+  height: var(--st-control-h-sm);
+  padding: 0 var(--st-space-xs);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+  transition: background var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.threadChip:hover,
+.reactionChip:hover {
+  background: var(--st-surface-1);
+}
+
+.threadChip:focus-visible,
+.reactionChip:focus-visible,
+.pickerEmoji:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: var(--st-focus-ring-offset);
+}
+
+.reactionChip[aria-pressed="true"] {
+  border-color: var(--st-selected-border);
+  background: var(--st-color-accent-soft);
+}
+
+.avatars {
+  display: inline-flex;
+  gap: var(--st-space-2xs);
+}
+
+.working {
+  font-size: var(--st-text-1);
+}
+
+.unreadDot {
+  width: var(--st-space-xs);
+  height: var(--st-space-xs);
+  border-radius: var(--st-radius-pill);
+  background: var(--st-color-accent);
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-2xs);
+}
+
+.pickerEmoji {
+  width: var(--st-control-h-icon-sm);
+  height: var(--st-control-h-icon-sm);
+  padding: 0;
+  border: var(--st-hairline) solid transparent;
+  border-radius: var(--st-radius-chip);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--st-text-3);
+  line-height: var(--st-line-3);
+}
+
+.pickerEmoji:hover {
+  background: var(--st-surface-1);
+}
+
+.pickerEmoji[aria-pressed="true"] {
+  border-color: var(--st-selected-border);
+  background: var(--st-color-accent-soft);
+}
+
+.inlineAlert,
+.alert {
+  color: var(--st-color-danger);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+}
+
+.muted {
+  color: var(--st-color-muted);
+}
+
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.preview {
+  display: grid;
+  margin: var(--st-space-3) 0;
+  gap: var(--st-space-1) var(--st-space-3);
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.preview dt {
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+}
+
+.preview dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.previewActor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-1);
+}
+
+.previewQuestion {
+  max-height: 12rem;
+  overflow: auto;
+}
+
+.mentionNotice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--st-space-1) var(--st-space-2);
+  padding: var(--st-space-1) var(--st-space-3);
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+}
+
+.notice {
+  overflow: hidden;
+  max-width: 16rem;
+  color: var(--st-color-danger);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

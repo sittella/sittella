@@ -1,0 +1,127 @@
+.row {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-row-gap, var(--st-space-1));
+  padding: var(--st-row-pad, var(--st-space-2));
+  border: var(--st-hairline) solid transparent;
+  border-radius: var(--st-radius-card);
+  color: var(--st-color-fg);
+  font-family: var(--st-font-ui);
+  text-align: start;
+}
+
+button.row,
+a.row {
+  appearance: none;
+  font: inherit;
+}
+
+a.row {
+  text-decoration: none;
+}
+
+.plain {
+  background: transparent;
+}
+
+.glass {
+  border-color: var(--st-border);
+  background: var(--st-surface-glass);
+  box-shadow: var(--st-elev-panel);
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+.selected {
+  border-color: var(--st-color-accent);
+  background: var(--st-color-accent-soft);
+}
+
+.interactive {
+  cursor: pointer;
+}
+
+.interactive:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: 2px;
+}
+
+.leading,
+.trailing,
+.meta {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  align-items: center;
+}
+
+.content {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--st-space-2xs);
+}
+
+.title,
+.subtitle,
+.meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  color: var(--st-color-fg);
+  font-size: var(--st-text-3);
+  font-weight: var(--st-weight-semibold);
+  line-height: 1.25;
+}
+
+.subtitle,
+.meta {
+  color: var(--st-color-muted);
+  font-size: var(--st-text-2);
+  line-height: 1.25;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row {
+    transition:
+      border-color var(--st-dur-fast) var(--st-ease-standard),
+      background var(--st-dur-fast) var(--st-ease-standard),
+      box-shadow var(--st-dur-fast) var(--st-ease-standard);
+  }
+}
+
+@media (hover: hover) {
+  .plain.interactive:hover {
+    background: var(--st-surface-1);
+  }
+
+  .glass.interactive:hover {
+    background: var(--st-surface-glass);
+    border-color: var(--st-border-strong);
+  }
+
+  .selected.interactive:hover {
+    background: var(--st-color-accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    backdrop-filter: none;
+  }
+}
+
+:global(.radix-themes[data-host="jetbrains"]) .glass {
+  backdrop-filter: none;
+}

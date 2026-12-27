@@ -1,0 +1,136 @@
+.page {
+  display: grid;
+  width: 100%;
+  min-height: 100%;
+  min-width: 0;
+  align-content: start;
+  justify-items: start;
+}
+
+.headerActions {
+  display: inline-flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--st-space-2);
+}
+
+.actions {
+  display: inline-flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--st-space-2);
+}
+
+.notice {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--st-space-2);
+  padding: var(--st-space-3) 0;
+  color: var(--st-color-muted);
+  border-top: var(--st-hairline) solid var(--st-border);
+  border-bottom: var(--st-hairline) solid var(--st-border);
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.noticeDanger {
+  color: var(--st-color-danger);
+  border-color: var(--st-color-danger);
+}
+
+.noticeWarning {
+  color: var(--st-color-warning);
+  border-color: var(--st-color-warning);
+}
+
+.noticeAccent {
+  color: var(--st-color-accent);
+  border-color: var(--st-border-strong);
+}
+
+.content {
+  display: grid;
+  min-width: 0;
+  animation-delay: var(--st-stagger, 0ms);
+}
+
+.selectorWrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.reasoningLabel {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-1);
+}
+
+.valueControl {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: flex-end;
+  gap: var(--st-space-2);
+}
+
+.valueControl > *:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.segmented {
+  width: min(100%, 360px);
+}
+
+.roleTabs {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+}
+
+.roleTabsList {
+  width: 100%;
+}
+
+.roleTabsList [data-state="active"] {
+  background: var(--st-color-accent-soft);
+}
+
+.roleTabLabel {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--st-space-1);
+}
+
+.roleTabLabel > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.roleTabContent {
+  min-width: 0;
+  padding-top: 0;
+}
+
+@media (width <= 640px) {
+  .headerActions,
+  .actions {
+    width: 100%;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  .headerActions > *,
+  .actions > * {
+    flex: 1 1 auto;
+  }
+}

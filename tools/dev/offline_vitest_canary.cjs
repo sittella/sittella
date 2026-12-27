@@ -7,10 +7,10 @@ const { spawn } = require("node:child_process");
 async function main() {
   assert.equal(
     fs.readlinkSync("/proc/self/ns/net"),
-    process.env.REFACT_OFFLINE_NETNS,
+    process.env.SITTELLA_OFFLINE_NETNS,
   );
-  const gui = path.resolve(__dirname, "../../refact-agent/gui");
-  const directory = path.join(gui, ".refact/offline-qualification");
+  const gui = path.resolve(__dirname, "../../sittella-agent/gui");
+  const directory = path.join(gui, ".sittella/offline-qualification");
   fs.mkdirSync(directory, { recursive: true });
   const result = path.join(directory, "vitest-result.json");
   if (fs.existsSync(result)) fs.unlinkSync(result);
@@ -46,19 +46,19 @@ async function main() {
     `import { expect, it } from "vitest";
 import { readlinkSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
-const state = globalThis as typeof globalThis & { __REFACT_OFFLINE_NETWORK__?: boolean; __REFACT_OFFLINE_VIOLATIONS__?: number };
-if (!state.__REFACT_OFFLINE_NETWORK__) throw new Error("Missing pre-import guard");
-if (readlinkSync("/proc/self/ns/net") !== process.env.REFACT_OFFLINE_NETNS) throw new Error("Wrong worker namespace");
+const state = globalThis as typeof globalThis & { __SITTELLA_OFFLINE_NETWORK__?: boolean; __SITTELLA_OFFLINE_VIOLATIONS__?: number };
+if (!state.__SITTELLA_OFFLINE_NETWORK__) throw new Error("Missing pre-import guard");
+if (readlinkSync("/proc/self/ns/net") !== process.env.SITTELLA_OFFLINE_NETNS) throw new Error("Wrong worker namespace");
 let moduleBlocked = false;
 try { await fetch("http://127.0.0.1:${port}/module-evaluation"); } catch { moduleBlocked = true; }
-if (!moduleBlocked || !(state.__REFACT_OFFLINE_VIOLATIONS__! > 0)) throw new Error("Module evaluation was not blocked");
+if (!moduleBlocked || !(state.__SITTELLA_OFFLINE_VIOLATIONS__! > 0)) throw new Error("Module evaluation was not blocked");
 it("requires transport denial before module evaluation and in the actual configured fork", () => {
-  const before = state.__REFACT_OFFLINE_VIOLATIONS__!;
+  const before = state.__SITTELLA_OFFLINE_VIOLATIONS__!;
   expect(() => connect({host:"127.0.0.1",port:${port}})).toThrow("Offline verification blocked");
-  expect(state.__REFACT_OFFLINE_VIOLATIONS__).toBe(before + 1);
+  expect(state.__SITTELLA_OFFLINE_VIOLATIONS__).toBe(before + 1);
   writeFileSync(${JSON.stringify(
     result,
-  )}, JSON.stringify({namespace:process.env.REFACT_OFFLINE_NETNS,moduleBlocked,denials:state.__REFACT_OFFLINE_VIOLATIONS__,execArgv:process.execArgv}));
+  )}, JSON.stringify({namespace:process.env.SITTELLA_OFFLINE_NETNS,moduleBlocked,denials:state.__SITTELLA_OFFLINE_VIOLATIONS__,execArgv:process.execArgv}));
 });
 `,
   );
@@ -67,7 +67,7 @@ it("requires transport denial before module evaluation and in the actual configu
     [
       path.join(gui, "node_modules/vitest/vitest.mjs"),
       "run",
-      ".refact/offline-qualification/transport.test.ts",
+      ".sittella/offline-qualification/transport.test.ts",
     ],
     {
       cwd: gui,

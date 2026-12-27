@@ -1,0 +1,19 @@
+[package]
+name = "sittella-integrations"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-core = { path = "../sittella-core" }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+chrono.workspace = true
+home.workspace = true
+libc.workspace = true
+strip-ansi-escapes.workspace = true
+which.workspace = true
+indexmap.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

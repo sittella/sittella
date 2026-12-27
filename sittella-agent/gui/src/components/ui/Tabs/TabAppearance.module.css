@@ -1,0 +1,175 @@
+.strip {
+  box-sizing: border-box;
+  height: var(--st-control-h);
+  min-height: var(--st-control-h);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.item {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--st-control-h);
+  min-height: var(--st-control-h);
+  padding: 0 var(--st-space-2);
+  border: var(--st-hairline) solid transparent;
+  border-radius: var(--st-radius-ctl) var(--st-radius-ctl) 0 0;
+  background: transparent;
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line-2)
+    var(--st-font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.item::after {
+  position: absolute;
+  inset: var(--st-space-2) 0 var(--st-space-2) auto;
+  width: var(--st-hairline);
+  background: var(--st-border);
+  pointer-events: none;
+  content: "";
+}
+
+.item:last-child::after,
+.item:hover::after,
+.item:focus-within::after,
+.active::after,
+.item[data-state="active"]::after,
+.item[aria-selected="true"]::after,
+.item:has(
+    + :is(.active, [data-state="active"], [aria-selected="true"])
+  )::after {
+  opacity: var(--st-motion-opacity-hidden);
+}
+
+.item:disabled,
+.item[data-disabled] {
+  color: var(--st-color-faint);
+  cursor: not-allowed;
+}
+
+.item:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: calc(-1 * var(--st-focus-ring-w));
+}
+
+.item:hover:not(:disabled, [data-disabled]) {
+  background: transparent;
+  color: var(--st-color-fg);
+}
+
+.item:global(.st-pressable):is(:hover, :active) {
+  transform: none;
+}
+
+.active,
+.item[data-state="active"],
+.item[aria-selected="true"],
+.active:hover:not(:disabled, [data-disabled]),
+.item:is([data-state="active"], [aria-selected="true"]):hover:not(
+    :disabled,
+    [data-disabled]
+  ) {
+  background: transparent;
+  border-color: var(--st-border-strong);
+  color: var(--st-color-fg);
+  box-shadow: none;
+}
+
+.action {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--st-control-h);
+  padding: 0 var(--st-space-2);
+  border: 0;
+  border-radius: var(--st-radius-chip);
+  background: transparent;
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line-2)
+    var(--st-font-ui);
+  cursor: pointer;
+}
+
+.action:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: calc(-1 * var(--st-focus-ring-w));
+}
+
+.action:hover:not(:disabled) {
+  background: var(--st-surface-3);
+  color: var(--st-color-fg);
+}
+
+.close {
+  position: relative;
+  width: var(--st-control-h-icon-sm);
+  min-width: var(--st-control-h-icon-sm);
+  padding: 0;
+  border-radius: var(--st-radius-pill);
+  opacity: var(--st-motion-opacity-hidden);
+}
+
+.close::before {
+  position: absolute;
+  inset: var(--st-space-1);
+  border-radius: var(--st-radius-pill);
+  background: transparent;
+  content: "";
+}
+
+.close > svg {
+  position: relative;
+}
+
+.close:focus-visible {
+  opacity: var(--st-motion-opacity-visible);
+}
+
+.close:hover:not(:disabled) {
+  background: transparent;
+}
+
+.close:hover:not(:disabled)::before {
+  background: var(--st-surface-3);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .close {
+    opacity: var(--st-motion-opacity-visible);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .item,
+  .item:global(.st-pressable),
+  .action,
+  .close::before {
+    transition:
+      background-color var(--st-dur-fast) var(--st-ease-standard),
+      border-color var(--st-dur-fast) var(--st-ease-standard),
+      color var(--st-dur-fast) var(--st-ease-standard),
+      box-shadow var(--st-dur-fast) var(--st-ease-standard),
+      opacity var(--st-dur-fast) var(--st-ease-standard);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .item:global(.st-pressable),
+  .action,
+  .close,
+  .close::before {
+    transition: none;
+  }
+}
+
+:global(html[data-reduced-motion="on"]) :is(.item, .action, .close),
+:global(html[data-reduced-motion="on"]) .close.close::before {
+  transition: none;
+}

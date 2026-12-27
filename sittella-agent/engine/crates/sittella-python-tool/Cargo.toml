@@ -1,0 +1,73 @@
+[package]
+name = "sittella-python-tool"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "sittella_python_tool"
+path = "src/lib.rs"
+
+[features]
+bench = ["sittella-lsp/bench", "sittella-agents-rt/bench", "sittella-integrations-rt/bench", "sittella-features/bench", "sittella-buddy/bench", "sittella-server/bench"]
+perf-tests = ["sittella-lsp/perf-tests", "sittella-agents-rt/perf-tests", "sittella-integrations-rt/perf-tests", "sittella-features/perf-tests", "sittella-buddy/perf-tests", "sittella-server/perf-tests"]
+
+[dependencies]
+sittella-lsp = { path = "../..", default-features = false }
+sittella-agents-rt = { path = "../sittella-agents-rt", default-features = false }
+sittella-integrations-rt = { path = "../sittella-integrations-rt", default-features = false }
+sittella-features = { path = "../sittella-features", default-features = false }
+sittella-server = { path = "../sittella-server", default-features = false }
+sittella-buddy = { path = "../sittella-buddy", default-features = false }
+sittella-chat-api = { path = "../sittella-chat-api" }
+sittella-chat-history = { path = "../sittella-chat-history" }
+sittella-core = { path = "../sittella-core" }
+sittella-exec = { path = "../sittella-exec" }
+sittella-git = { path = "../sittella-git" }
+sittella-postprocessing = { path = "../sittella-postprocessing" }
+sittella-privacy = { path = "../sittella-privacy" }
+sittella-providers = { path = "../sittella-providers" }
+sittella-python-catalog = { path = "../sittella-python-catalog" }
+sittella-python-kernel = { path = "../sittella-python-kernel" }
+sittella-runtime-api = { path = "../sittella-runtime-api" }
+sittella-skills = { path = "../sittella-skills" }
+sittella-tool-api = { path = "../sittella-tool-api" }
+sittella-work-core = { path = "../sittella-work-core" }
+sittella-worktrees = { path = "../sittella-worktrees" }
+async-trait.workspace = true
+base64.workspace = true
+chrono.workspace = true
+dunce.workspace = true
+futures.workspace = true
+glob.workspace = true
+hex.workspace = true
+home.workspace = true
+hyper.workspace = true
+indexmap.workspace = true
+libc.workspace = true
+rand.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+sha2.workspace = true
+shell-words.workspace = true
+strsim = "0.11.1"
+tokio.workspace = true
+tokio-util = { version = "0.7.12", features = ["compat", "rt"] }
+tracing.workspace = true
+url.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+sittella-lsp = { path = "../..", default-features = false, features = ["test-support"] }
+sittella-agents-rt = { path = "../sittella-agents-rt", default-features = false, features = ["test-support"] }
+sittella-integrations-rt = { path = "../sittella-integrations-rt", default-features = false, features = ["test-support"] }
+sittella-llm = { path = "../sittella-llm" }
+# The builtin tools, which every catalog these tests build needs (`install_for_tests`).
+sittella-tools = { path = "../sittella-tools", default-features = false }
+axum.workspace = true
+git2.workspace = true
+monty-types.workspace = true
+serial_test = "3"
+tempfile.workspace = true
+zip.workspace = true

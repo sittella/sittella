@@ -1,0 +1,59 @@
+.statusGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--st-space-2);
+}
+
+.statusCard {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-1);
+  padding: var(--st-space-3);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+  background: var(--st-surface-1);
+}
+
+.statusHeading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--st-space-2);
+}
+
+.muted,
+.notice,
+.note,
+.error,
+.success {
+  margin: 0;
+  font-size: var(--st-text-2);
+  line-height: var(--st-line-2);
+}
+
+.muted,
+.note {
+  color: var(--st-color-muted);
+}
+
+.notice {
+  color: var(--st-color-warning);
+}
+
+.notice,
+.note,
+.error,
+.success {
+  padding: var(--st-space-2) var(--st-space-3);
+  border-radius: var(--st-radius-ctl);
+  background: var(--st-surface-1);
+}
+
+.error {
+  color: var(--st-color-danger);
+}
+
+.success {
+  color: var(--st-color-success);
+}

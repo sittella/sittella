@@ -13,7 +13,7 @@ def digest(data):
 def run(command, root, log):
     result = subprocess.run(
         command,
-        cwd=root / "refact-agent/engine",
+        cwd=root / "sittella-agent/engine",
         env=dict(os.environ, CARGO_TERM_COLOR="never", RUST_MIN_STACK="67108864"),
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -24,8 +24,8 @@ def run(command, root, log):
 
 
 def witness_cases(root):
-    store = root / "refact-agent/engine/crates/refact-browser/src/artifact_store.rs"
-    startup = root / "refact-agent/engine/vendor/headless_chrome/src/browser/process.rs"
+    store = root / "sittella-agent/engine/crates/sittella-browser/src/artifact_store.rs"
+    startup = root / "sittella-agent/engine/vendor/headless_chrome/src/browser/process.rs"
     return [
         (
             "owner_acl",
@@ -33,7 +33,7 @@ def witness_cases(root):
             "O:{sid_string}D:P(A;OICI;FA;;;{sid_string})",
             "O:{sid_string}D:P(A;OICI;FA;;;WD)",
             1,
-            "refact-browser",
+            "sittella-browser",
             "artifact_store::windows_platform::tests::windows_private_acl_is_protected_owner_only",
             "directory ACL not owner-only",
         ),
@@ -43,7 +43,7 @@ def witness_cases(root):
             "let readonly = reopen(&entry.file, GENERIC_READ, FILE_SHARE_READ)?;",
             "let readonly = reopen(&entry.file, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)?;",
             1,
-            "refact-browser",
+            "sittella-browser",
             "artifact_store::windows_platform::tests::windows_pinned_handles_prevent_substitution",
             "std::fs::remove_file(&artifact.path).is_err()",
         ),
@@ -53,7 +53,7 @@ def witness_cases(root):
             ".and_then(|_| publish_read_handle(entry));",
             ".and_then(|_| Ok(()));",
             1,
-            "refact-browser",
+            "sittella-browser",
             "artifact_store::windows_platform::tests::windows_pinned_handles_prevent_substitution",
             "published artifact must support read-only path consumers",
         ),
@@ -69,7 +69,7 @@ def witness_cases(root):
             '            }\n'
             '            if !entry.mime.starts_with("text/")',
             1,
-            "refact-browser",
+            "sittella-browser",
             "artifact_store::windows_platform::tests::windows_quota_lru_and_idle_ttl",
             "store.read_report(&blocked.id, 0, 16).is_err()",
         ),
@@ -79,7 +79,7 @@ def witness_cases(root):
             "if value.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT != 0 {",
             "if false {",
             1,
-            "refact-browser",
+            "sittella-browser",
             "artifact_store::windows_platform::tests::windows_existing_junction_root_is_rejected",
             "ArtifactStore::new(&junction).is_err()",
         ),
@@ -113,7 +113,7 @@ def main():
     expected = os.environ.get("BROWSER_QUALIFICATION_SHA")
     if not expected or revision != expected:
         raise RuntimeError("Qualification revision does not match the expected source")
-    output = root / "refact-agent/engine/target/browser-artifact-witness"
+    output = root / "sittella-agent/engine/target/browser-artifact-witness"
     output.mkdir(parents=True, exist_ok=True)
     cases = witness_cases(root)
     sources = sorted({case[1].relative_to(root).as_posix() for case in cases})

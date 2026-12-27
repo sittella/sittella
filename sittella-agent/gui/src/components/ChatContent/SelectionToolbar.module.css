@@ -1,0 +1,45 @@
+.floating {
+  position: fixed;
+  z-index: var(--st-z-popover);
+  padding: var(--st-popup-inset);
+  border: var(--st-hairline) solid var(--st-border-strong);
+  border-radius: var(--st-radius-card);
+  background: var(--st-surface-overlay);
+  box-shadow: var(--st-elev-overlay);
+  backdrop-filter: blur(var(--st-blur-overlay));
+  color: var(--st-color-fg);
+  font-size: var(--st-text-1);
+  font-weight: var(--st-weight-medium);
+  line-height: var(--st-line-1);
+  user-select: none;
+}
+
+.actions,
+.confirmation > span {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-1);
+}
+
+.actions [role="alert"] {
+  padding-inline: var(--st-space-1);
+  color: var(--st-color-danger);
+}
+
+.divider {
+  width: var(--st-hairline);
+  height: var(--st-space-4);
+  background: var(--st-border-strong);
+}
+
+.confirmation > span {
+  min-height: var(--st-control-h-icon-sm);
+  padding-inline: var(--st-space-xs);
+}
+
+@media (pointer: coarse) {
+  .actions button {
+    width: var(--st-control-h-lg);
+    height: var(--st-control-h-lg);
+  }
+}

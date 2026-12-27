@@ -1,0 +1,116 @@
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-2);
+  padding: var(--st-space-2) var(--st-space-3);
+  min-width: 0;
+}
+
+.nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-1);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--st-text-3);
+  line-height: var(--st-line-3);
+  font-weight: var(--st-weight-semibold);
+}
+
+.meta {
+  margin: 0;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+}
+
+.anchors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anchorItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-2xs);
+  min-width: 0;
+}
+
+.anchor {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--st-space-1);
+  min-width: 0;
+  padding: var(--st-space-2xs) var(--st-space-2);
+  border: 1px solid var(--st-border);
+  border-radius: var(--st-radius-chip);
+  background: var(--st-surface-2);
+  color: inherit;
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+  cursor: pointer;
+}
+
+.anchor:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: var(--st-focus-ring-offset);
+}
+
+.anchor:disabled {
+  cursor: not-allowed;
+  color: var(--st-color-muted);
+  border-style: dashed;
+}
+
+.anchor:hover:not(:disabled) {
+  border-color: var(--st-selected-border);
+  background: var(--st-selected-bg);
+}
+
+.anchor[data-status="stalled"] {
+  background: var(--st-color-warning-soft);
+}
+
+.anchorPath {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anchorRange {
+  color: var(--st-color-accent);
+  white-space: nowrap;
+}
+
+.body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anchor {
+    transition:
+      background-color var(--st-dur-fast) var(--st-ease-standard),
+      border-color var(--st-dur-fast) var(--st-ease-standard);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anchor {
+    transition: none;
+  }
+}

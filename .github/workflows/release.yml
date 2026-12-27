@@ -43,7 +43,7 @@ concurrency:
 
 env:
   NODE_VERSION: "22.23.4"
-  JETBRAINS_PLUGIN_ID: com.smallcloud.codify
+  JETBRAINS_PLUGIN_ID: dev.sittella.plugin
   ZIP_SIGNER_URL: https://github.com/JetBrains/marketplace-zip-signer/releases/download/0.1.45/marketplace-zip-signer-cli.jar
   ZIP_SIGNER_SHA256: fc48b8a4165907e8164fc2a1256ed0d0fe6f7b25acb33ac48660ab13e7f64bb8
   JETBRAINS_UPLOAD_URL: https://plugins.jetbrains.com/api/updates/upload
@@ -79,7 +79,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           plugin_version="$(sed -nE 's/^[[:space:]]*pluginVersion[[:space:]]*=[[:space:]]*([^[:space:]]+).*/\1/p' plugins/intellij/gradle.properties)"
           vscode_version="$(python3 -c 'import json; print(json.load(open("plugins/vscode/package.json"))["version"])')"
-          cargo_version="$(sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' refact-agent/engine/Cargo.toml)"
+          cargo_version="$(sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' sittella-agent/engine/Cargo.toml)"
           [[ "$plugin_version" == "$version" && "$vscode_version" == "$version" && "$cargo_version" == "$version" ]] || {
             echo "version $version != JetBrains $plugin_version / VS Code $vscode_version / Cargo $cargo_version" >&2; exit 1; }
           toolchain="$(sed -nE 's/^channel = "(nightly-[0-9]{4}-[0-9]{2}-[0-9]{2})"$/\1/p' rust-toolchain.toml)"
@@ -136,6 +136,8 @@ jobs:
           ALLOWED_CALLERS: release.yml plugin_release.yml agent_engine_release.yml
         run: |
           set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == sittella/sittella && "$GITHUB_REPOSITORY_ID" == 1513154043 ]] || {
+            echo "publication requires sittella/sittella (1513154043)" >&2; exit 1; }
           case "$GITHUB_EVENT_NAME" in
             push) [[ "$GITHUB_REF" == refs/tags/release/v* ]] || exit 1 ;;
             workflow_dispatch) ;;
@@ -201,7 +203,7 @@ jobs:
           test "$(sha256sum "$dir/runtime-manifest.json" | cut -d' ' -f1)" = "$MANIFEST_SHA256"
           workflow_path="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .path)"
           python3 -I "$TRUSTED_DIR/tools/dev/runtime_manifest.py" verify-bundle \
-            --manifest "$dir/runtime-manifest.json" --dir "$dir" --source-sha "$SOURCE_SHA" \
+            --manifest "$dir/runtime-manifest.json" --dir "$dir" --source-sha "$SOURCE_SHA" --repository "$GITHUB_REPOSITORY" \
             --channel stable --version "$VERSION" --workflow-path "${workflow_path%%@*}" \
             --root "$SOURCE_DIR" --trusted-inventory "$TRUSTED_DIR/tools/dev/ci_test_inventory.json" \
             --qualification-sha256 "$QUALIFICATION_SHA256" --qualification-artifact-id "$QUALIFICATION_ID" --repository-id "$REPOSITORY_ID" \
@@ -212,13 +214,13 @@ jobs:
           tag="engine/v$VERSION"
           notes=(--generate-notes)
           [[ -f "$TRUSTED_DIR/docs/release-notes/v$VERSION.md" ]] && notes=(--notes-file "$TRUSTED_DIR/docs/release-notes/v$VERSION.md")
-          if gh release view "$tag" > /dev/null 2>&1; then
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             existing="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)"
             test "$existing" = "$SOURCE_SHA" || { echo "$tag already exists for $existing" >&2; exit 1; }
-            gh release upload "$tag" "${assets[@]}" --clobber
+            gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$tag" "${assets[@]}" --target "$SOURCE_SHA" --latest \
-              --title "Refact v$VERSION" "${notes[@]}"
+            gh release create "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --latest \
+              --title "Sittella v$VERSION" "${notes[@]}"
           fi
 
   publish-vscode:

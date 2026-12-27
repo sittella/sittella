@@ -1,0 +1,31 @@
+.suggestion {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+  overflow: hidden;
+}
+
+.name {
+  flex-shrink: 0;
+  color: var(--st-color-fg);
+  font-size: var(--st-text-2);
+  font-weight: var(--st-weight-bold);
+  white-space: nowrap;
+}
+
+.description {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  flex-shrink: 0;
+  margin-left: auto;
+}

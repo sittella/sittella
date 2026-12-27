@@ -1,15 +1,15 @@
-import { backendReadyForStatus, WorkspaceRequiredError, type RefactConnectionIssue, type RefactBackendConnectionStatus } from "./backendStatus";
-import * as refactDaemon from "./refactDaemon";
+import { backendReadyForStatus, WorkspaceRequiredError, type SittellaConnectionIssue, type SittellaBackendConnectionStatus } from "./backendStatus";
+import * as sittellaDaemon from "./sittellaDaemon";
 
 export const lspSocketConnectTimeoutMs = 10000;
 export const lspClientReadyTimeoutMs = 20000;
 export const lspClientStopTimeoutMs = 5000;
 
-export function connectionIssueForAttachError(error: unknown, stage?: RefactConnectionIssue["stage"]): RefactConnectionIssue | null {
+export function connectionIssueForAttachError(error: unknown, stage?: SittellaConnectionIssue["stage"]): SittellaConnectionIssue | null {
     if (error instanceof WorkspaceRequiredError) {
         return { code: "workspace_required" };
     }
-    if (error instanceof refactDaemon.WorkspaceBusyError) {
+    if (error instanceof sittellaDaemon.WorkspaceBusyError) {
         return error.issue;
     }
     return stage ? { code: "engine_start_failed", stage } : null;
@@ -37,12 +37,12 @@ export function lspSocketCloseAction(params: {
     return "disconnect";
 }
 
-export function attachStateForDaemonOpenProject(): RefactBackendConnectionStatus {
+export function attachStateForDaemonOpenProject(): SittellaBackendConnectionStatus {
     return "starting";
 }
 
 export function browserUrlForBackendStatus(params: {
-    status: RefactBackendConnectionStatus;
+    status: SittellaBackendConnectionStatus;
     debug: boolean;
     debugHttpPort: number;
     port: number;
@@ -54,13 +54,13 @@ export function browserUrlForBackendStatus(params: {
         return "";
     }
     if (params.debug) {
-        const host = refactDaemon.configuredBrowserHost(params.configuredHost) ?? refactDaemon.DEFAULT_BROWSER_HOST;
+        const host = sittellaDaemon.configuredBrowserHost(params.configuredHost) ?? sittellaDaemon.DEFAULT_BROWSER_HOST;
         return `http://${host}:${params.debugHttpPort}/`;
     }
     if (!params.port || !params.projectId) {
         return "";
     }
-    return refactDaemon.browserProjectUrlForConfiguredHost(
+    return sittellaDaemon.browserProjectUrlForConfiguredHost(
         params.configuredHost,
         params.port,
         params.projectId,

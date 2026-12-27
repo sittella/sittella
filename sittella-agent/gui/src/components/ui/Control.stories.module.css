@@ -1,0 +1,86 @@
+.storyShell {
+  display: grid;
+  gap: var(--st-space-5);
+  min-height: 360px;
+  padding: var(--st-space-5);
+  color: var(--st-color-fg);
+  background: var(--st-bg);
+  font-family: var(--st-font-ui);
+}
+
+.panel {
+  display: grid;
+  gap: var(--st-space-3);
+  max-width: var(--st-content-max);
+  min-width: 0;
+  padding: var(--st-space-4);
+  background: var(--st-surface-1);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+}
+
+.narrowPanel {
+  max-width: 280px;
+}
+
+/* The light half of every light/dark gallery must paint its own canvas and
+   flip color-scheme; otherwise it keeps the dark UA color scheme and the
+   flipped tokens render illegibly (audit N-03). */
+.panel[data-appearance="light"],
+.panel:global(.light) {
+  background: var(--st-bg);
+  color-scheme: light;
+}
+
+.panel[data-appearance="dark"],
+.panel:global(.dark) {
+  background: var(--st-bg);
+  color: var(--st-color-fg);
+  color-scheme: dark;
+}
+
+/* .panel/.stack are grids, so bare controls used to stretch to the full panel
+   width. Trigger buttons must keep their intrinsic size (audit N-16). */
+.panel > button,
+.stack > button {
+  justify-self: start;
+  width: auto;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-3);
+  align-items: center;
+}
+
+.stack {
+  display: grid;
+  gap: var(--st-space-3);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--st-text-5);
+}
+
+.description {
+  margin: 0;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-2);
+}
+
+.reducedMotion {
+  --st-dur-fast: 0s;
+  --st-dur-med: 0s;
+  --st-dur-slow: 0s;
+}
+
+.previewBox {
+  min-height: 80px;
+  padding: var(--st-space-3);
+  color: var(--st-color-muted);
+  background: var(--st-surface-2);
+  border-radius: var(--st-radius-ctl);
+}

@@ -26,8 +26,8 @@ trap 'rm -f "$archive"' EXIT
 curl --proto '=https' --tlsv1.2 -fsSL \
   "https://nodejs.org/dist/v22.23.4/node-v22.23.4-linux-$arch.tar.xz" -o "$archive"
 printf '%s  %s\n' "$digest" "$archive" | sha256sum -c -
-mkdir -p /opt/refact-ci-node
-tar -xJf "$archive" -C /opt/refact-ci-node --strip-components=1
-export PATH="/opt/refact-ci-node/bin:$PATH"
+mkdir -p /opt/sittella-ci-node
+tar -xJf "$archive" -C /opt/sittella-ci-node --strip-components=1
+export PATH="/opt/sittella-ci-node/bin:$PATH"
 cd "$1"
 npm ci --include=dev

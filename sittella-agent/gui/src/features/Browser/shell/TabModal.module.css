@@ -1,0 +1,103 @@
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--st-z-popover);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--st-space-3);
+  background: var(--st-scrim);
+}
+
+.panel {
+  composes: scrollbarThin from "../../../components/shared/scrollbar.module.css";
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  width: min(var(--st-overlay-dialog-w), 100%);
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--st-color-fg);
+  background: var(--st-bg);
+  border: var(--st-hairline) solid var(--st-border-strong);
+  border-block-start: var(--st-space-2xs) solid var(--st-color-muted);
+  border-radius: var(--st-radius-card);
+  box-shadow: var(--st-elev-overlay);
+}
+
+.panel:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: var(--st-focus-ring-offset-inset);
+}
+
+.stack {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stack:focus {
+  outline: none;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  min-width: 0;
+  padding: var(--st-panel-pad) var(--st-panel-pad) 0;
+}
+
+.actions {
+  position: sticky;
+  inset-block-end: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--st-space-2);
+  min-width: 0;
+  padding: var(--st-space-3) var(--st-panel-pad) var(--st-panel-pad);
+  background: var(--st-bg);
+}
+
+.title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--st-space-2);
+  min-width: 0;
+  margin: 0;
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-3) / var(--st-line-3)
+    var(--st-font-ui);
+}
+
+.titleIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: var(--st-line-3);
+}
+
+.titleText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pageText {
+  min-width: 0;
+  margin: 0;
+  padding: var(--st-space-2) var(--st-space-3);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--st-color-fg);
+  background: var(--st-surface-2);
+  border-inline-start: var(--st-space-2xs) solid var(--st-border-strong);
+  border-radius: var(--st-radius-chip);
+  font: var(--st-weight-regular) var(--st-text-3) / var(--st-line-3)
+    var(--st-font-ui);
+}

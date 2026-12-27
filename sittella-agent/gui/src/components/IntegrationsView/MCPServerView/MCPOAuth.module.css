@@ -1,0 +1,13 @@
+.container {
+  width: 100%;
+  min-width: 0;
+  padding-bottom: var(--st-space-3);
+}
+
+.accentLink {
+  color: var(--st-color-accent);
+}
+
+.accentLink:hover {
+  text-decoration: underline;
+}

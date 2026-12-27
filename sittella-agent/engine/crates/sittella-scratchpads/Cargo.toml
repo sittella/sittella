@@ -1,0 +1,11 @@
+[package]
+name = "sittella-scratchpads"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-core = { path = "../sittella-core" }
+sittella-postprocessing = { path = "../sittella-postprocessing" }
+serde_json.workspace = true
+tracing.workspace = true
+tokenizers.workspace = true

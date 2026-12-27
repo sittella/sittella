@@ -1,0 +1,560 @@
+.scene {
+  --buddy-stage-h: 280px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 280px;
+  min-height: 220px;
+  margin: 0 var(--st-space-3) var(--st-space-2);
+  overflow: hidden;
+  border: var(--st-hairline) solid var(--st-surface-2);
+  border-radius: var(--st-radius-card);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--st-hairline) var(--st-surface-2);
+  flex-shrink: 0;
+}
+
+.compact {
+  height: 210px;
+  min-height: 180px;
+  margin: 0;
+}
+
+.stage {
+  --buddy-bubble-max: calc(100cqw - 2 * var(--st-space-2));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.withBar.withBar.withBar {
+  height: auto;
+  min-height: 0;
+}
+
+.withBar .stage {
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
+  height: var(--buddy-stage-h);
+}
+
+.scene[data-weather="storm"] {
+  box-shadow:
+    inset 0 0 0 var(--st-hairline) var(--st-color-danger-soft),
+    0 0 var(--st-space-4) var(--st-color-danger-soft);
+}
+
+.scene[data-weather="dream"] {
+  filter: saturate(0.86);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.hotspot,
+.objectHotspot {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: var(--st-hairline) solid transparent;
+  border-radius: var(--st-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--st-dur-fast) var(--st-ease-standard),
+    background var(--st-dur-fast) var(--st-ease-standard),
+    border-color var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.hotspot {
+  width: calc(var(--st-space-6) + var(--st-space-5));
+  height: calc(var(--st-space-6) + var(--st-space-5));
+}
+
+.objectHotspot {
+  width: calc(var(--st-space-6) + var(--st-space-3));
+  height: calc(var(--st-space-6) + var(--st-space-3));
+}
+
+.hotspot::after,
+.objectHotspot::after {
+  content: "";
+  position: absolute;
+  width: var(--st-space-1);
+  height: var(--st-space-1);
+  border-radius: var(--st-radius-pill);
+  background: var(--st-color-accent);
+  box-shadow: 0 0 var(--st-space-1) var(--st-hairline) var(--st-color-accent);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity var(--st-dur-fast) var(--st-ease-standard),
+    transform var(--st-dur-fast) var(--st-ease-standard);
+  pointer-events: none;
+}
+
+.stage:hover .hotspot::after,
+.stage:focus-within .hotspot::after,
+.stage:hover .objectHotspot::after,
+.stage:focus-within .objectHotspot::after {
+  opacity: 0.55;
+  transform: scale(1);
+  animation: buddyHotspotTwinkle 2.2s ease-in-out infinite;
+}
+
+.hotspot:hover::after,
+.hotspot:focus-visible::after,
+.objectHotspot:hover::after,
+.objectHotspot:focus-visible::after {
+  opacity: 0.95;
+  animation: none;
+}
+
+.hotspot:hover,
+.hotspot:focus-visible,
+.objectHotspot:hover,
+.objectHotspot:focus-visible {
+  transform: translate(-50%, -52%) scale(1.04);
+  background: var(--st-color-accent-soft);
+}
+
+.hotspot:focus-visible,
+.objectHotspot:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: var(--st-focus-ring-offset);
+}
+
+.homeHotspot {
+  width: calc(2 * var(--st-space-6));
+  height: calc(var(--st-space-6) + var(--st-space-5));
+}
+
+.tip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-2xs);
+}
+
+.tipLabel {
+  font-weight: var(--st-weight-semibold);
+}
+
+.tipValue {
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+}
+
+.characterAnchor {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: -32px;
+  pointer-events: none;
+  transform: translateX(-50%) scale(var(--buddy-scene-scale, 1));
+  transform-origin: 50% 100%;
+  filter: drop-shadow(
+    0 14px 18px color-mix(in srgb, var(--st-scrim) 33%, transparent)
+  );
+  transition:
+    left 3.8s cubic-bezier(0.4, 0, 0.2, 1),
+    bottom 3.8s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 3.8s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.18s ease;
+}
+
+.characterBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.scene:hover .characterAnchor {
+  filter: drop-shadow(
+    0 16px 22px color-mix(in srgb, var(--st-scrim) 47%, transparent)
+  );
+}
+
+.scene[data-showcase-phase="cooldown"] .characterAnchor {
+  filter: drop-shadow(
+    0 10px 14px color-mix(in srgb, var(--st-scrim) 29%, transparent)
+  );
+}
+
+.characterBody[data-pose="spin"] {
+  animation: buddySceneSpin 2.8s ease-in-out;
+}
+
+.characterBody[data-pose="bounce"] {
+  animation: buddySceneBounce 3.6s ease-in-out;
+}
+
+.characterBody[data-pose="look"] {
+  animation: buddySceneLook 4.4s ease-in-out;
+}
+
+.characterBody[data-pose="stargaze"],
+.characterBody[data-pose="meditate"],
+.characterBody[data-pose="cheer"],
+.characterBody[data-pose="pounce"],
+.characterBody[data-pose="dance"],
+.characterBody[data-pose="shield"],
+.characterBody[data-pose="carry"],
+.characterBody[data-pose="dig"],
+.characterBody[data-pose="sleepy"] {
+  transition: transform 1.2s ease;
+}
+
+.characterBody[data-pose="stargaze"] {
+  transform: translateY(-4px) rotate(-1.5deg);
+}
+
+.characterBody[data-pose="meditate"] {
+  transform: translateY(-5px) scale(1.012);
+}
+
+.characterBody[data-pose="cheer"] {
+  transform: translateY(-5px) rotate(-1deg);
+}
+
+.characterBody[data-pose="pounce"],
+.characterBody[data-pose="dance"],
+.characterBody[data-pose="shield"],
+.characterBody[data-pose="carry"],
+.characterBody[data-pose="dig"],
+.characterBody[data-pose="sleepy"] {
+  transform: translateY(-3px);
+}
+
+.characterBody[data-pose="sleepy"] {
+  opacity: 0.94;
+}
+
+.characterBody[data-traveling="true"] {
+  animation: buddySceneTravelHop 0.56s ease-in-out infinite;
+}
+
+.characterBody[data-traveling="true"][data-travel-direction="right"] {
+  rotate: 2.2deg;
+}
+
+.characterBody[data-traveling="true"][data-travel-direction="left"] {
+  rotate: -2.2deg;
+}
+
+.characterBody[data-arrived="true"] {
+  animation: buddySceneArrive 0.58s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.playCatcher {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  cursor: crosshair;
+  background: transparent;
+}
+
+.foregroundCanvas {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.waypointPing {
+  position: absolute;
+  z-index: 3;
+  width: var(--st-space-2);
+  height: var(--st-space-2);
+  pointer-events: none;
+  border: var(--st-focus-ring-w) solid var(--st-color-accent);
+  border-radius: var(--st-radius-pill);
+  transform: translate(-50%, -50%);
+  animation: buddyWaypointPing 1.4s ease-out forwards;
+}
+
+.stageBadge {
+  margin-top: calc(-1 * var(--st-space-2));
+  padding: var(--st-space-2xs) var(--st-space-2);
+  border: var(--st-hairline) solid;
+  border-radius: var(--st-radius-pill);
+  background: var(--st-surface-overlay);
+  font-size: var(--st-text-1);
+  font-weight: var(--st-weight-bold);
+}
+
+.setupDock {
+  position: absolute;
+  z-index: 6;
+  left: var(--st-space-2);
+  bottom: var(--st-space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-1);
+  max-width: 48%;
+}
+
+.sceneBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+  min-width: 0;
+  padding: var(--st-space-2);
+  border-top: var(--st-hairline) solid var(--st-border);
+  background: var(--st-surface-overlay);
+  color: var(--st-color-fg);
+}
+
+.sceneStatus {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  gap: var(--st-space-1);
+  min-width: 0;
+}
+
+.statusLine {
+  min-width: 0;
+  color: var(--st-color-fg);
+  font-size: var(--st-text-2);
+  overflow-wrap: anywhere;
+}
+
+.playControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-1);
+  min-width: 0;
+}
+
+.careDock {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--st-space-1);
+  margin-left: auto;
+}
+
+.careButton.careButton {
+  width: var(--st-control-h-icon-sm);
+  min-width: var(--st-control-h-icon-sm);
+  height: var(--st-control-h-icon-sm);
+}
+
+.careButtonDisabled.careButtonDisabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+}
+
+.overlayDock {
+  position: absolute;
+  z-index: 6;
+  right: var(--st-space-2);
+  bottom: var(--st-space-2);
+  max-width: 48%;
+  padding: var(--st-space-1);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-ctl);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.scene:hover .overlayDock,
+.overlayDock:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.textScene .canvas,
+.textScene .foregroundCanvas {
+  visibility: hidden;
+}
+
+.withBar.textScene .stage {
+  height: 0;
+}
+
+.portrait .characterAnchor,
+.compact .characterAnchor {
+  bottom: calc(-1 * var(--st-space-4));
+}
+
+.compact .objectHotspot {
+  width: var(--st-control-h-lg);
+  height: var(--st-control-h-lg);
+}
+
+.compact .setupDock,
+.compact .overlayDock {
+  bottom: var(--st-space-1);
+}
+
+@keyframes buddyWaypointPing {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(4.6);
+  }
+}
+
+@keyframes buddyHotspotTwinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+
+  50% {
+    opacity: 0.7;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes buddySceneSpin {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  50% {
+    transform: rotate(5deg) scale(1.03);
+  }
+}
+
+@keyframes buddySceneBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  40% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes buddySceneLook {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  35% {
+    transform: translateX(-4%);
+  }
+
+  70% {
+    transform: translateX(4%);
+  }
+}
+
+@keyframes buddySceneTravelHop {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+
+  30% {
+    transform: translateY(-7px) scaleY(1.04);
+  }
+
+  62% {
+    transform: translateY(-2px) scaleY(0.99);
+  }
+
+  82% {
+    transform: translateY(0) scaleY(0.965);
+  }
+}
+
+@keyframes buddySceneArrive {
+  0% {
+    transform: translateY(-4px) scale(1.04, 0.92);
+  }
+
+  45% {
+    transform: translateY(1px) scale(0.96, 1.05);
+  }
+
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotspot,
+  .objectHotspot,
+  .overlayDock {
+    transition-duration: 0.01ms;
+  }
+
+  .hotspot::after,
+  .objectHotspot::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+  }
+
+  .characterAnchor,
+  .characterBody[data-pose] {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+  }
+
+  .waypointPing {
+    animation-duration: 0.01ms;
+  }
+}
+
+@media (max-width: 720px) {
+  .scene:not(.compact) {
+    height: 250px;
+  }
+
+  .withBar {
+    --buddy-stage-h: 250px;
+  }
+
+  .objectHotspot {
+    width: calc(2 * var(--st-space-6));
+    height: calc(2 * var(--st-space-6));
+  }
+
+  .setupDock,
+  .overlayDock {
+    max-width: 48%;
+  }
+}
+
+@media (max-width: 520px) {
+  .withBar {
+    --buddy-stage-h: 220px;
+  }
+
+  .careDock {
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+}

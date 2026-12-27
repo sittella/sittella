@@ -1,0 +1,104 @@
+.hookList {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: var(--st-space-3);
+}
+
+.addButton {
+  width: max-content;
+  justify-self: start;
+}
+
+.hookRow {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: var(--st-space-2);
+  padding: var(--st-space-3);
+  background: var(--st-surface-glass);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+  box-shadow: var(--st-elev-panel);
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+.hookRow:hover {
+  border-color: var(--st-border-strong);
+}
+
+.hookHeader {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--st-space-2);
+}
+
+.headerTitle {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.matcher {
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.commandTextarea {
+  composes: scrollbarThin from "../../../components/shared/scrollbar.module.css";
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: calc(2 * var(--st-control-h-lg));
+  padding: var(--st-space-2);
+  overflow: auto;
+  color: var(--st-color-fg);
+  background-color: var(--st-surface-1);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-ctl);
+  outline: none;
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-1);
+  resize: vertical;
+}
+
+.commandTextarea:focus-visible {
+  border-color: var(--st-focus-ring);
+  box-shadow: 0 0 0 var(--st-focus-ring-w)
+    color-mix(in srgb, var(--st-focus-ring) 24%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hookRow {
+    transition:
+      border-color var(--st-dur-fast) var(--st-ease-standard),
+      box-shadow var(--st-dur-fast) var(--st-ease-standard),
+      background var(--st-dur-fast) var(--st-ease-standard);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hookRow {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .hookRow {
+    backdrop-filter: none;
+  }
+}
+
+:global(.radix-themes[data-host="jetbrains"]) .hookRow {
+  backdrop-filter: none;
+}

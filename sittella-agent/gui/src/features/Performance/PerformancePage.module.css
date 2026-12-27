@@ -1,0 +1,289 @@
+.page {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--st-space-4);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--st-space-3);
+  min-width: 0;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.headingBlock {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 var(--st-nav-w);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--st-space-1);
+  text-align: center;
+}
+
+.headingBlock h1,
+.headingBlock p,
+.eyebrow,
+.cardHeader h2,
+.cardHeader p,
+.collectionStats dt,
+.collectionStats dd,
+.rolloutSwitches h3 {
+  margin: 0;
+}
+
+.headingBlock h1 {
+  color: var(--st-color-fg);
+  font: var(--st-weight-bold) var(--st-text-5) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.headingBlock p,
+.cardHeader p {
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.eyebrow {
+  color: var(--st-color-accent) !important;
+  font: var(--st-weight-semibold) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui) !important;
+  text-transform: uppercase;
+}
+
+.headerActions {
+  margin-left: auto;
+}
+
+.content,
+.telemetrySections {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-4);
+}
+
+.content {
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--st-space-3);
+}
+
+.collectionCard {
+  display: grid;
+  gap: var(--st-space-3);
+  padding: var(--st-card-pad);
+}
+
+.settingsPanel {
+  display: grid;
+  gap: var(--st-space-4);
+  padding: var(--st-card-pad);
+}
+
+.settingsHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--st-space-3);
+  flex-wrap: wrap;
+}
+
+.settingsHeader > div:first-child,
+.settingsGroup {
+  display: grid;
+  gap: var(--st-space-2);
+}
+
+.settingsHeader h2,
+.settingsHeader p,
+.settingsGroup h3,
+.settingsGroup p,
+.settingsNote,
+.settingsSuccess {
+  margin: 0;
+}
+
+.settingsHeader h2,
+.settingsGroup h3 {
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-3) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.settingsHeader p,
+.settingsGroup > p,
+.settingsNote {
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.settingsGroup {
+  padding-top: var(--st-space-3);
+  border-top: var(--st-hairline) solid var(--st-border);
+}
+
+.settingTitle,
+.settingControl {
+  display: grid;
+  gap: var(--st-space-1);
+}
+
+.settingTitle {
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: start;
+}
+
+.settingControl {
+  width: 100%;
+}
+
+.settingsSuccess {
+  color: var(--st-color-success);
+  font: var(--st-weight-medium) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--st-space-3);
+}
+
+.cardHeader > div {
+  display: grid;
+  gap: var(--st-space-1);
+}
+
+.cardHeader h2 {
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-4) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.collectionStats,
+.amplification dl {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--st-nav-w)), 1fr)
+  );
+  gap: var(--st-space-2);
+  margin: 0;
+}
+
+.collectionStats > div,
+.amplification dl > div {
+  display: grid;
+  gap: var(--st-space-1);
+  padding: var(--st-space-2);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+  background: var(--st-surface-1);
+}
+
+.collectionStats dt,
+.amplification dt {
+  color: var(--st-color-muted);
+  font: var(--st-weight-semibold) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+  text-transform: uppercase;
+}
+
+.collectionStats dd,
+.amplification dd {
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.collectionActions {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.rolloutSwitches {
+  display: grid;
+  gap: var(--st-space-2);
+}
+
+.rolloutSwitches h3 {
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.rolloutSwitches ul {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--st-nav-w)), 1fr)
+  );
+  gap: var(--st-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rolloutSwitches li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--st-space-2);
+  min-width: 0;
+  padding: var(--st-space-2);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+  background: var(--st-surface-1);
+  color: var(--st-color-fg);
+  font: var(--st-weight-medium) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.rolloutSwitches li > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.amplification {
+  padding: var(--st-space-3);
+}
+
+@media (width <= 720px) {
+  .page {
+    overflow-y: auto;
+  }
+
+  .headingBlock {
+    align-items: flex-start;
+    flex-basis: 100%;
+    text-align: start;
+  }
+
+  .headerActions {
+    margin-left: 0;
+  }
+
+  .content {
+    overflow: visible;
+  }
+
+  .cardHeader {
+    flex-direction: column;
+  }
+
+  .settingsHeader {
+    flex-direction: column;
+  }
+}

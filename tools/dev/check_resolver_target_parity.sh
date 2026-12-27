@@ -4,15 +4,15 @@ set -euo pipefail
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$repo_root"
 
-readonly KOTLIN_RESOLVER="plugins/intellij/src/main/kotlin/com/smallcloud/refactai/lsp/RefactBinaryResolver.kt"
-readonly VSCODE_RESOLVER="plugins/vscode/src/refactBinaryResolver.ts"
+readonly KOTLIN_RESOLVER="plugins/intellij/src/main/kotlin/dev/sittella/lsp/SittellaBinaryResolver.kt"
+readonly VSCODE_RESOLVER="plugins/vscode/src/sittellaBinaryResolver.ts"
 readonly ENGINE_BUILD_WORKFLOW=".github/workflows/agent_engine_build.yml"
 readonly TARGET_RE='[A-Za-z0-9_]+-[A-Za-z0-9_]+-[A-Za-z0-9_]+(-[A-Za-z0-9_]+)?'
 readonly ALLOWLISTED_ADVERTISED_UNBUILT_TARGETS=("x86_64-apple-darwin")
 
 allowlist_reason() {
   case "$1" in
-    x86_64-apple-darwin) printf 'Intel macOS auto-download unsupported; set refactai.binaryPath or use a canonical engine/v* release' ;;
+    x86_64-apple-darwin) printf 'Intel macOS auto-download unsupported; set sittella.binaryPath or use a canonical engine/v* release' ;;
     *) printf 'advertised-but-not-plugin-built target' ;;
   esac
 }
@@ -63,8 +63,8 @@ require_non_empty() {
   fi
 }
 
-extract_function_targets "$KOTLIN_RESOLVER" "internal fun refactReleaseTarget" > "$tmp_dir/kotlin"
-extract_function_targets "$VSCODE_RESOLVER" "export function refactReleaseTarget" > "$tmp_dir/vscode"
+extract_function_targets "$KOTLIN_RESOLVER" "internal fun sittellaReleaseTarget" > "$tmp_dir/kotlin"
+extract_function_targets "$VSCODE_RESOLVER" "export function sittellaReleaseTarget" > "$tmp_dir/vscode"
 extract_engine_matrix_targets > "$tmp_dir/matrix"
 write_allowlist > "$tmp_dir/allowlist"
 sort -u "$tmp_dir/kotlin" "$tmp_dir/vscode" > "$tmp_dir/resolver_union"

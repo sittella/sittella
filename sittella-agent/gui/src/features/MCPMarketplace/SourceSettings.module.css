@@ -1,0 +1,47 @@
+.sourceRow {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  padding: var(--st-space-2) 0;
+  border-bottom: var(--st-hairline) solid var(--st-border);
+}
+
+.sourceRow:last-child {
+  border-bottom: none;
+}
+
+.sourceLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.apiKeySection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-2);
+  padding: var(--st-space-2) 0 0 var(--st-space-4);
+}
+
+.divider {
+  border: none;
+  border-top: var(--st-hairline) solid var(--st-border);
+  margin: var(--st-space-3) 0;
+}
+
+.addSourceSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-2);
+}
+
+.grow {
+  flex: 1;
+}
+
+.dialogContent {
+  max-width: 480px;
+}
+
+.dialogContent {
+  width: min(480px, calc(100vw - 2 * var(--st-space-3)));
+}

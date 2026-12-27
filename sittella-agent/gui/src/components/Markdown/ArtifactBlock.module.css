@@ -1,0 +1,42 @@
+.frame {
+  position: relative;
+}
+
+.frame_loading {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--st-radius-card);
+  pointer-events: none;
+}
+
+.iframe {
+  display: block;
+  width: 100%;
+  min-height: var(--st-control-h-lg);
+  border: none;
+  background: transparent;
+  color-scheme: inherit;
+}
+
+.error_bar {
+  padding: var(--st-space-1) var(--st-space-2);
+  color: var(--st-color-danger);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+  background: var(--st-color-danger-soft);
+  border-radius: var(--st-radius-ctl);
+  overflow-wrap: anywhere;
+}
+
+.review_artifact {
+  min-width: 0;
+}
+.review_iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+.review_error {
+  color: var(--st-color-muted);
+}

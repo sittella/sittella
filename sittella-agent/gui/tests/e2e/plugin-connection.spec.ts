@@ -1,0 +1,187 @@
+import { expect, test } from "@playwright/test";
+
+const PROVIDER_KEY = "fixture-provider-secret-not-for-daemon";
+const DAEMON_ORIGIN = "http://127.0.0.1:19488";
+
+test.use({ serviceWorkers: "block" });
+
+const startupCases = [
+  {
+    issue: "engine_start_failed",
+    title: "Sittella engine could not start",
+  },
+  {
+    issue: "workspace_required",
+    title: "Open a folder to use Sittella",
+  },
+  {
+    issue: "workspace_busy",
+    title: "Another Sittella engine is using this folder",
+  },
+  { issue: "connecting", title: "Connecting to Sittella" },
+  { issue: "installing", title: "Setting up Sittella" },
+] as const;
+
+for (const host of ["vscode", "jetbrains"]) {
+  for (const width of [240, 360, 1280]) {
+    for (const theme of ["light", "dark"]) {
+      for (const startup of startupCases) {
+        test(`${host} ${startup.issue} opens diagnostics at ${width}px in ${theme}`, async ({
+          page,
+          baseURL,
+        }) => {
+          const mutations: string[] = [];
+          const workerRequests: string[] = [];
+          const daemonRequests: string[] = [];
+          const unexpectedRequests: string[] = [];
+          const credentialLeaks: string[] = [];
+          const credentialInspections: Promise<void>[] = [];
+          const transient =
+            startup.issue === "connecting" || startup.issue === "installing";
+          await page.setViewportSize({ width, height: transient ? 500 : 900 });
+          await page.route("**/*", async (route) => {
+            const request = route.request();
+            const url = new URL(request.url());
+            const isWorker = /^\/(?:p\/[^/]+\/)?v1(?:\/|$)/.test(url.pathname);
+            const isDaemon =
+              url.origin === DAEMON_ORIGIN ||
+              url.pathname.startsWith("/daemon/v1/");
+            const identity = `${request.method()} ${url.origin}${url.pathname}`;
+            if (!["GET", "HEAD", "OPTIONS"].includes(request.method())) {
+              mutations.push(identity);
+            }
+            if (isWorker) workerRequests.push(identity);
+            if (isDaemon) daemonRequests.push(identity);
+            credentialInspections.push(
+              request.allHeaders().then((headers) => {
+                if (
+                  [
+                    request.url(),
+                    JSON.stringify(headers),
+                    request.postData() ?? "",
+                  ].some((value) => value.includes(PROVIDER_KEY))
+                )
+                  credentialLeaks.push(identity);
+              }),
+            );
+            if (url.origin === baseURL && !isWorker && !isDaemon) {
+              await route.continue();
+            } else {
+              unexpectedRequests.push(identity);
+              await route.abort();
+            }
+          });
+          await page.goto(
+            `/tests/e2e/plugin-connection.html?host=${host}&issue=${startup.issue}&theme=${theme}`,
+          );
+          await expect(
+            page.getByRole("heading", { name: startup.title, exact: true }),
+          ).toBeVisible();
+          await expect(
+            page.getByRole("heading", { name: "Connection Problem" }),
+          ).toHaveCount(0);
+          await expect(
+            page.getByRole("button", { name: "Continue", exact: true }),
+          ).toHaveCount(0);
+          await page
+            .getByRole("button", { name: "Component versions", exact: true })
+            .click();
+          const versionRow = (label: string) =>
+            page
+              .locator("dt")
+              .filter({ hasText: new RegExp(`^${label}$`) })
+              .locator("..");
+          await expect(versionRow("IDE plugin")).toContainText(
+            "8.7.0-preview.2",
+          );
+          await expect(versionRow("Plugin UI")).toContainText(
+            "Loaded UI bundle",
+          );
+          await expect(versionRow("Requested runtime")).toContainText(
+            "Policy, not an observed version",
+          );
+          await expect(versionRow("Selected executable")).toContainText(
+            "8.6.4",
+          );
+          await expect(versionRow("Running daemon")).toContainText("8.6.3");
+          await expect(versionRow("Running daemon")).toContainText(
+            "Last observed",
+          );
+          for (const label of [
+            "Installed runtime",
+            "Staged runtime",
+            "Project engine",
+          ]) {
+            await expect(versionRow(label)).toContainText("Not detected");
+          }
+          await versionRow("Project engine").scrollIntoViewIfNeeded();
+          await expect(versionRow("Project engine")).toBeInViewport();
+          expect(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          ).toBe(true);
+          if (startup.issue === "workspace_busy") {
+            await expect(
+              page.getByText("PID 4242 · HTTP port 8005", { exact: true }),
+            ).toBeVisible();
+          }
+          await page
+            .getByRole("button", {
+              name: "Open daemon diagnostics",
+              exact: true,
+            })
+            .click();
+          await expect(
+            page.getByRole("heading", { name: "Sittella Daemon", exact: true }),
+          ).toBeVisible();
+          await expect(
+            page.getByRole("heading", { name: "Daemon dashboard required" }),
+          ).toBeVisible();
+          const dashboard = page.getByRole("link", {
+            name: "Open daemon dashboard",
+            exact: true,
+          });
+          await expect(dashboard).toBeVisible();
+          await expect(dashboard).toHaveAttribute("href", `${DAEMON_ORIGIN}/`);
+          await expect(dashboard).toHaveAttribute("target", "_blank");
+          await expect(dashboard).toHaveAttribute("rel", "noopener noreferrer");
+          await expect(
+            page.getByRole("heading", { name: "Daemon status", exact: true }),
+          ).toHaveCount(0);
+          await page
+            .getByRole("button", { name: "Component versions", exact: true })
+            .click();
+          await expect(versionRow("Running daemon")).toContainText("8.6.3");
+          await expect(versionRow("Running daemon")).toContainText(
+            "Last observed",
+          );
+          await expect(versionRow("Installed runtime")).toContainText(
+            "Not detected",
+          );
+          await expect
+            .poll(() =>
+              page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+              ),
+            )
+            .toBe(true);
+          await page.getByRole("button", { name: "Back", exact: true }).click();
+          await expect(
+            page.getByRole("heading", { name: startup.title, exact: true }),
+          ).toBeVisible();
+          await expect(
+            page.getByRole("button", { name: "Continue", exact: true }),
+          ).toHaveCount(0);
+          await page.waitForLoadState("networkidle");
+          await Promise.all(credentialInspections);
+          expect(mutations).toEqual([]);
+          expect(workerRequests).toEqual([]);
+          expect(daemonRequests).toEqual([]);
+          expect(unexpectedRequests).toEqual([]);
+          expect(credentialLeaks).toEqual([]);
+        });
+      }
+    }
+  }
+}

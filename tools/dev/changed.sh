@@ -46,8 +46,8 @@ add() { case " $components " in *" $1 "*) ;; *) components="$components $1" ;; e
 while IFS= read -r f; do
   [ -z "$f" ] && continue
   case "$f" in
-    refact-agent/engine/*)        add engine ;;
-    refact-agent/gui/*)           add gui ;;
+    sittella-agent/engine/*)        add engine ;;
+    sittella-agent/gui/*)           add gui ;;
     plugins/vscode/*)             add vscode ;;
     plugins/intellij/*)           add intellij ;;
     docs/*)                       add docs ;;

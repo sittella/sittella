@@ -1,0 +1,66 @@
+[package]
+name = "sittella-features"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "sittella_features"
+path = "src/lib.rs"
+
+[features]
+bench = ["sittella-lsp/bench"]
+perf-tests = ["sittella-lsp/perf-tests"]
+
+[dependencies]
+sittella-lsp = { path = "../..", default-features = false }
+sittella-apps-core = { path = "../sittella-apps-core" }
+sittella-chat-api = { path = "../sittella-chat-api" }
+sittella-codegraph = { path = "../sittella-codegraph" }
+sittella-core = { path = "../sittella-core" }
+sittella-privacy = { path = "../sittella-privacy" }
+sittella-review-core = { path = "../sittella-review-core" }
+sittella-runtime-api = { path = "../sittella-runtime-api" }
+sittella-scheduler-core = { path = "../sittella-scheduler-core" }
+sittella-tool-api = { path = "../sittella-tool-api" }
+sittella-work-core = { path = "../sittella-work-core" }
+sittella-worktrees = { path = "../sittella-worktrees" }
+async-trait.workspace = true
+axum.workspace = true
+base64.workspace = true
+cap-fs-ext = "3.4"
+cap-std.workspace = true
+chrono.workspace = true
+chrono-tz = "0.10"
+dunce.workspace = true
+futures.workspace = true
+git2.workspace = true
+hyper.workspace = true
+iana-time-zone = "0.1"
+image.workspace = true
+libc.workspace = true
+notify = { version = "8.0.0", features = ["serde"] }
+parking_lot = { version = "0.12.1", features = ["arc_lock", "send_guard", "serde"] }
+regex.workspace = true
+reqwest.workspace = true
+roxmltree = "0.20.0"
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+shell-words.workspace = true
+tokio.workspace = true
+tokio-util = { version = "0.7.12", features = ["compat", "rt"] }
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+sittella-lsp = { path = "../..", default-features = false, features = ["test-support"] }
+sittella-agents-rt = { path = "../sittella-agents-rt", default-features = false }
+sittella-integrations-rt = { path = "../sittella-integrations-rt", default-features = false, features = ["test-support"] }
+sittella-scheduler-core = { path = "../sittella-scheduler-core", features = ["test-support"] }
+# Tests only, never a normal or build dependency: the /event-bus endpoint moved into sittella-server, and the review and scheduler topic tests drive it.
+sittella-server = { path = "../sittella-server", default-features = false }
+serde_yaml.workspace = true
+serial_test = "3"
+tempfile.workspace = true
+tower = { version = "0.4", features = ["util"] }

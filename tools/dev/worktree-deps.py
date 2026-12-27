@@ -11,7 +11,7 @@ from typing import TypedDict
 
 
 SCHEMA = 1
-RECEIPT = ".refact-deps-receipt.json"
+RECEIPT = ".sittella-deps-receipt.json"
 EXCLUDED = {
     ".cache", ".vite", ".vite-temp", ".vitest", ".turbo", ".parcel-cache",
     ".eslintcache", ".rpt2_cache", ".tscache", ".swc", ".rollup.cache",
@@ -245,7 +245,7 @@ def prepare(checkout, package, source, receipt_path, receipt_sha256, environment
     output, owner = destination(checkout, package)
     ownership = pinned_receipt(ownership_path, ownership_sha256)
     if (set(ownership) != set(CheckoutReceipt.__annotations__)
-            or ownership.get("schema") != SCHEMA or ownership.get("kind") != "refact-owned-checkout"
+            or ownership.get("schema") != SCHEMA or ownership.get("kind") != "sittella-owned-checkout"
             or ownership.get("owner") != owner or not isinstance(ownership.get("owner_id"), str)
             or not ownership["owner_id"]):
         raise Refusal("Trusted checkout receipt does not authorize this checkout identity/package")
@@ -259,7 +259,7 @@ def prepare(checkout, package, source, receipt_path, receipt_sha256, environment
     if source_key != target_key:
         raise Refusal("Dependency inputs differ (manifest/lockfile/patches/environment); prepare a matching trusted source offline")
     if (set(receipt) != set(SourceReceipt.__annotations__)
-            or receipt.get("schema") != SCHEMA or receipt.get("kind") != "refact-managed-dependency-install"
+            or receipt.get("schema") != SCHEMA or receipt.get("kind") != "sittella-managed-dependency-install"
             or not isinstance(receipt.get("producer"), str) or not receipt["producer"]
             or not isinstance(receipt.get("install_id"), str) or not receipt["install_id"]
             or receipt.get("source") != str(source) or receipt.get("inputs") != source_inputs

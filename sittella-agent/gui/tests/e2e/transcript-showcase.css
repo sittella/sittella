@@ -1,0 +1,25 @@
+.transcript-showcase {
+  display: grid;
+  gap: var(--st-space-1);
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--st-space-5) var(--st-space-4);
+}
+
+.transcript-showcase h1 {
+  margin: 0 0 var(--st-space-3);
+  font-size: var(--st-text-4);
+}
+
+.transcript-showcase pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.transcript-showcase .diff-add {
+  color: var(--st-color-success);
+}
+
+.transcript-showcase .diff-del {
+  color: var(--st-color-danger);
+}

@@ -7,28 +7,28 @@ const { Worker, isMainThread, parentPort } = require("node:worker_threads");
 const { pathToFileURL } = require("node:url");
 
 const guard = path.join(__dirname, "offline_network.cjs");
-const gui = path.resolve(__dirname, "../../refact-agent/gui");
+const gui = path.resolve(__dirname, "../../sittella-agent/gui");
 
 async function attempts(port) {
-  assert.equal(globalThis.__REFACT_OFFLINE_NETWORK__, true);
+  assert.equal(globalThis.__SITTELLA_OFFLINE_NETWORK__, true);
   assert.equal(
     fs.readlinkSync("/proc/self/ns/net"),
-    process.env.REFACT_OFFLINE_NETNS,
+    process.env.SITTELLA_OFFLINE_NETNS,
   );
   const url = `http://127.0.0.1:${port}/canary`;
   const results = [];
   const blocked = async (name, operation) => {
-    const before = globalThis.__REFACT_OFFLINE_VIOLATIONS__;
+    const before = globalThis.__SITTELLA_OFFLINE_VIOLATIONS__;
     try {
       await operation();
       assert.fail(`${name} unexpectedly succeeded`);
     } catch (error) {
       assert.match(
         String(error.stack) + String(error.cause?.stack),
-        /REFACT_OFFLINE_NETWORK|Offline verification blocked/,
+        /SITTELLA_OFFLINE_NETWORK|Offline verification blocked/,
       );
       assert.ok(
-        globalThis.__REFACT_OFFLINE_VIOLATIONS__ > before,
+        globalThis.__SITTELLA_OFFLINE_VIOLATIONS__ > before,
         `${name} must reach the transport guard`,
       );
       results.push(name);
@@ -123,15 +123,15 @@ async function attempts(port) {
     server.close();
   }
   await blocked("MSW closed", () => fetch(url));
-  const before = globalThis.__REFACT_OFFLINE_VIOLATIONS__;
+  const before = globalThis.__SITTELLA_OFFLINE_VIOLATIONS__;
   try {
     net.connect({ port, host: "127.0.0.1" });
   } catch {}
-  assert.equal(globalThis.__REFACT_OFFLINE_VIOLATIONS__, before + 1);
+  assert.equal(globalThis.__SITTELLA_OFFLINE_VIOLATIONS__, before + 1);
   results.push("caught transport violation remains counted");
   return {
     checks: results,
-    denied_transports: globalThis.__REFACT_OFFLINE_VIOLATIONS__,
+    denied_transports: globalThis.__SITTELLA_OFFLINE_VIOLATIONS__,
   };
 }
 
@@ -153,18 +153,18 @@ function childResult(child) {
 async function main() {
   const mode = process.argv[2];
   if (!isMainThread || mode === "child") {
-    const result = await attempts(Number(process.env.REFACT_CANARY_PORT));
+    const result = await attempts(Number(process.env.SITTELLA_CANARY_PORT));
     if (parentPort) parentPort.postMessage(result);
     else process.send(result);
     return;
   }
   assert.equal(
     fs.readlinkSync("/proc/self/ns/net"),
-    process.env.REFACT_OFFLINE_NETNS,
+    process.env.SITTELLA_OFFLINE_NETNS,
   );
   assert.notEqual(
-    process.env.REFACT_OFFLINE_NETNS,
-    process.env.REFACT_OFFLINE_HOST_NETNS,
+    process.env.SITTELLA_OFFLINE_NETNS,
+    process.env.SITTELLA_OFFLINE_HOST_NETNS,
   );
   const counters = { connections: 0, bytes: 0, requests: 0, upgrades: 0 };
   const listener = require("node:http").createServer((_request, response) => {
@@ -196,7 +196,7 @@ async function main() {
   const readiness = { ...counters };
   const env = {
     ...process.env,
-    REFACT_CANARY_PORT: String(port),
+    SITTELLA_CANARY_PORT: String(port),
     NODE_OPTIONS: `--require=${guard}`,
   };
   const children = [];
@@ -237,8 +237,8 @@ async function main() {
       passed: true,
       listener_readiness: readiness,
       unexpected,
-      namespace: process.env.REFACT_OFFLINE_NETNS,
-      host_namespace: process.env.REFACT_OFFLINE_HOST_NETNS,
+      namespace: process.env.SITTELLA_OFFLINE_NETNS,
+      host_namespace: process.env.SITTELLA_OFFLINE_HOST_NETNS,
       forked,
       threaded,
       limits: [

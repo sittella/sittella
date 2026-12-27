@@ -1,7 +1,7 @@
 """Real Cargo regression tests; Python 3.10+ with tomli or 3.11+, Linux, cached dependencies.
 
 Run: python3 tools/dev/test_build_freshness.py -v
-Before-fix witness: REFACT_BUILD_SCRIPT_REF=<commit> python3 tools/dev/test_build_freshness.py BuildFreshness.test_default_warm_build_and_run -v
+Before-fix witness: SITTELLA_BUILD_SCRIPT_REF=<commit> python3 tools/dev/test_build_freshness.py BuildFreshness.test_default_warm_build_and_run -v
 Only build.rs is overridden by the optional Git ref; artifact support stays shipping code.
 All disposable repositories and compilation outputs live under engine/target.
 """
@@ -22,9 +22,9 @@ except ImportError:
 
 
 ROOT = Path(__file__).resolve().parents[2]
-ENGINE = ROOT / "refact-agent/engine"
+ENGINE = ROOT / "sittella-agent/engine"
 SCRATCH = ENGINE / "target/build-freshness-tests"
-CONTROLLER = Path("/etc/refact/worktree-cache/gui-controller.json")
+CONTROLLER = Path("/etc/sittella/worktree-cache/gui-controller.json")
 NAME = "freshness_probe"
 
 
@@ -132,9 +132,9 @@ class BuildFreshness(unittest.TestCase):
             cls.dependencies[name] = spec
         cls.runtime_shadow = manifest["dependencies"]["shadow-rs"]
         cls.script = (ENGINE / "build.rs").read_bytes()
-        reference = os.environ.get("REFACT_BUILD_SCRIPT_REF")
+        reference = os.environ.get("SITTELLA_BUILD_SCRIPT_REF")
         if reference:
-            result = subprocess.run(["git", "show", f"{reference}:refact-agent/engine/build.rs"],
+            result = subprocess.run(["git", "show", f"{reference}:sittella-agent/engine/build.rs"],
                                     cwd=ROOT, capture_output=True, timeout=30, check=True)
             cls.script = result.stdout
         cls.wrapper = cls.suite / "rustc-wrapper"
@@ -210,12 +210,12 @@ else:
             path = tools / name
             path.write_text(fake)
             path.chmod(0o755)
-        self.env = {k: v for k, v in os.environ.items() if not (k.startswith(("REFACT_", "VITE_", "CARGO_PROFILE_", "GIT_")) or k in {"NODE_OPTIONS", "NODE_ENV", "GITHUB_SHA", "CI_COMMIT_SHA", "VERCEL_GIT_COMMIT_SHA", "BUILD_VCS_NUMBER", "SOURCE_DATE_EPOCH", "RUSTC_WORKSPACE_WRAPPER", "RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS"})}
+        self.env = {k: v for k, v in os.environ.items() if not (k.startswith(("SITTELLA_", "VITE_", "CARGO_PROFILE_", "GIT_")) or k in {"NODE_OPTIONS", "NODE_ENV", "GITHUB_SHA", "CI_COMMIT_SHA", "VERCEL_GIT_COMMIT_SHA", "BUILD_VCS_NUMBER", "SOURCE_DATE_EPOCH", "RUSTC_WORKSPACE_WRAPPER", "RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS"})}
         self.env.update(PATH=str(tools) + os.pathsep + os.environ["PATH"], CARGO_TARGET_DIR=str(self.target),
                         CARGO_BUILD_JOBS="2", CARGO_NET_OFFLINE="true", RUSTC_WRAPPER=str(self.wrapper),
                         FRESHNESS_TOOL_LOG=str(self.log), FRESHNESS_RUSTC_LOG=str(self.rustc_log),
                         VITE_FRESHNESS_TEST="one", GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null")
-        self.write(self.root / ".gitignore", "engine/target/\ngui/node_modules/\ngui/dist/\nengine/assets/chat/dist/\nengine/assets/.refact-gui-*/\nbin/\n*.jsonl\n")
+        self.write(self.root / ".gitignore", "engine/target/\ngui/node_modules/\ngui/dist/\nengine/assets/chat/dist/\nengine/assets/.sittella-gui-*/\nbin/\n*.jsonl\n")
         self.git("init", "-q")
         self.git("add", "engine", "gui", ".gitignore")
         self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture")
@@ -243,7 +243,7 @@ else:
         if binary.exists():
             paths.append(binary)
         return ({str(path): path.stat().st_mtime_ns for path in paths if path.is_file()},
-                len(list((self.engine / "assets").glob(".refact-gui-*"))),
+                len(list((self.engine / "assets").glob(".sittella-gui-*"))),
                 len(self.lines(self.log)), len(self.lines(self.rustc_log)))
 
     def cargo(self, command="build", release=False, success=True, profile=None):
@@ -323,9 +323,9 @@ else:
         for mode in ["always", "release"]:
             with self.subTest(mode=mode):
                 if mode == "always":
-                    self.env["REFACT_GUI_ALWAYS_BUILD"] = "1"
+                    self.env["SITTELLA_GUI_ALWAYS_BUILD"] = "1"
                 else:
-                    self.env.pop("REFACT_GUI_ALWAYS_BUILD", None)
+                    self.env.pop("SITTELLA_GUI_ALWAYS_BUILD", None)
                 before = len(self.compilers())
                 retained = self.snapshot()[1]
                 for _ in range(2):
@@ -334,7 +334,7 @@ else:
                 self.assertEqual(self.snapshot()[1], retained + 2)
 
     def test_skip_gui_settles_without_controller_or_gui_inputs(self):
-        self.env.update(REFACT_SKIP_GUI_BUILD="1", REFACT_GUI_ALWAYS_BUILD="1", REFACT_USE_PREBUILT_GUI="1")
+        self.env.update(SITTELLA_SKIP_GUI_BUILD="1", SITTELLA_GUI_ALWAYS_BUILD="1", SITTELLA_USE_PREBUILT_GUI="1")
         shutil.rmtree(self.gui)
         self.git("checkout", "-b", "freshness/nested/identity")
         self.cargo()
@@ -354,7 +354,7 @@ else:
         self.assertFalse(fresh, "a new loose ref must invalidate packed-ref identity")
         out_dir = current_build_out_dir(result.stdout, self.engine / "Cargo.toml")
         frame = (out_dir / "runtime-build-info.bin").read_bytes()
-        prefix, suffix = b"\0REFACT_BUILD_INFO_V1\0", b"\0END_REFACT_BUILD_INFO\0"
+        prefix, suffix = b"\0SITTELLA_BUILD_INFO_V1\0", b"\0END_SITTELLA_BUILD_INFO\0"
         self.assertTrue(frame.startswith(prefix) and frame.endswith(suffix))
         self.assertEqual(json.loads(frame[len(prefix):-len(suffix)])["source_sha"], current)
         self.warm()
@@ -363,7 +363,7 @@ else:
     def test_prebuilt_precedes_always_and_refuses_before_compiler(self):
         if CONTROLLER.exists():
             self.skipTest("negative ingress case requires absent host controller; host controller is never modified")
-        self.env.update(REFACT_USE_PREBUILT_GUI="1", REFACT_GUI_ALWAYS_BUILD="1")
+        self.env.update(SITTELLA_USE_PREBUILT_GUI="1", SITTELLA_GUI_ALWAYS_BUILD="1")
         before = self.snapshot()
         for _ in range(2):
             _, result = self.cargo(success=False)

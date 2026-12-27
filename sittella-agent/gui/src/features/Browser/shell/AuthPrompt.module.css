@@ -1,0 +1,44 @@
+.form {
+  composes: stack from "./TabModal.module.css";
+}
+
+.lede,
+.caption,
+.warning,
+.error {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line-2)
+    var(--st-font-ui);
+}
+
+.lede {
+  color: var(--st-color-fg);
+}
+
+.lede strong {
+  font-weight: var(--st-weight-semibold);
+}
+
+.caption {
+  color: var(--st-color-muted);
+}
+
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--st-space-2);
+  padding: var(--st-space-2) var(--st-space-3);
+  color: var(--st-color-fg);
+  background: var(--st-color-warning-soft);
+  border-inline-start: var(--st-space-2xs) solid var(--st-color-warning);
+  border-radius: var(--st-radius-chip);
+}
+
+.warning > span {
+  min-width: 0;
+}
+
+.error {
+  color: var(--st-color-danger);
+}

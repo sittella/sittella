@@ -1,19 +1,19 @@
 services:
-  refact:
+  sittella:
     build:
       context: .
       args:
-        REFACT_VERSION: __REFACT_VERSION__
+        SITTELLA_VERSION: ${SITTELLA_VERSION:-__SITTELLA_VERSION__}
     environment:
-      REFACT_DAEMON_BIND: 0.0.0.0
-      REFACT_DAEMON_PORT: ${REFACT_DAEMON_PORT:-8488}
-      REFACT_DAEMON_TOKEN: ${REFACT_DAEMON_TOKEN:?set REFACT_DAEMON_TOKEN}
+      SITTELLA_DAEMON_BIND: 0.0.0.0
+      SITTELLA_DAEMON_PORT: ${SITTELLA_DAEMON_PORT:-8488}
+      SITTELLA_DAEMON_TOKEN: ${SITTELLA_DAEMON_TOKEN:?set SITTELLA_DAEMON_TOKEN}
     ports:
-      - "${REFACT_DAEMON_PORT:-8488}:${REFACT_DAEMON_PORT:-8488}"
+      - "${SITTELLA_DAEMON_PORT:-8488}:${SITTELLA_DAEMON_PORT:-8488}"
     volumes:
-      - ${REFACT_PROJECT_PATH:-../..}:/projects/workspace
-      - refact-state:/var/lib/refact
+      - ${SITTELLA_PROJECT_PATH:-../..}:/projects/workspace
+      - sittella-state:/var/lib/sittella
     restart: unless-stopped
 
 volumes:
-  refact-state:
+  sittella-state:

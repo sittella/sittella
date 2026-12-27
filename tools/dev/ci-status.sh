@@ -7,14 +7,14 @@
 #
 # Usage:
 #   tools/dev/ci-status.sh <run-url | job-url | run-id>
-#   tools/dev/ci-status.sh https://github.com/JegernOUTT/refact/actions/runs/26750108081
-#   tools/dev/ci-status.sh 26750108081
+#   tools/dev/ci-status.sh https://github.com/sittella/sittella/actions/runs/<run-id>
+#   tools/dev/ci-status.sh <run-id>
 #
 # Env:
-#   GH_REPO   owner/repo (default JegernOUTT/refact)
+#   GH_REPO   owner/repo (default sittella/sittella)
 set -uo pipefail
 
-REPO="${GH_REPO:-JegernOUTT/refact}"
+REPO="${GH_REPO:-sittella/sittella}"
 ARG="${1:-}"
 if [ -z "$ARG" ]; then
   echo "usage: ci-status.sh <run-url | job-url | run-id>" >&2

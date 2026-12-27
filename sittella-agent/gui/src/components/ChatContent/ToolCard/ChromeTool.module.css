@@ -1,0 +1,152 @@
+.sectionStack {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-3);
+}
+
+.block {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-1);
+}
+
+.blockLabel,
+.muted {
+  color: var(--st-color-muted);
+}
+
+.mono {
+  min-width: 0;
+  font-family: var(--st-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.stepList {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-1);
+  margin: 0;
+  padding-inline-start: var(--st-space-5);
+}
+
+.stepItem {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stepItem[data-status="error"] {
+  color: var(--st-color-danger);
+}
+
+.stepSummary {
+  display: block;
+  min-width: 0;
+}
+
+.chipRow {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0 var(--st-space-2);
+  color: var(--st-color-muted);
+}
+
+.factItem + .factItem::before {
+  content: "·";
+  margin-inline-end: var(--st-space-2);
+  color: var(--st-color-muted);
+}
+
+.factItem[data-tone="warning"] {
+  color: var(--st-color-warning);
+}
+
+.locatorEcho {
+  display: block;
+  min-width: 0;
+  padding-inline-start: var(--st-space-2);
+  color: var(--st-color-accent);
+  font-family: var(--st-font-mono);
+  border-inline-start: var(--st-hairline) solid var(--st-border);
+  overflow-wrap: anywhere;
+}
+
+.warnings {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-1);
+  color: var(--st-color-warning);
+  overflow-wrap: anywhere;
+}
+
+.warningText {
+  color: var(--st-color-warning);
+  overflow-wrap: anywhere;
+}
+
+.assertion {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-2);
+  padding-inline-start: var(--st-space-2);
+  border-inline-start: var(--st-hairline) solid var(--st-color-success);
+}
+
+.assertion[data-status="error"] {
+  border-inline-start-color: var(--st-color-danger);
+}
+
+.assertionHead {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--st-space-2);
+}
+
+.assertionStatus {
+  color: var(--st-color-success);
+}
+
+.assertion[data-status="error"] .assertionStatus {
+  color: var(--st-color-danger);
+}
+
+.assertionValues {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--st-space-2);
+}
+
+@container (max-width: 360px) {
+  .assertionValues {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.screenshotGrid {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--st-overlay-popover-min)), 1fr)
+  );
+  gap: var(--st-space-2);
+}
+
+.capture {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: var(--st-space-1);
+}
+
+.errorList {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-1);
+  margin: 0;
+  padding-inline-start: var(--st-space-4);
+  overflow-wrap: anywhere;
+}

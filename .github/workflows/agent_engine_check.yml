@@ -1,4 +1,4 @@
-name: Refact Agent Engine CI check
+name: Sittella Agent Engine CI check
 
 on:
   workflow_call:
@@ -58,12 +58,12 @@ concurrency:
 
 defaults:
   run:
-    working-directory: refact-agent/engine
+    working-directory: sittella-agent/engine
 
 env:
-  REFACT_SOURCE_SHA: ${{ inputs.source_sha || inputs.expected_sha || github.sha }}
+  SITTELLA_SOURCE_SHA: ${{ inputs.source_sha || inputs.expected_sha || github.sha }}
   RUSTUP_TOOLCHAIN: ${{ inputs.rust_toolchain || 'stable' }}
-  REFACT_SKIP_GUI_BUILD: "1"
+  SITTELLA_SKIP_GUI_BUILD: "1"
   CARGO_INCREMENTAL: 0
   CARGO_NET_RETRY: 10
 
@@ -124,26 +124,26 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: |
-            refact-agent/engine -> target
+            sittella-agent/engine -> target
           key: ci-test-linux-x64
           shared-key: ci-test-linux-x64
           cache-bin: false
 
-      # Integration tests compile first, so the plain refact-lsp library (identical in both builds)
+      # Integration tests compile first, so the plain sittella-lsp library (identical in both builds)
       # compiles on its own; the library-test build then only adds the test harnesses. Compiled
-      # together, that library and refact-lsp's library-test harness exhaust the runner's memory.
+      # together, that library and sittella-lsp's library-test harness exhaust the runner's memory.
       - name: Compile workspace integration tests
         timeout-minutes: 120
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           cargo test --workspace --profile ci-test --test '*' --no-run
 
       - name: Compile workspace library tests
         timeout-minutes: 120
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           cargo test --workspace --profile ci-test --lib --no-run
 
       - name: Run workspace library tests
@@ -151,7 +151,7 @@ jobs:
           RUST_MIN_STACK: "67108864"
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
           cargo test --workspace --profile ci-test --lib 2>&1 | tee test-output.txt
           python ../../tools/dev/ci_tests.py verify-output test-output.txt
@@ -161,38 +161,38 @@ jobs:
           RUST_MIN_STACK: "67108864"
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
           cargo test --workspace --profile ci-test --test '*' 2>&1 | tee test-output.txt
           python ../../tools/dev/ci_tests.py verify-output test-output.txt
 
       # Owned subjects are binaries of the integration-test build above. `cargo build` (no
       # dev-dependency features) or `cargo test` without --workspace resolves features
-      # differently and recompiles refact-lsp; this reuses the build, rebuilding only if stale.
-      - name: Build refact daemon binary
+      # differently and recompiles sittella-lsp; this reuses the build, rebuilding only if stale.
+      - name: Build sittella daemon binary
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           cargo test --locked --workspace --profile ci-test --test '*' --no-run
-          test -x target/ci-test/refact
+          test -x target/ci-test/sittella
 
       - name: Smoke test the native CLI launcher (Linux x64)
-        run: python3 tests/test_cli_launcher_smoke.py target/ci-test/refact
+        run: python3 tests/test_cli_launcher_smoke.py target/ci-test/sittella
 
       - name: Run daemon E2E suite
         env:
           RUST_MIN_STACK: "67108864"
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
-          REFACT_DAEMON_E2E=1 PYTHON3=python3 cargo test --workspace --profile ci-test --test it -- daemon_e2e:: --ignored --nocapture --test-threads=1 2>&1 | tee daemon-output.txt
+          SITTELLA_DAEMON_E2E=1 PYTHON3=python3 cargo test --workspace --profile ci-test --test it -- daemon_e2e:: --ignored --nocapture --test-threads=1 2>&1 | tee daemon-output.txt
           python ../../tools/dev/ci_tests.py verify-daemon-e2e daemon-output.txt
 
       - name: Build owned tool-job fixture subject
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           cargo test --locked --workspace --profile ci-test --test '*' --no-run
-          test -x target/ci-test/refact-lsp
+          test -x target/ci-test/sittella-lsp
 
       - uses: actions/setup-python@v5
         with:
@@ -207,7 +207,7 @@ jobs:
       - name: Run required owned worker integration suites
         shell: bash
         run: |
-          binary="$PWD/target/ci-test/refact-lsp"
+          binary="$PWD/target/ci-test/sittella-lsp"
           python3 tests/owned_engine.py --binary "$binary" --binary-sha256 "$(sha256sum "$binary" | cut -d' ' -f1)"
 
       - name: Retain owned integration evidence
@@ -215,14 +215,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: owned-integration-${{ inputs.source_sha || inputs.expected_sha || github.sha }}
-          path: .refact/verification/owned-integration/
+          path: .sittella/verification/owned-integration/
           include-hidden-files: true
           if-no-files-found: error
 
       - name: Run required owned utility integration suites
         shell: bash
         run: |
-          binary="$PWD/target/ci-test/refact-lsp"
+          binary="$PWD/target/ci-test/sittella-lsp"
           python3 tests/owned_utility_tests.py --binary "$binary" --binary-sha256 "$(sha256sum "$binary" | cut -d' ' -f1)"
 
       - name: Retain owned utility evidence
@@ -230,20 +230,20 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: owned-utility-${{ inputs.source_sha || inputs.expected_sha || github.sha }}
-          path: .refact/verification/owned-utility/
+          path: .sittella/verification/owned-utility/
           include-hidden-files: true
           if-no-files-found: error
 
       - name: Run owned tool-job local-provider smoke
         shell: bash
         run: |
-          binary="$PWD/target/ci-test/refact-lsp"
+          binary="$PWD/target/ci-test/sittella-lsp"
           python3 tests/test_tool_jobs_smoke.py --binary "$binary" --binary-sha256 "$(sha256sum "$binary" | cut -d' ' -f1)"
 
       - name: Run required owned chat session suites
         shell: bash
         run: |
-          binary="$PWD/target/ci-test/refact-lsp"
+          binary="$PWD/target/ci-test/sittella-lsp"
           python3 tests/owned_chat_sessions.py --binary "$binary" --binary-sha256 "$(sha256sum "$binary" | cut -d' ' -f1)"
 
       - name: Retain owned chat session evidence
@@ -251,7 +251,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: owned-chat-sessions-${{ inputs.source_sha || inputs.expected_sha || github.sha }}
-          path: .refact/verification/owned-chat-sessions/
+          path: .sittella/verification/owned-chat-sessions/
           include-hidden-files: true
           if-no-files-found: error
 
@@ -259,7 +259,7 @@ jobs:
       - name: Run workspace documentation tests
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
           cargo test --workspace --profile ci-test --doc -- --test-threads=1 2>&1 | tee doc-output.txt
           python ../../tools/dev/ci_tests.py verify-output doc-output.txt
@@ -268,8 +268,8 @@ jobs:
     name: Platform tests (${{ matrix.target }})
     if: ${{ !inputs.browser_artifacts_only && !inputs.browser_roadmap_windows && (inputs.source_sha != '' || github.event_name != 'push' || startsWith(github.ref, 'refs/tags/')) }}
     env:
-      REFACT_SKIP_GUI_BUILD: "1"
-      # One job on Windows: refact-lsp's library-test harness ran out of memory there even when it
+      SITTELLA_SKIP_GUI_BUILD: "1"
+      # One job on Windows: sittella-lsp's library-test harness ran out of memory there even when it
       # compiled alone ("memory allocation of N bytes failed", jobs 146904723322 and 146911515498,
       # pinned nightly), so nothing may compile next to it. The integration build sets its own count.
       CARGO_BUILD_JOBS: ${{ startsWith(matrix.os, 'windows') && '1' || '2' }}
@@ -330,7 +330,7 @@ jobs:
           sudo apt-get install -y build-essential clang cmake libclang-dev lld mold libssl-dev pkg-config
 
       # The library-test build peaks at 12.4 GiB with two jobs on ac80bafe9 (13.9 GiB on 9e7006eb3;
-      # refact-lsp's harness alone 11.3 and 13.4 GiB; ci-test, stable rustc), close to the arm64
+      # sittella-lsp's harness alone 11.3 and 13.4 GiB; ci-test, stable rustc), close to the arm64
       # runner's 16 GB: its runner was shut down mid-build (jobs 147985541574, 148386155624,
       # 148529046002). The x86_64 check job above has the same swap.
       - name: Add swap space (Linux ARM)
@@ -348,16 +348,16 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: |
-            refact-agent/engine -> target
+            sittella-agent/engine -> target
           key: ci-test-${{ matrix.target }}-consistent-msvc-crt-v1
           shared-key: ci-test-${{ matrix.target }}-consistent-msvc-crt-v1
           cache-bin: false
 
       # As in the check job, each OS compiles its integration tests before its library tests, so the
-      # plain refact-lsp library never compiles next to refact-lsp's library-test harness.
+      # plain sittella-lsp library never compiles next to sittella-lsp's library-test harness.
       # Windows builds this step with two jobs, as the 16 GB Linux runners do (ARM: 89 min, no swap).
-      # With one, rustc's LLVM codegen for refact-lsp also gets a single jobserver token: the cold
-      # build took 70 min (job 147775505277) or timed out with refact-lsp still in codegen 47 min
+      # With one, rustc's LLVM codegen for sittella-lsp also gets a single jobserver token: the cold
+      # build took 70 min (job 147775505277) or timed out with sittella-lsp still in codegen 47 min
       # after its 52-minute frontend (job 147801925906). The job count does not change artifacts.
       # It took 63-115 min from e29399cc2 to 47e619ba4 (jobs 148248608623, 148386155747,
       # 148423501334, 148529045950).
@@ -366,29 +366,29 @@ jobs:
         timeout-minutes: 150
         env:
           RUST_MIN_STACK: "67108864"
-          REFACT_GUI_DIR: ${{ github.workspace }}\refact-agent\gui
+          SITTELLA_GUI_DIR: ${{ github.workspace }}\sittella-agent\gui
           CMAKE_POLICY_DEFAULT_CMP0091: NEW
           CMAKE_MSVC_RUNTIME_LIBRARY: MultiThreaded
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           cargo test --locked --workspace --profile ci-test --test '*' --target ${{ matrix.target }} --jobs 2 --no-run
 
       # One job (see the job env), so the library-test harnesses compile one after another:
       # 72 and 108 min on e29399cc2 and 0c5314324, then over 120 on 9e7006eb3 and 47e619ba4
-      # (jobs 148423501334, 148529045950; refact-lsp's harness alone took 54 min there, its
+      # (jobs 148423501334, 148529045950; sittella-lsp's harness alone took 54 min there, its
       # codegen half of it on one LLVM thread). The hosted 360-minute job limit still bounds the job.
       - name: Compile workspace library tests (Windows)
         if: startsWith(matrix.os, 'windows')
         timeout-minutes: 180
         env:
           RUST_MIN_STACK: "67108864"
-          REFACT_GUI_DIR: ${{ github.workspace }}\refact-agent\gui
+          SITTELLA_GUI_DIR: ${{ github.workspace }}\sittella-agent\gui
           CMAKE_POLICY_DEFAULT_CMP0091: NEW
           CMAKE_MSVC_RUNTIME_LIBRARY: MultiThreaded
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           cargo test --workspace --profile ci-test --lib --target ${{ matrix.target }} --no-run
 
       - name: Verify the Windows image PowerShell cache fixture
@@ -413,13 +413,13 @@ jobs:
         timeout-minutes: 90
         env:
           RUST_MIN_STACK: "67108864"
-          REFACT_TEST_WINDOWS_POWERSHELL_CACHE: ${{ steps.windows-powershell-cache.outputs.ready }}
-          REFACT_GUI_DIR: ${{ github.workspace }}\refact-agent\gui
+          SITTELLA_TEST_WINDOWS_POWERSHELL_CACHE: ${{ steps.windows-powershell-cache.outputs.ready }}
+          SITTELLA_GUI_DIR: ${{ github.workspace }}\sittella-agent\gui
           CMAKE_POLICY_DEFAULT_CMP0091: NEW
           CMAKE_MSVC_RUNTIME_LIBRARY: MultiThreaded
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
           cargo test --workspace --profile ci-test --lib --target ${{ matrix.target }} --no-fail-fast -- --nocapture --test-threads=1 2>&1 | tee test-output.txt
           python ../../tools/dev/ci_tests.py verify-output test-output.txt
@@ -434,7 +434,7 @@ jobs:
           OPENSSL_STATIC: "1"
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           cargo test --workspace --profile ci-test --test '*' --target ${{ matrix.target }} --no-run
 
       - name: Run workspace library tests (macOS)
@@ -444,7 +444,7 @@ jobs:
           OPENSSL_STATIC: "1"
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
           cargo test --workspace --profile ci-test --lib --target ${{ matrix.target }} --no-fail-fast 2>&1 | tee test-output.txt
           python ../../tools/dev/ci_tests.py verify-output test-output.txt
@@ -456,7 +456,7 @@ jobs:
           OPENSSL_STATIC: "1"
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
           cargo test --workspace --profile ci-test --lib --target ${{ matrix.target }} --no-fail-fast 2>&1 | tee test-output.txt
           python ../../tools/dev/ci_tests.py verify-output test-output.txt
@@ -466,12 +466,12 @@ jobs:
         timeout-minutes: 60
         env:
           RUST_MIN_STACK: "67108864"
-          REFACT_GUI_DIR: ${{ github.workspace }}\refact-agent\gui
+          SITTELLA_GUI_DIR: ${{ github.workspace }}\sittella-agent\gui
           CMAKE_POLICY_DEFAULT_CMP0091: NEW
           CMAKE_MSVC_RUNTIME_LIBRARY: MultiThreaded
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
           cargo test --locked --workspace --profile ci-test --test '*' --target ${{ matrix.target }} --no-fail-fast -- --nocapture --test-threads=1 2>&1 | tee test-output.txt
           python ../../tools/dev/ci_tests.py verify-output test-output.txt
@@ -483,26 +483,26 @@ jobs:
           OPENSSL_STATIC: "1"
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
           cargo test --workspace --profile ci-test --test '*' --target ${{ matrix.target }} --no-fail-fast 2>&1 | tee test-output.txt
           python ../../tools/dev/ci_tests.py verify-output test-output.txt
 
       # The launcher is a binary of the integration-test build above, so this cargo test is a
-      # no-op; `cargo build` would recompile refact-lsp without dev-dependency features.
-      # Env must match that build's: build scripts track REFACT_GUI_DIR and OPENSSL_STATIC.
+      # no-op; `cargo build` would recompile sittella-lsp without dev-dependency features.
+      # Env must match that build's: build scripts track SITTELLA_GUI_DIR and OPENSSL_STATIC.
       - name: Smoke test the native CLI launcher (Windows)
         if: startsWith(matrix.os, 'windows')
         timeout-minutes: 45
         env:
-          REFACT_GUI_DIR: ${{ github.workspace }}\refact-agent\gui
+          SITTELLA_GUI_DIR: ${{ github.workspace }}\sittella-agent\gui
           CMAKE_POLICY_DEFAULT_CMP0091: NEW
           CMAKE_MSVC_RUNTIME_LIBRARY: MultiThreaded
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           cargo test --locked --workspace --profile ci-test --test '*' --target ${{ matrix.target }} --no-run
-          binary="target/${{ matrix.target }}/ci-test/refact.exe"
+          binary="target/${{ matrix.target }}/ci-test/sittella.exe"
           test -x "$binary"
           python tests/test_cli_launcher_smoke.py "$binary"
 
@@ -513,9 +513,9 @@ jobs:
           OPENSSL_STATIC: "1"
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           cargo test --locked --workspace --profile ci-test --test '*' --target ${{ matrix.target }} --no-run
-          binary="target/${{ matrix.target }}/ci-test/refact"
+          binary="target/${{ matrix.target }}/ci-test/sittella"
           test -x "$binary"
           python tests/test_cli_launcher_smoke.py "$binary"
 
@@ -526,7 +526,7 @@ jobs:
           OPENSSL_STATIC: "1"
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
           cargo test --workspace --profile ci-test --test '*' --target ${{ matrix.target }} --no-fail-fast 2>&1 | tee test-output.txt
           python ../../tools/dev/ci_tests.py verify-output test-output.txt
@@ -574,21 +574,21 @@ jobs:
       - name: Restore browser crate build cache
         uses: swatinem/rust-cache@v2
         with:
-          workspaces: refact-agent/engine -> target
+          workspaces: sittella-agent/engine -> target
           key: browser-artifacts-windows-msvc-v1
           cache-bin: false
 
       - name: Verify browser crate and artifact consumers
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           git rev-parse HEAD
-          cargo test --locked --profile ci-test -p refact-browser --lib -- --nocapture --test-threads=1
+          cargo test --locked --profile ci-test -p sittella-browser --lib -- --nocapture --test-threads=1
 
       - name: Verify pending Chrome startup pipe deadline
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           set -o pipefail
           cargo test --locked --profile ci-test -p headless_chrome --lib pending_stderr_obeys_original_startup_deadline -- --nocapture --test-threads=1 2>&1 | tee test-output.txt
           python ../../tools/dev/ci_tests.py verify-output test-output.txt
@@ -597,7 +597,7 @@ jobs:
         if: ${{ inputs.browser_artifact_witnesses }}
         shell: bash
         run: |
-          export GITHUB_SHA="$REFACT_SOURCE_SHA"
+          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"
           python ../../tools/dev/browser_artifact_witness.py
 
       - name: Install LLVM for full engine build
@@ -608,7 +608,7 @@ jobs:
         if: ${{ inputs.browser_roadmap_windows }}
         shell: pwsh
         run: |
-          $env:GITHUB_SHA = $env:REFACT_SOURCE_SHA
+          $env:GITHUB_SHA = $env:SITTELLA_SOURCE_SHA
           $errors = $null
           [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path '../../tools/dev/browser_windows_roadmap_qualification.ps1').Path, [ref]$null, [ref]$errors) | Out-Null
           if ($errors.Count) { $errors | ForEach-Object { Write-Error $_ }; exit 1 }
@@ -618,11 +618,11 @@ jobs:
         shell: pwsh
         env:
           CARGO_BUILD_JOBS: "1"
-          REFACT_GUI_DIR: ${{ github.workspace }}\refact-agent\gui
+          SITTELLA_GUI_DIR: ${{ github.workspace }}\sittella-agent\gui
           CMAKE_POLICY_DEFAULT_CMP0091: NEW
           CMAKE_MSVC_RUNTIME_LIBRARY: MultiThreaded
         run: |
-          $env:GITHUB_SHA = $env:REFACT_SOURCE_SHA
+          $env:GITHUB_SHA = $env:SITTELLA_SOURCE_SHA
           ../../tools/dev/browser_windows_roadmap_qualification.ps1
 
       - name: Retain Windows roadmap evidence
@@ -639,5 +639,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: browser-artifact-witness-${{ github.sha }}
-          path: refact-agent/engine/target/browser-artifact-witness/
+          path: sittella-agent/engine/target/browser-artifact-witness/
           retention-days: 14

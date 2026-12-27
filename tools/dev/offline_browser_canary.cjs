@@ -6,14 +6,14 @@ const http = require("node:http");
 async function main() {
   assert.equal(
     fs.readlinkSync("/proc/self/ns/net"),
-    process.env.REFACT_OFFLINE_NETNS,
+    process.env.SITTELLA_OFFLINE_NETNS,
   );
   assert.notEqual(
-    process.env.REFACT_OFFLINE_NETNS,
-    process.env.REFACT_OFFLINE_HOST_NETNS,
+    process.env.SITTELLA_OFFLINE_NETNS,
+    process.env.SITTELLA_OFFLINE_HOST_NETNS,
   );
   const { chromium } = require(
-    path.resolve(__dirname, "../../refact-agent/gui/node_modules/playwright"),
+    path.resolve(__dirname, "../../sittella-agent/gui/node_modules/playwright"),
   );
   const counters = { connections: 0, bytes: 0, requests: 0, upgrades: 0 };
   const listener = http.createServer((_request, response) => {
@@ -137,7 +137,7 @@ async function main() {
       unexpected,
       checks: results,
       intercepted,
-      namespace: process.env.REFACT_OFFLINE_NETNS,
+      namespace: process.env.SITTELLA_OFFLINE_NETNS,
     };
     fs.writeFileSync(process.argv[2], JSON.stringify(report, null, 2));
     process.stdout.write(JSON.stringify(report, null, 2) + "\n");

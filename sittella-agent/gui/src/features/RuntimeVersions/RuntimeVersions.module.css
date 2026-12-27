@@ -1,0 +1,72 @@
+.root {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  container-type: inline-size;
+  color: var(--st-color-fg);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-2);
+}
+
+.centered {
+  align-items: center;
+}
+
+.trigger {
+  color: var(--st-color-muted);
+}
+
+.trigger svg {
+  transition: transform var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.trigger[data-state="open"] svg {
+  transform: rotate(180deg);
+}
+
+.list {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--st-space-2);
+  margin: var(--st-space-3) 0 0;
+  text-align: left;
+}
+
+.row {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.row dt {
+  color: var(--st-color-muted);
+  font-weight: var(--st-weight-semibold);
+}
+
+.row dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.metadata {
+  display: block;
+  color: var(--st-color-muted);
+}
+
+@container (min-width: 340px) {
+  .row {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    column-gap: var(--st-space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger svg {
+    transition: none;
+  }
+}

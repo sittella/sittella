@@ -1,0 +1,139 @@
+package dev.sittella.notifications
+
+import com.intellij.ide.BrowserUtil
+import com.intellij.ide.actions.ShowSettingsUtilImpl
+import com.intellij.notification.Notification
+import com.intellij.notification.NotificationAction
+import com.intellij.notification.NotificationGroupManager
+import com.intellij.notification.NotificationType
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.application.ModalityState
+import com.intellij.openapi.editor.EditorFactory
+import com.intellij.openapi.editor.event.EditorFactoryEvent
+import com.intellij.openapi.editor.event.EditorFactoryListener
+import com.intellij.openapi.project.Project
+import dev.sittella.PluginState
+import dev.sittella.SittellaBundle
+import dev.sittella.Resources
+import dev.sittella.panes.sharedchat.openChat
+import dev.sittella.utils.getLastUsedProject
+import java.awt.event.FocusEvent
+import java.awt.event.FocusListener
+
+private var lastNotification: Notification? = null
+private var lastRegularNotification: Notification? = null
+
+private fun showSettingsDialog(project: Project, settingsId: String) {
+    ApplicationManager.getApplication().invokeLater({
+        if (!project.isDisposed) {
+            ShowSettingsUtilImpl.showSettingsDialog(project, settingsId, null)
+        }
+    }, ModalityState.defaultModalityState())
+}
+
+private fun removeLastNotification() {
+    lastNotification?.apply {
+        expire()
+        hideBalloon()
+    }
+}
+
+private fun removeLastRegularNotification() {
+    lastRegularNotification?.apply {
+        expire()
+        hideBalloon()
+    }
+}
+
+fun startup() {
+    val focusListener = object : FocusListener {
+        override fun focusGained(e: FocusEvent?) {}
+        override fun focusLost(e: FocusEvent?) {
+            removeLastRegularNotification()
+        }
+    }
+
+    EditorFactory.getInstance().addEditorFactoryListener(object : EditorFactoryListener {
+        override fun editorCreated(event: EditorFactoryEvent) {
+            event.editor.contentComponent.addFocusListener(focusListener)
+        }
+
+        override fun editorReleased(event: EditorFactoryEvent) {
+            event.editor.contentComponent.removeFocusListener(focusListener)
+        }
+
+    }, PluginState.instance)
+}
+
+fun emitInfo(msg: String, needToDeleteLast: Boolean = true) {
+    if (needToDeleteLast) removeLastNotification()
+    val project = getLastUsedProject()
+    val notification = NotificationGroupManager.getInstance().getNotificationGroup(Resources.NOTIFICATION_GROUP_ID)
+        .createNotification(Resources.titleStr, msg, NotificationType.INFORMATION)
+    notification.icon = Resources.Icons.LOGO_RED_16x16
+
+    notification.addAction(NotificationAction.createSimple(SittellaBundle.message("notifications.settingsAndPrivacy")) {
+        notification.expire()
+        showSettingsDialog(project, Resources.SETTINGS_ID)
+    })
+    notification.notify(project)
+}
+
+@Suppress("DialogTitleCapitalization")
+fun emitInfoWithDocLink(msg: String, docUrl: String, needToDeleteLast: Boolean = true) {
+    if (needToDeleteLast) removeLastNotification()
+    val project = getLastUsedProject()
+    val notification = NotificationGroupManager.getInstance().getNotificationGroup(Resources.NOTIFICATION_GROUP_ID)
+        .createNotification(Resources.titleStr, msg, NotificationType.INFORMATION)
+    notification.icon = Resources.Icons.LOGO_RED_16x16
+
+    notification.addAction(NotificationAction.createSimple("Open Documentation") {
+        BrowserUtil.browse(docUrl)
+        notification.expire()
+    })
+    notification.addAction(NotificationAction.createSimple(SittellaBundle.message("notifications.settingsAndPrivacy")) {
+        notification.expire()
+        showSettingsDialog(project, Resources.SETTINGS_ID)
+    })
+    notification.notify(project)
+}
+
+@Suppress("DialogTitleCapitalization")
+fun emitChat(project: Project, msg: String, chatId: String? = null) {
+    removeLastNotification()
+    val notification = NotificationGroupManager.getInstance().getNotificationGroup(Resources.NOTIFICATION_GROUP_ID)
+        .createNotification(Resources.titleStr, msg, NotificationType.INFORMATION)
+    notification.icon = Resources.Icons.LOGO_RED_16x16
+
+    notification.addAction(NotificationAction.createSimple("Open Chat") {
+        notification.expire()
+        openChat(project, chatId)
+    })
+    notification.notify(project)
+    lastNotification = notification
+}
+
+fun emitWarning(msg: String) {
+    removeLastNotification()
+    val project = getLastUsedProject()
+    val notification = NotificationGroupManager.getInstance().getNotificationGroup(Resources.NOTIFICATION_GROUP_ID)
+        .createNotification(Resources.titleStr, msg, NotificationType.WARNING)
+    notification.icon = Resources.Icons.LOGO_RED_16x16
+    notification.notify(project)
+    lastNotification = notification
+}
+
+fun emitError(msg: String) {
+    removeLastNotification()
+    val project = getLastUsedProject()
+    val notification = NotificationGroupManager.getInstance().getNotificationGroup(Resources.NOTIFICATION_GROUP_ID)
+        .createNotification(Resources.titleStr, msg, NotificationType.ERROR)
+    notification.icon = Resources.Icons.LOGO_RED_16x16
+
+    notification.addAction(NotificationAction.createSimple(SittellaBundle.message("notifications.settingsAndPrivacy")) {
+        notification.expire()
+        showSettingsDialog(project, Resources.SETTINGS_ID)
+    })
+    notification.notify(project)
+    lastNotification = notification
+}

@@ -1,0 +1,171 @@
+.tabRoot {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--st-space-5);
+}
+
+.stateCard {
+  display: flex;
+  min-height: 260px;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--st-border);
+  background: var(--st-surface-glass);
+  box-shadow: var(--st-elev-panel);
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+.refreshing {
+  margin: 0;
+  color: var(--st-color-muted);
+  font: var(--st-text-1) / var(--st-line) var(--st-font-ui);
+}
+
+.chartGrid {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--st-space-4);
+}
+
+.chartCard,
+.tableSurface,
+.summaryCard {
+  min-width: 0;
+  border-color: var(--st-border);
+  background: var(--st-surface-glass);
+  box-shadow: var(--st-elev-panel);
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+.chartCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-3);
+}
+
+.chartTitle,
+.summaryTitle,
+.summaryText,
+.pathText,
+.metaText {
+  margin: 0;
+}
+
+.chartTitle,
+.summaryTitle {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.chartCanvas {
+  min-width: 0;
+  height: 280px;
+}
+
+.tableSurface,
+.summaryCard {
+  padding: var(--st-space-3);
+}
+
+.pathText {
+  max-width: 38ch;
+  overflow: hidden;
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metaText {
+  color: var(--st-color-muted);
+  font: var(--st-text-1) / var(--st-line) var(--st-font-ui);
+}
+
+.monoText {
+  font-family: var(--st-font-mono);
+}
+
+.confidenceCell {
+  display: grid;
+  min-width: 140px;
+  gap: var(--st-space-1);
+}
+
+.confidenceProgress {
+  overflow: hidden;
+  width: 100%;
+  min-width: 140px;
+  height: var(--st-space-2);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-pill);
+  background: var(--st-surface-2);
+  appearance: none;
+}
+
+.confidenceProgress::-webkit-progress-bar {
+  border-radius: inherit;
+  background: var(--st-surface-2);
+}
+
+.confidenceProgress::-webkit-progress-value {
+  border-radius: inherit;
+  background: var(--st-color-accent);
+}
+
+.confidenceProgress::-moz-progress-bar {
+  border-radius: inherit;
+  background: var(--st-color-accent);
+}
+
+.summaryList {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summaryItem {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--st-space-1);
+  padding-bottom: var(--st-space-2);
+  border-bottom: var(--st-hairline) solid var(--st-border);
+}
+
+.summaryItem:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.summaryText {
+  color: var(--st-color-muted);
+  font: var(--st-text-2) / var(--st-line) var(--st-font-ui);
+}
+
+.badgeRow {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .stateCard,
+  .chartCard,
+  .tableSurface,
+  .summaryCard {
+    backdrop-filter: none;
+  }
+}

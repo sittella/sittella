@@ -10,7 +10,7 @@ import {
     setInputValue,
     isUserMessage,
     UserMessage,
-} from "refact-chat-js/dist/events";
+} from "sittella-chat-js/dist/events";
 
 
 type CodeLensWireItem = {
@@ -34,7 +34,7 @@ class ExperimentalLens extends vscode.CodeLens {
     ) {
         super(range, {
             title: msg,
-            command: 'refactaicmd.codeLensClicked',
+            command: 'sittellacmd.codeLensClicked',
             arguments: [arg0, arg1, range]
         });
     }
@@ -56,11 +56,11 @@ export class LensProvider implements vscode.CodeLensProvider
         document: vscode.TextDocument,
     ): Promise<vscode.CodeLens[]>
     {
-        const codeLensIsEnabled = vscode.workspace.getConfiguration("refactai").get<boolean>("codeLens") ?? true;
+        const codeLensIsEnabled = vscode.workspace.getConfiguration("sittella").get<boolean>("codeLens") ?? true;
         if (!codeLensIsEnabled) {
             return [];
         }
-        const debug = vscode.workspace.getConfiguration("refactai").get<boolean>("codeLensDebug") ?? false;
+        const debug = vscode.workspace.getConfiguration("sittella").get<boolean>("codeLensDebug") ?? false;
         let state = estate.state_of_document(document);
         if (!state) {
             return [];
@@ -239,21 +239,21 @@ export async function code_lens_execute(code_lens: string, range: any) {
             }
             editor.selection = new vscode.Selection(start_of_line, end_of_line);
             editor.revealRange(block_range);
-            vscode.commands.executeCommand('refactaicmd.callChat', '');
+            vscode.commands.executeCommand('sittellacmd.callChat', '');
             return;
         }
 
         if (global && global.side_panel && global.side_panel._view && global.side_panel._view.visible) {
             const current_page = global.side_panel.context.globalState.get("chat_page");
             if (typeof current_page === "string" && current_page !== '"chat"' || new_tab) {
-                vscode.commands.executeCommand('refactaicmd.callChat', '');
+                vscode.commands.executeCommand('sittellacmd.callChat', '');
             }
             sendCodeLensToChat(messages, relative_path, text, auto_submit);
             if (!auto_submit) {
                 global.is_chat_streaming = false;
             }
         } else {
-            vscode.commands.executeCommand('refactaicmd.callChat', '');
+            vscode.commands.executeCommand('sittellacmd.callChat', '');
             sendCodeLensToChat(messages, relative_path, text, auto_submit);
             if (!auto_submit) {
                 global.is_chat_streaming = false;

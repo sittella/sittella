@@ -1,0 +1,124 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--st-hairline);
+  border-radius: var(--st-radius-card);
+  background: var(--st-surface-glass);
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  flex-wrap: wrap;
+  padding: var(--st-space-2) var(--st-space-2);
+  border-bottom: 1px solid var(--st-hairline);
+}
+
+.search {
+  flex: 1;
+  min-width: 160px;
+}
+
+.levelChips {
+  display: flex;
+  gap: var(--st-space-1);
+}
+
+.levelChip {
+  cursor: pointer;
+  user-select: none;
+  font-size: var(--st-text-1);
+}
+
+.toolbarActions {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-1);
+}
+
+.actionActive {
+  color: var(--st-color-accent);
+  background: var(--st-color-accent-soft);
+}
+
+.viewFrame {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.view {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--st-space-2) 0;
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-1);
+  line-height: 1.6;
+}
+
+.line {
+  padding: 0 var(--st-space-3);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.line:hover {
+  background: var(--st-surface-1);
+}
+
+.latestPill {
+  position: absolute;
+  right: var(--st-space-3);
+  bottom: var(--st-space-3);
+  padding: var(--st-space-1) var(--st-space-2);
+  border: 1px solid var(--st-hairline);
+  border-radius: var(--st-radius-ctl);
+  background: var(--st-surface-glass);
+  color: var(--st-color-accent);
+  box-shadow: var(--st-elev-panel);
+  cursor: pointer;
+  font: inherit;
+}
+
+.lineError {
+  color: var(--st-color-danger);
+}
+
+.lineWarn {
+  color: var(--st-color-warning);
+}
+
+.statusBar {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-1);
+  padding: var(--st-space-1) var(--st-space-2);
+  border-top: 1px solid var(--st-hairline);
+  color: var(--st-color-muted);
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-1);
+  min-width: 0;
+}
+
+.statusSep {
+  color: var(--st-color-faint);
+}
+
+.statusPath {
+  min-width: 0;
+  max-width: 40ch;
+}
+
+.statusLive {
+  color: var(--st-color-success);
+}
+
+.statusPaused {
+  color: var(--st-color-warning);
+}

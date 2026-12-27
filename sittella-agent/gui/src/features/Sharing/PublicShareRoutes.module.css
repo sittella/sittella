@@ -1,0 +1,47 @@
+.viewer {
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: var(--st-space-4);
+  background: var(--st-bg);
+  color: var(--st-color-fg);
+  font-family: var(--st-font-ui);
+  font-size: var(--st-text-3);
+  line-height: var(--st-line-3);
+}
+
+.transcript > h1,
+.app > h1 {
+  margin: 0;
+  font-size: var(--st-text-5);
+  font-weight: var(--st-weight-semibold);
+  line-height: var(--st-line-5);
+}
+
+.meta {
+  margin: 0;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-2);
+  line-height: var(--st-line-2);
+}
+
+.transcript > article {
+  margin-block-start: var(--st-space-4);
+}
+
+.transcript [dir="auto"] {
+  text-align: start;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: var(--st-space-2);
+}
+
+.app iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+}

@@ -1,0 +1,17 @@
+/* Compatibility token shim - imported globally in Theme.tsx. */
+
+:root {
+  --z-base: var(--st-z-base, 0);
+  --z-dropdown: var(--st-z-dropdown, 100);
+  --z-popover: var(--st-z-popover, 200);
+  --z-tooltip: var(--st-z-tooltip, 300);
+  --z-fixed: var(--st-z-fixed, 400);
+  --z-modal: var(--st-z-modal, 500);
+  --z-overlay: var(--st-z-overlay, 600);
+
+  --motion-fast: var(--st-dur-fast, 150ms);
+  --motion-medium: var(--st-dur-med, 200ms);
+  --motion-slow: var(--st-dur-slow, 300ms);
+
+  --disabled-opacity: 0.5;
+}

@@ -1,0 +1,164 @@
+.root {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.summary {
+  padding: var(--st-space-2) 0;
+  border-bottom: var(--st-hairline) solid var(--st-border);
+}
+
+.summaryTop,
+.stats {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  min-width: 0;
+}
+
+.summaryTop,
+.stats {
+  flex-wrap: wrap;
+}
+
+.summaryTop {
+  justify-content: space-between;
+}
+
+.title {
+  color: var(--st-color-fg);
+  font-size: var(--st-text-3);
+  font-weight: var(--st-weight-semibold);
+}
+
+.mode,
+.statMuted,
+.label,
+.empty,
+.emptyDiffMessage {
+  color: var(--st-color-muted);
+}
+
+.mode,
+.statMuted,
+.label {
+  font-size: var(--st-text-1);
+}
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: var(--st-space-2);
+  margin-top: var(--st-space-2);
+}
+
+.metaItem {
+  min-width: 0;
+  padding: var(--st-space-2) 0;
+}
+
+.label {
+  display: block;
+  line-height: var(--st-line);
+}
+
+.value {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--st-color-fg);
+  font-size: var(--st-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stats {
+  margin-top: var(--st-space-2);
+}
+
+.added {
+  color: var(--st-color-success);
+  font-size: var(--st-text-1);
+}
+
+.removed {
+  color: var(--st-color-danger);
+  font-size: var(--st-text-1);
+}
+
+.truncation {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  margin-top: var(--st-space-2);
+  color: var(--st-color-warning);
+  font-size: var(--st-text-2);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) minmax(0, 1fr);
+  gap: var(--st-space-3);
+  margin-top: var(--st-space-3);
+}
+
+.fileTree {
+  min-width: 0;
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-1);
+  margin-top: var(--st-space-2);
+}
+
+.fileButton {
+  width: 100%;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.fileButtonInner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-1);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diffPane {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.diffPaneFull {
+  grid-column: 1 / -1;
+}
+
+.rawDiff {
+  max-height: 520px;
+  overflow: auto;
+  composes: scrollbarThin from "../shared/scrollbar.module.css";
+}
+
+.empty {
+  margin-top: var(--st-space-3);
+  font-size: var(--st-text-2);
+}
+
+.emptyDiffMessage {
+  padding: var(--st-space-4);
+  border: var(--st-hairline) dashed var(--st-border-strong);
+  border-radius: var(--st-radius-card);
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .content {
+    grid-template-columns: 1fr;
+  }
+}

@@ -22,8 +22,8 @@ REPO = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 import runtime_manifest as rm  # noqa: E402
 
-FIXTURE = REPO / "refact-agent/engine/crates/refact-self-update/tests/fixtures/runtime-manifest-v1.json"
-FIXTURE_DIGEST = "5ff571f38849b95bb0d1aa626ebe150a64c72a8ddcf750ea2f93e28bdd7bb9f2"
+FIXTURE = REPO / "sittella-agent/engine/crates/sittella-self-update/tests/fixtures/runtime-manifest-v1.json"
+FIXTURE_DIGEST = "c72247fa86a8fc62f00fe9dd61053b350ab38dba52d10df75da3858e09a603f6"
 PACKAGER = REPO / "tools/dev/package_engine_release_assets.sh"
 VERSION = "8.7.0-main-12-abcdef12"
 INVENTORY = {"schema": 1, "required_jobs": ["engine", "gui"],
@@ -31,7 +31,7 @@ INVENTORY = {"schema": 1, "required_jobs": ["engine", "gui"],
                          {"id": "engine-reusable", "lane": "engine", "required": True, "kind": "reusable"},
                          {"id": "buddy-live", "lane": "tooling", "required": False, "kind": "command",
                           "unavailable": "needs credentials"}]}
-RUN = {"repository_id": 123, "run_id": 789, "run_attempt": 1}
+RUN = {"repository_id": 1513154043, "run_id": 789, "run_attempt": 1}
 
 
 def build_info(target, version=VERSION, sha=None, extra=b""):
@@ -45,7 +45,7 @@ def git(root, *args):
 
 
 def make_repo(root: Path) -> str:
-    for rel in (*rm.CONFIG_FILES, *rm.JAVASCRIPT_LOCKS, "refact-agent/engine/Cargo.lock",
+    for rel in (*rm.CONFIG_FILES, *rm.JAVASCRIPT_LOCKS, "sittella-agent/engine/Cargo.lock",
                 ".github/workflows/build_all.yml", ".github/workflows/tests.yml"):
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -76,27 +76,27 @@ def make_release(out: Path, tmp: Path, sha: str, targets=rm.DEFAULT_RUNTIME_TARG
     for t in targets:
         d = dist / f"dist-{t}"
         d.mkdir(parents=True)
-        binary = "refact.exe" if "windows" in t else "refact"
+        binary = "sittella.exe" if "windows" in t else "sittella"
         (d / binary).write_bytes(build_info(t, sha=sha))
-        (d / ("refact-lsp.exe" if "windows" in t else "refact-lsp")).write_bytes(b"lsp")
+        (d / ("sittella-lsp.exe" if "windows" in t else "sittella-lsp")).write_bytes(b"lsp")
     subprocess.check_call(["bash", str(PACKAGER), "--version", VERSION, "--input-dir", str(dist),
                            "--output-dir", str(out)], stdout=subprocess.DEVNULL)
-    gui = out / "refact-chat-js-8.7.0.tgz"
+    gui = out / "sittella-chat-js-8.7.0.tgz"
     with tarfile.open(gui, "w:gz") as tf:
-        data = json.dumps({"name": "refact-chat-js", "version": "8.7.0"}).encode()
+        data = json.dumps({"name": "sittella-chat-js", "version": "8.7.0"}).encode()
         info = tarfile.TarInfo("package/package.json")
         info.size = len(data)
         tf.addfile(info, io.BytesIO(data))
-    vsix = out / f"codify-{VERSION}.vsix"
+    vsix = out / f"sittella-{VERSION}.vsix"
     pre = '<Property Id="Microsoft.VisualStudio.Code.PreRelease" Value="true" />' if channel != "stable" else ""
     vsix.write_bytes(zip_bytes({"extension/package.json": json.dumps(
-        {"name": "codify", "publisher": "smallcloud", "version": VERSION.split("-")[0],
-         "refactRuntimeVersion": VERSION}),
+        {"name": "sittella", "publisher": "sittella", "version": VERSION.split("-")[0],
+         "sittellaRuntimeVersion": VERSION}),
         "extension.vsixmanifest": f"<PackageManifest><Properties>{pre}</Properties></PackageManifest>"}))
     plugin_xml = f"<idea-plugin><id>{rm.JETBRAINS_PLUGIN_ID}</id><version>{VERSION}</version></idea-plugin>"
     jar = zip_bytes({"META-INF/plugin.xml": plugin_xml})
-    jb = out / f"Refact.ai-{VERSION}.zip"
-    jb.write_bytes(zip_bytes({"Refact.ai/lib/refact.jar": jar, "Refact.ai/lib/other.jar": zip_bytes({"a": "b"})}))
+    jb = out / f"Sittella-{VERSION}.zip"
+    jb.write_bytes(zip_bytes({"Sittella/lib/sittella.jar": jar, "Sittella/lib/other.jar": zip_bytes({"a": "b"})}))
     for p in (gui, vsix, jb):
         sidecar(p)
 
@@ -104,7 +104,7 @@ def make_release(out: Path, tmp: Path, sha: str, targets=rm.DEFAULT_RUNTIME_TARG
 def produce_args(root, out, sha, channel="preview", **extra):
     argv = ["produce", "--root", str(root), "--source-sha", sha, "--version", VERSION, "--channel", channel,
             "--rust-toolchain", "1.88.0", "--node-version", "22.23.4", "--profile", "ci-release",
-            "--repository-owner", "example", "--repository-name", "refact", "--repository-id", "123",
+            "--repository-owner", "sittella", "--repository-name", "sittella", "--repository-id", "1513154043",
             "--workflow-path", ".github/workflows/prerelease.yml", "--workflow-id", "456",
             "--run-id", "789", "--run-attempt", "1", "--artifacts-dir", str(out),
             "--output", str(Path(root).parent / "manifest.json")]
@@ -123,6 +123,25 @@ def publish_step(workflow: str, job: str) -> dict:
 
 class PublishBlocks(unittest.TestCase):
     """Execute the real publish run blocks with a stub gh; a failing or incomplete verifier must publish nothing."""
+
+    def test_publication_authorization_requires_canonical_slug_and_id(self):
+        import yaml
+        for name in ("release.yml", "prerelease.yml"):
+            jobs = yaml.safe_load((REPO / ".github/workflows" / name).read_text())["jobs"]
+            step = jobs["authorize"]["steps"][0]
+            for repo, repo_id, approved in (("sittella/sittella", "1513154043", True),
+                                            ("other/sittella", "1513154043", False),
+                                            ("sittella/sittella", "124", False)):
+                with self.subTest(workflow=name, repo=repo, repo_id=repo_id):
+                    env = dict(PATH=str(self.bin), GH_LOG=str(self.log), GITHUB_REPOSITORY=repo,
+                               GITHUB_REPOSITORY_ID=repo_id, GITHUB_EVENT_NAME="workflow_dispatch",
+                               SOURCE_SHA=self.sha, WORKFLOW_SHA=self.sha, ALLOWED_CALLERS=step["env"]["ALLOWED_CALLERS"],
+                               WORKFLOW_REF=f"{repo}/.github/workflows/{name}@refs/heads/main")
+                    result = subprocess.run(["/bin/bash", "-c", step["run"]], cwd=self.tmp,
+                                            env=env, capture_output=True, text=True)
+                    self.assertEqual(result.returncode == 0, approved, result.stderr)
+                    if not approved:
+                        self.assertIn("publication requires sittella/sittella", result.stderr)
 
     def test_qualification_id_downloads_use_expected_directory(self):
         import yaml
@@ -163,16 +182,17 @@ class PublishBlocks(unittest.TestCase):
         self.log = self.tmp / "gh.log"
         gh = self.bin / "gh"
         gh.write_text('#!/bin/sh\necho "$*" >> "$GH_LOG"\ncase "$*" in\n'
-                      '  "release "*) if [ "$GH_REQUIRE_REPO" = 1 ]; then\n'
+                      '  "release "*)\n'
                       '    found=0; previous=\n'
                       '    for arg in "$@"; do\n'
                       '      if [ "$previous" = --repo ] && [ "$arg" = "$GITHUB_REPOSITORY" ]; then found=1; fi\n'
                       '      previous=$arg\n'
                       '    done\n'
                       '    [ "$found" = 1 ] || { echo "explicit repository required" >&2; exit 2; }\n'
-                      '  fi ;;\nesac\ncase "$*" in\n'
-                      '  "api repos/o/r/actions/runs/789 --jq .path") echo ".github/workflows/$WF@refs/heads/main" ;;\n'
-                      '  "api repos/o/r/git/ref/tags/"*) echo "$GH_EXISTING_SHA" ;;\n'
+                      '  ;;\nesac\ncase "$*" in\n'
+                      '  "api repos/sittella/sittella/compare/"*) echo identical ;;\n'
+                      '  "api repos/sittella/sittella/actions/runs/789 --jq .path") echo ".github/workflows/$WF@refs/heads/main" ;;\n'
+                      '  "api repos/sittella/sittella/git/ref/tags/"*) echo "$GH_EXISTING_SHA" ;;\n'
                       '  "release view"*) [ "$GH_EXISTING_RELEASE" = 1 ] ;;\nesac\n')
         gh.chmod(0o755)
 
@@ -180,7 +200,7 @@ class PublishBlocks(unittest.TestCase):
         shutil.rmtree(self.tmp)
 
     def run_block(self, workflow, job, channel, trusted, manifest_sha=None, qualification_sha=None,
-                  qualification_id="42", repository_id="123", require_repo=False,
+                  qualification_id="42", repository_id="1513154043",
                   existing_release=False, existing_sha=None):
         manifest = self.tmp / "manifest.json"
         if not (self.dir / rm.MANIFEST_NAME).exists():
@@ -190,12 +210,11 @@ class PublishBlocks(unittest.TestCase):
             shutil.copy(manifest, self.dir / rm.MANIFEST_NAME)
         step = publish_step(workflow, job)
         env = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}", GH_LOG=str(self.log), WF=workflow,
-                   RUNNER_TEMP=str(self.tmp / "runner"), GITHUB_REPOSITORY="o/r", GITHUB_RUN_ID="789",
-                   GITHUB_RUN_ATTEMPT="1", TRUSTED_DIR=str(trusted), SOURCE_SHA=self.sha, VERSION=VERSION,
-                   SOURCE_DIR=str(self.root),
+                   RUNNER_TEMP=str(self.tmp / "runner"), GITHUB_REPOSITORY="sittella/sittella", GITHUB_RUN_ID="789",
+                   GITHUB_REPOSITORY_ID=repository_id, GITHUB_RUN_ATTEMPT="1", TRUSTED_DIR=str(trusted),
+                   SOURCE_SHA=self.sha, VERSION=VERSION, SOURCE_DIR=str(self.root),
                    QUALIFICATION_SHA256=qualification_sha if qualification_sha is not None else getattr(self, 'q_sha', ''),
                    QUALIFICATION_ID=qualification_id, REPOSITORY_ID=repository_id,
-                   GH_REQUIRE_REPO="1" if require_repo else "0",
                    GH_EXISTING_RELEASE="1" if existing_release else "0",
                    GH_EXISTING_SHA=self.sha if existing_sha is None else existing_sha,
                    CHANNEL=channel, MANIFEST_SHA256=manifest_sha or rm.sha256_file(manifest), GH_TOKEN="x")
@@ -213,7 +232,7 @@ class PublishBlocks(unittest.TestCase):
         return trusted
 
     def test_prerelease_publishes_verified_complete_set(self):
-        result = self.run_block("prerelease.yml", "publish", "preview", REPO, require_repo=True)
+        result = self.run_block("prerelease.yml", "publish", "preview", REPO)
         self.assertEqual(result.returncode, 0, result.stderr)
         [create] = self.releases()
         self.assertTrue(create.startswith(f"release create engine/v{VERSION} "))
@@ -223,23 +242,23 @@ class PublishBlocks(unittest.TestCase):
         for line in self.log.read_text().splitlines():
             if line.startswith("release "):
                 args = shlex.split(line)
-                self.assertEqual(args[args.index("--repo") + 1], "o/r")
+                self.assertEqual(args[args.index("--repo") + 1], "sittella/sittella")
 
     def test_prerelease_existing_release_uploads_to_explicit_repository(self):
         result = self.run_block("prerelease.yml", "publish", "preview", REPO,
-                                require_repo=True, existing_release=True)
+                                existing_release=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         [upload] = self.releases()
         args = shlex.split(upload)
         self.assertEqual(args[:3], ["release", "upload", f"engine/v{VERSION}"])
-        self.assertEqual(args[args.index("--repo") + 1], "o/r")
+        self.assertEqual(args[args.index("--repo") + 1], "sittella/sittella")
         self.assertIn("--clobber", args)
         self.assertEqual({arg for arg in args if arg.startswith(str(self.dir) + "/")},
                          {str(path) for path in self.dir.iterdir()})
 
     def test_prerelease_existing_foreign_source_publishes_nothing(self):
         result = self.run_block("prerelease.yml", "publish", "preview", REPO,
-                                require_repo=True, existing_release=True, existing_sha="0" * 40)
+                                existing_release=True, existing_sha="0" * 40)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.releases(), [])
         self.assertIn("already exists for", result.stderr)
@@ -270,7 +289,7 @@ class PublishBlocks(unittest.TestCase):
         q = Produce.qualification(self)
         args = produce_args(self.root, self.dir, self.sha, "stable", qualification=q,
                             qualification_sha256=self.q_sha,
-                            qualification_ref=f"github-artifact:123/789/1/42/{self.q_sha}",
+                            qualification_ref=f"github-artifact:1513154043/789/1/42/{self.q_sha}",
                             trusted_inventory=str(self.root / rm.INVENTORY_FILE))
         args[args.index("--workflow-path") + 1] = ".github/workflows/release.yml"
         self.assertEqual(rm.main(args), 0)
@@ -285,7 +304,7 @@ class PublishBlocks(unittest.TestCase):
     def rewrite_manifest_report_digest(self):
         manifest = self.dir / rm.MANIFEST_NAME
         m = json.loads(manifest.read_bytes())
-        m["qualification_ref"] = f"github-artifact:123/789/1/42/{rm.sha256_file(self.dir / rm.QUALIFICATION_NAME)}"
+        m["qualification_ref"] = f"github-artifact:1513154043/789/1/42/{rm.sha256_file(self.dir / rm.QUALIFICATION_NAME)}"
         manifest.write_bytes(rm.canonical_bytes(m))
 
     def test_stable_publishes_exact_qualification_bytes_and_19_plus_manifest(self):
@@ -302,6 +321,14 @@ class PublishBlocks(unittest.TestCase):
         self.assertEqual(assets.count(str(self.dir / rm.QUALIFICATION_NAME)), 1)
         self.assertEqual((self.dir / rm.QUALIFICATION_NAME).read_bytes(), expected_report)
         self.assertNotIn("--prerelease", create)
+
+    def test_stable_existing_release_uploads_to_explicit_repository(self):
+        trusted = self.prepare_stable()
+        result = self.run_block("release.yml", "publish-runtime", "stable", trusted, existing_release=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        [upload] = self.releases()
+        self.assertTrue(upload.startswith(f"release upload engine/v{VERSION} "))
+        self.assertIn("--repo sittella/sittella", upload)
 
     def test_stable_bad_public_report_publishes_nothing(self):
         trusted = self.prepare_stable()
@@ -330,7 +357,7 @@ class PublishBlocks(unittest.TestCase):
                     self.rewrite_manifest_report_digest()
                 elif case == "wrong-ref":
                     m = json.loads((self.dir / rm.MANIFEST_NAME).read_bytes())
-                    m["qualification_ref"] = m["qualification_ref"].replace("123/", "124/", 1)
+                    m["qualification_ref"] = m["qualification_ref"].replace("1513154043/", "124/", 1)
                     (self.dir / rm.MANIFEST_NAME).write_bytes(rm.canonical_bytes(m))
                 else:
                     report = json.loads(original)
@@ -376,7 +403,7 @@ class PublishBlocks(unittest.TestCase):
         # It remains semantically valid and all required results still PASS.
         m = json.loads((self.dir / rm.MANIFEST_NAME).read_bytes())
         rm.verify_qualification(report, self.sha, m['build_inputs'], root=self.root,
-                                repository_id=123, run_id=789, run_attempt=1,
+                                repository_id=1513154043, run_id=789, run_attempt=1,
                                 report_sha256=rm.sha256_file(report), trusted_inventory=trusted / rm.INVENTORY_FILE)
         self.rewrite_manifest_report_digest()
         result = self.run_block('release.yml', 'publish-runtime', 'stable', trusted,
@@ -400,7 +427,7 @@ class PublishBlocks(unittest.TestCase):
         for override, reason in [({'qualification_sha': ''}, 'requires Tests qualification sha256'),
                                  ({'qualification_id': ''}, 'requires Tests qualification artifact id'),
                                  ({'qualification_id': '43'}, 'differs from Tests receipt'),
-                                 ({'repository_id': '124'}, 'differs from Tests receipt')]:
+                                 ({'repository_id': '124'}, 'repository identity mismatch')]:
             with self.subTest(override=override):
                 self.log.unlink(missing_ok=True)
                 result = self.run_block('release.yml', 'publish-runtime', 'stable', trusted, **override)
@@ -433,7 +460,7 @@ class FixtureParity(unittest.TestCase):
         self.assertEqual(rm.build_inputs_digest(dict(reversed(list(bi.items())))), expected)
 
     def test_js_lock_map_digest_is_order_independent_and_bounded(self):
-        a = {"refact-agent/gui/package-lock.json": "1" * 64, "plugins/vscode/package-lock.json": "2" * 64}
+        a = {"sittella-agent/gui/package-lock.json": "1" * 64, "plugins/vscode/package-lock.json": "2" * 64}
         first = rm.path_map_digest(a)
         self.assertEqual(first, rm.path_map_digest(dict(reversed(list(a.items())))))
         self.assertEqual(first, hashlib.sha256(json.dumps(dict(sorted(a.items())), separators=(",", ":")).encode()).hexdigest())
@@ -478,7 +505,7 @@ class BuildInputs(unittest.TestCase):
     def test_hashes_real_files_and_binds_workflows(self):
         bi = rm.compute_build_inputs(self.root, "1.88.0", "22.23.4", "ci-release")
         self.assertEqual(list(bi), list(rm.BUILD_INPUT_FIELDS))
-        self.assertEqual(bi["cargo_lock_sha256"], rm.sha256_file(self.root / "refact-agent/engine/Cargo.lock"))
+        self.assertEqual(bi["cargo_lock_sha256"], rm.sha256_file(self.root / "sittella-agent/engine/Cargo.lock"))
         locks = {p: rm.sha256_file(self.root / p) for p in rm.JAVASCRIPT_LOCKS}
         self.assertEqual(bi["javascript_locks_sha256"], rm.path_map_digest(locks))
         (self.root / ".github/workflows/tests.yml").write_text("changed\n")
@@ -524,8 +551,8 @@ class Produce(unittest.TestCase):
         results = [{"id": "engine", "status": "PASS", "evidence_source": "job"}, {"id": "gui", "status": "PASS"},
                    {"id": "gui-types", "status": "PASS"}, {"id": "engine-reusable", "status": "PASS"},
                    {"id": "buddy-live", "status": "EXCLUDED", "reason": "needs credentials"}]
-        report = {"schema_version": 1, "kind": "refact-tests-qualification", "source_sha": self.sha,
-                  "repository_id": "123", "run_id": "789", "run_attempt": "1",
+        report = {"schema_version": 1, "kind": "sittella-tests-qualification", "source_sha": self.sha,
+                  "repository_id": "1513154043", "run_id": "789", "run_attempt": "1",
                   "inventory_sha256": rm.sha256_file(self.root / rm.INVENTORY_FILE), "build_inputs": bi,
                   "build_inputs_digest": rm.build_inputs_digest(bi), "tests": "passed", "status": "PASS",
                   "coverage_complete": True, "results": results}
@@ -540,7 +567,7 @@ class Produce(unittest.TestCase):
         if not trusted.exists():
             trusted.write_text(json.dumps(INVENTORY))
         return produce_args(self.root, self.out, self.sha, "stable", qualification=q,
-                            qualification_ref=ref or f"github-artifact:123/789/1/42/{self.q_sha}",
+                            qualification_ref=ref or f"github-artifact:1513154043/789/1/42/{self.q_sha}",
                             qualification_sha256=extra.pop("sha", self.q_sha), trusted_inventory=str(trusted), **extra)
 
     def test_preview_manifest_records_actual_files_and_is_untested(self):
@@ -559,7 +586,7 @@ class Produce(unittest.TestCase):
             self.assertEqual((a["size"], a["sha256"]), (f.stat().st_size, rm.sha256_file(f)))
         linux = next(a for a in runtime if a["target"] == "x86_64-unknown-linux-gnu")
         data = build_info("x86_64-unknown-linux-gnu", sha=self.sha)
-        self.assertEqual(linux["extracted_files"], [{"path": "refact", "size": len(data),
+        self.assertEqual(linux["extracted_files"], [{"path": "sittella", "size": len(data),
                                                      "sha256": hashlib.sha256(data).hexdigest()}])
         self.assertEqual(rm.build_inputs_digest(m["build_inputs"]),
                          rm.build_inputs_digest(rm.compute_build_inputs(self.root, "1.88.0", "22.23.4", "ci-release")))
@@ -627,20 +654,20 @@ class Produce(unittest.TestCase):
             mutate()
             self.assertEqual(self.run_cli(produce_args(self.root, self.out, self.sha)), 2)
 
-        expect_fail(lambda: (self.out / f"refact-{VERSION}-aarch64-apple-darwin.tar.gz").unlink()
-                    or (self.out / f"refact-{VERSION}-aarch64-apple-darwin.tar.gz.sha256").unlink())
-        expect_fail(lambda: (self.out / f"codify-{VERSION}.vsix.sha256").unlink())
-        expect_fail(lambda: (self.out / f"codify-{VERSION}.vsix").unlink()
-                    or (self.out / f"codify-{VERSION}.vsix.sha256").unlink())
-        expect_fail(lambda: (self.out / f"Refact.ai-{VERSION}.zip").write_bytes(b"tampered"))
+        expect_fail(lambda: (self.out / f"sittella-{VERSION}-aarch64-apple-darwin.tar.gz").unlink()
+                    or (self.out / f"sittella-{VERSION}-aarch64-apple-darwin.tar.gz.sha256").unlink())
+        expect_fail(lambda: (self.out / f"sittella-{VERSION}.vsix.sha256").unlink())
+        expect_fail(lambda: (self.out / f"sittella-{VERSION}.vsix").unlink()
+                    or (self.out / f"sittella-{VERSION}.vsix.sha256").unlink())
+        expect_fail(lambda: (self.out / f"Sittella-{VERSION}.zip").write_bytes(b"tampered"))
         expect_fail(lambda: (self.out / "notes.txt").write_text("unrelated"))
-        expect_fail(lambda: (self.out / f"refact-9.9.9-x86_64-unknown-linux-gnu.tar.gz").write_bytes(b"x"))
+        expect_fail(lambda: (self.out / f"sittella-9.9.9-x86_64-unknown-linux-gnu.tar.gz").write_bytes(b"x"))
 
     def test_runtime_archive_layout_enforced(self):
         target = "x86_64-unknown-linux-gnu"
-        path = self.out / f"refact-{VERSION}-{target}.tar.gz"
+        path = self.out / f"sittella-{VERSION}-{target}.tar.gz"
         with tarfile.open(path, "w:gz") as tf:
-            for name in ("refact", "../evil"):
+            for name in ("sittella", "../evil"):
                 info = tarfile.TarInfo(name)
                 info.size = 1
                 tf.addfile(info, io.BytesIO(b"x"))
@@ -650,6 +677,7 @@ class Produce(unittest.TestCase):
     def bundle_args(self, **override):
         values = dict(manifest=str(self.out / rm.MANIFEST_NAME), dir=str(self.out), source_sha=self.sha,
                       channel="preview", workflow_path=".github/workflows/prerelease.yml", version=VERSION,
+                      repository="sittella/sittella", repository_id="1513154043",
                       run_id="789", run_attempt="1", assets_out=str(self.tmp / "assets.txt"))
         values.update(override)
         argv = ["verify-bundle"]
@@ -663,13 +691,14 @@ class Produce(unittest.TestCase):
         self.assertEqual(self.run_cli(self.bundle_args()), 0)
         self.assertEqual(len((self.tmp / "assets.txt").read_text().splitlines()), 18)
         for override in (dict(source_sha="0" * 40), dict(channel="stable"), dict(run_attempt="2"),
+                         dict(repository="other/sittella"), dict(repository="sittella/other"), dict(repository_id="124"),
                          dict(version="8.7.1"), dict(workflow_path=".github/workflows/release.yml")):
             with self.subTest(override=override):
                 self.assertEqual(self.run_cli(self.bundle_args(**override)), 2)
         (self.out / "latest.txt").write_text("unrelated")
         self.assertEqual(self.run_cli(self.bundle_args()), 2)
         (self.out / "latest.txt").unlink()
-        (self.out / f"codify-{VERSION}.vsix").write_bytes(b"swapped")
+        (self.out / f"sittella-{VERSION}.vsix").write_bytes(b"swapped")
         self.assertEqual(self.run_cli(self.bundle_args()), 2)
 
     def test_verify_bundle_rejects_incomplete_release_set(self):
@@ -697,7 +726,7 @@ class Produce(unittest.TestCase):
                 d = self.tmp / "one" / f"dist-{target}"
                 shutil.rmtree(d.parent, ignore_errors=True)
                 d.mkdir(parents=True)
-                (d / "refact").write_bytes(data)
+                (d / "sittella").write_bytes(data)
                 subprocess.check_call(["bash", str(PACKAGER), "--version", VERSION, "--input-dir", str(d.parent),
                                        "--output-dir", str(self.out)], stdout=subprocess.DEVNULL)
                 self.assertEqual(self.run_cli(produce_args(self.root, self.out, self.sha)), 2)
@@ -705,24 +734,24 @@ class Produce(unittest.TestCase):
         self.assertEqual(rm.parse_build_info(literal_fragments)["target"], target)
 
     def test_vsix_metadata_must_be_numeric_and_flagged(self):
-        vsix = self.out / f"codify-{VERSION}.vsix"
+        vsix = self.out / f"sittella-{VERSION}.vsix"
         for version, flagged in (("8.7.0-main-12-abcdef12", True), ("8.7.1", True), ("8.7.0", False)):
             with self.subTest(version=version, flagged=flagged):
                 pre = '<Property Id="Microsoft.VisualStudio.Code.PreRelease" Value="true" />' if flagged else ""
                 vsix.write_bytes(zip_bytes({"extension/package.json": json.dumps(
-                    {"name": "codify", "publisher": "smallcloud", "version": version,
-                     "refactRuntimeVersion": VERSION}),
+                    {"name": "sittella", "publisher": "sittella", "version": version,
+                     "sittellaRuntimeVersion": VERSION}),
                     "extension.vsixmanifest": f"<PackageManifest>{pre}</PackageManifest>"}))
                 sidecar(vsix)
                 self.assertEqual(self.run_cli(produce_args(self.root, self.out, self.sha)), 2)
 
     def test_vsix_runtime_requirement_must_match_exact_full_build_version(self):
-        vsix = self.out / f"codify-{VERSION}.vsix"
+        vsix = self.out / f"sittella-{VERSION}.vsix"
         for runtime in (None, "", "8.7.0", "8.7.1-main-12-abcdef12", 87):
             with self.subTest(runtime=runtime):
-                package = {"name": "codify", "publisher": "smallcloud", "version": VERSION.split("-")[0]}
+                package = {"name": "sittella", "publisher": "sittella", "version": VERSION.split("-")[0]}
                 if runtime is not None:
-                    package["refactRuntimeVersion"] = runtime
+                    package["sittellaRuntimeVersion"] = runtime
                 vsix.write_bytes(zip_bytes({"extension/package.json": json.dumps(package),
                     "extension.vsixmanifest": '<PackageManifest><Property Id="Microsoft.VisualStudio.Code.PreRelease" Value="true" /></PackageManifest>'}))
                 sidecar(vsix)
@@ -743,7 +772,7 @@ class Produce(unittest.TestCase):
         trusted.write_text(json.dumps(INVENTORY))
         base = ["verify-qualification", "--root", str(self.root), "--rust-toolchain", "1.88.0",
                 "--node-version", "22.23.4", "--profile", "ci-release", "--trusted-inventory", str(trusted),
-                "--repository-id", "123", "--run-id", "789", "--run-attempt", "1"]
+                "--repository-id", "1513154043", "--run-id", "789", "--run-attempt", "1"]
         q = self.qualification()
         self.assertEqual(self.run_cli(base + ["--source-sha", self.sha, "--qualification", q, "--qualification-sha256", self.q_sha]), 0)
         q = self.qualification(coverage_complete=False)

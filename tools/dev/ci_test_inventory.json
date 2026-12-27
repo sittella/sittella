@@ -15,7 +15,7 @@
     {
       "id": "gui-types",
       "lane": "gui",
-      "cwd": "refact-agent/gui",
+      "cwd": "sittella-agent/gui",
       "command": [
         "npm",
         "run",
@@ -31,7 +31,7 @@
     {
       "id": "gui-lint",
       "lane": "gui",
-      "cwd": "refact-agent/gui",
+      "cwd": "sittella-agent/gui",
       "command": [
         "npm",
         "run",
@@ -47,7 +47,7 @@
     {
       "id": "gui-lint:css",
       "lane": "gui",
-      "cwd": "refact-agent/gui",
+      "cwd": "sittella-agent/gui",
       "command": [
         "npm",
         "run",
@@ -63,7 +63,7 @@
     {
       "id": "gui-lint:boundaries",
       "lane": "gui",
-      "cwd": "refact-agent/gui",
+      "cwd": "sittella-agent/gui",
       "command": [
         "npm",
         "run",
@@ -79,7 +79,7 @@
     {
       "id": "gui-format:check",
       "lane": "gui",
-      "cwd": "refact-agent/gui",
+      "cwd": "sittella-agent/gui",
       "command": [
         "npm",
         "run",
@@ -95,7 +95,7 @@
     {
       "id": "gui-test:unit",
       "lane": "gui",
-      "cwd": "refact-agent/gui",
+      "cwd": "sittella-agent/gui",
       "command": [
         "npm",
         "run",
@@ -115,7 +115,7 @@
     {
       "id": "gui-test:integration",
       "lane": "gui",
-      "cwd": "refact-agent/gui",
+      "cwd": "sittella-agent/gui",
       "command": [
         "npm",
         "run",
@@ -137,7 +137,7 @@
     {
       "id": "gui-test:stress",
       "lane": "gui",
-      "cwd": "refact-agent/gui",
+      "cwd": "sittella-agent/gui",
       "command": [
         "npm",
         "run",
@@ -158,7 +158,7 @@
       "id": "gui-playwright",
       "lane": "gui",
       "timeout": 5400,
-      "cwd": "refact-agent/gui",
+      "cwd": "sittella-agent/gui",
       "command": [
         "npx",
         "--no-install",
@@ -198,10 +198,10 @@
       "features": [],
       "secrets": [],
       "kind": "test",
-      "positive_evidence": "(?m)^CI_SUITE_COMPLETED (?:sidebar|refactDaemon|launchRustHealth|hostRelease|clientState)\\.test\\.js$",
+      "positive_evidence": "(?m)^CI_SUITE_COMPLETED (?:sidebar|sittellaDaemon|launchRustHealth|hostRelease|clientState)\\.test\\.js$",
       "required_evidence": [
         "(?m)^CI_SUITE_COMPLETED sidebar\\.test\\.js$",
-        "(?m)^CI_SUITE_COMPLETED refactDaemon\\.test\\.js$",
+        "(?m)^CI_SUITE_COMPLETED sittellaDaemon\\.test\\.js$",
         "(?m)^CI_SUITE_COMPLETED launchRustHealth\\.test\\.js$",
         "(?m)^CI_SUITE_COMPLETED hostRelease\\.test\\.js$",
         "(?m)^CI_SUITE_COMPLETED clientState\\.test\\.js$"
@@ -240,7 +240,7 @@
         "tools/dev/test_ci_tests.py",
         "tools/dev/test_rust_dev.py",
         "tools/dev/test_worktree_deps.py",
-        "refact-agent/engine/tests/test_review_quality_smoke.py",
+        "sittella-agent/engine/tests/test_review_quality_smoke.py",
         "tools/dev/test_runtime_manifest.py"
       ],
       "required": true,
@@ -255,7 +255,7 @@
     {
       "id": "engine-reusable",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "cargo",
         "test",
@@ -334,14 +334,14 @@
         "macos-arm64"
       ],
       "env": {
-        "REFACT_DAEMON_E2E": "1",
+        "SITTELLA_DAEMON_E2E": "1",
         "PYTHON3": "python3"
       }
     },
     {
       "id": "browser-reusable",
       "lane": "browser",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "cargo",
         "test",
@@ -392,7 +392,7 @@
           "test",
           "--locked",
           "-p",
-          "refact-browser",
+          "sittella-browser",
           "--lib",
           "owned_chrome_",
           "--",
@@ -407,19 +407,19 @@
           "git",
           "diff",
           "--exit-code",
-          "refact-agent/engine/crates/refact-browser/src/generated/injected_bundle.js"
+          "sittella-agent/engine/crates/sittella-browser/src/generated/injected_bundle.js"
         ]
       ],
       "env": {
-        "REFACT_BROWSER_E2E": "1",
-        "REFACT_NETWORK_CHROME": "1",
-        "REFACT_DISCOVERY_CHROME": "1"
+        "SITTELLA_BROWSER_E2E": "1",
+        "SITTELLA_NETWORK_CHROME": "1",
+        "SITTELLA_DISCOVERY_CHROME": "1"
       }
     },
     {
       "id": "windows-browser-reusable",
       "lane": "windows-browser",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "pwsh",
         "-File",
@@ -443,7 +443,7 @@
           "--profile",
           "ci-test",
           "-p",
-          "refact-browser",
+          "sittella-browser",
           "--lib"
         ],
         [
@@ -471,12 +471,12 @@
     {
       "id": "performance-reusable",
       "lane": "performance",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "cargo",
         "test",
         "-p",
-        "refact-lsp",
+        "sittella-lsp",
         "--lib",
         "--features",
         "perf-tests",
@@ -500,7 +500,7 @@
           "cargo",
           "test",
           "-p",
-          "refact-lsp",
+          "sittella-lsp",
           "--lib",
           "--features",
           "perf-tests",
@@ -514,7 +514,7 @@
           "cargo",
           "test",
           "-p",
-          "refact-app",
+          "sittella-app",
           "--features",
           "perf-tests",
           "--test",
@@ -529,7 +529,7 @@
           "cargo",
           "test",
           "-p",
-          "refact-lsp",
+          "sittella-lsp",
           "--lib",
           "--features",
           "perf-tests",
@@ -543,7 +543,7 @@
           "cargo",
           "test",
           "-p",
-          "refact-app",
+          "sittella-app",
           "--features",
           "perf-tests",
           "--test",
@@ -570,7 +570,7 @@
       "secrets": [],
       "kind": "check",
       "unavailable": "Manual/live operator soak needs running daemon, model and owned interactive browser; not fixture Playwright coverage.",
-      "source": "refact-agent/gui/tests/e2e/buddy-operator-live.spec.ts"
+      "source": "sittella-agent/gui/tests/e2e/buddy-operator-live.spec.ts"
     },
     {
       "id": "build-freshness-fixtures",
@@ -622,18 +622,18 @@
       "kind": "excluded",
       "id": "gui-live-backend-certification",
       "required": false,
-      "source": "refact-agent/gui/src/__tests__/integration/chatSubscription.live.integration.test.ts",
-      "unavailable": "Optional original nine real-backend compatibility cases require explicit REFACT_RUN_LIVE_CHAT_TESTS=1, owned server8001 and configured refact/gpt-4.1-nano provider. Frontend HTTP/SSE fixture tests run separately; they do not certify Rust engine behavior or real model generation."
+      "source": "sittella-agent/gui/src/__tests__/integration/chatSubscription.live.integration.test.ts",
+      "unavailable": "Optional original nine real-backend compatibility cases require explicit SITTELLA_RUN_LIVE_CHAT_TESTS=1, owned server8001 and configured sittella/gpt-4.1-nano provider. Frontend HTTP/SSE fixture tests run separately; they do not certify Rust engine behavior or real model generation."
     },
     {
       "id": "tool-jobs-owned-stub",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/test_tool_jobs_smoke.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
@@ -659,7 +659,7 @@
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "fresh same-SHA refact-lsp ci-test binary",
+        "fresh same-SHA sittella-lsp ci-test binary",
         "aiohttp==3.11.18",
         "owned isolated loopback ports8017/8018; no live providers"
       ],
@@ -674,7 +674,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test_native_browser_smoke.py",
+        "sittella-agent/engine/tests/test_native_browser_smoke.py",
         "--self-check"
       ],
       "required": true,
@@ -694,7 +694,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test_native_browser_roadmap.py",
+        "sittella-agent/engine/tests/test_native_browser_roadmap.py",
         "--self-check"
       ],
       "required": true,
@@ -711,19 +711,19 @@
     {
       "id": "python-test03_at_commands_completion.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_utility_tests.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-SHA freshly built owned refact-lsp subject",
+        "same-SHA freshly built owned sittella-lsp subject",
         "Linux nonroot runner; isolated indexed workspace, seeded knowledge graph and symlink fixtures",
         "isolated GitHub authorization rules; no GitHub API calls",
         "strict exact Counter test inventory and self-check; zero skips/xfail/xpass",
@@ -732,8 +732,8 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test03_at_commands_completion.py",
-      "evidence_path": ".refact/verification/owned-utility/"
+      "source": "sittella-agent/engine/tests/test03_at_commands_completion.py",
+      "evidence_path": ".sittella/verification/owned-utility/"
     },
     {
       "id": "python-test05_is_openai_compatible.py",
@@ -741,7 +741,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test05_is_openai_compatible.py"
+        "sittella-agent/engine/tests/test05_is_openai_compatible.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -751,7 +751,7 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test05_is_openai_compatible.py",
+      "source": "sittella-agent/engine/tests/test05_is_openai_compatible.py",
       "unavailable": "Opt-in real-model/provider certification; requires isolated worker, configured model and read-only provider credentials; not executed by fixture qualification."
     },
     {
@@ -760,7 +760,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test06_tool_not_tool.py"
+        "sittella-agent/engine/tests/test06_tool_not_tool.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -770,7 +770,7 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test06_tool_not_tool.py",
+      "source": "sittella-agent/engine/tests/test06_tool_not_tool.py",
       "unavailable": "Opt-in real-model/provider certification; requires isolated worker, configured model and read-only provider credentials; not executed by fixture qualification."
     },
     {
@@ -779,7 +779,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test08_post_processing.py"
+        "sittella-agent/engine/tests/test08_post_processing.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -789,7 +789,7 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test08_post_processing.py",
+      "source": "sittella-agent/engine/tests/test08_post_processing.py",
       "unavailable": "Old SDK/API names; obsolete executable applicability, not passed."
     },
     {
@@ -798,7 +798,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test09_ast_pick_up_changes.py"
+        "sittella-agent/engine/tests/test09_ast_pick_up_changes.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -808,25 +808,25 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test09_ast_pick_up_changes.py",
+      "source": "sittella-agent/engine/tests/test09_ast_pick_up_changes.py",
       "unavailable": "Old SDK/API names; obsolete executable applicability, not passed."
     },
     {
       "id": "python-test12_tools_authorize_calls.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_utility_tests.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-SHA freshly built owned refact-lsp subject",
+        "same-SHA freshly built owned sittella-lsp subject",
         "Linux nonroot runner; isolated indexed workspace, seeded knowledge graph and symlink fixtures",
         "isolated GitHub authorization rules; no GitHub API calls",
         "strict exact Counter test inventory and self-check; zero skips/xfail/xpass",
@@ -835,8 +835,8 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test12_tools_authorize_calls.py",
-      "evidence_path": ".refact/verification/owned-utility/"
+      "source": "sittella-agent/engine/tests/test12_tools_authorize_calls.py",
+      "evidence_path": ".sittella/verification/owned-utility/"
     },
     {
       "id": "python-test13_vision.py",
@@ -844,7 +844,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test13_vision.py"
+        "sittella-agent/engine/tests/test13_vision.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -854,7 +854,7 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test13_vision.py",
+      "source": "sittella-agent/engine/tests/test13_vision.py",
       "unavailable": "Opt-in real-model/provider certification; requires isolated worker, configured model and read-only provider credentials; not executed by fixture qualification."
     },
     {
@@ -863,7 +863,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test_background_agents.py"
+        "sittella-agent/engine/tests/test_background_agents.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -873,25 +873,25 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test_background_agents.py",
+      "source": "sittella-agent/engine/tests/test_background_agents.py",
       "unavailable": "Opt-in real-model/provider certification; requires isolated worker, configured model and read-only provider credentials; not executed by fixture qualification."
     },
     {
       "id": "python-test_background_notifications_e2e.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_engine.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-SHA freshly built owned refact-lsp subject",
+        "same-SHA freshly built owned sittella-lsp subject",
         "strict owned_engine.py required 18-test suite; zero skips",
         "pinned aiohttp/pytest/pytest-asyncio/httpx",
         "loopback-only disposable worker/provider; no live services"
@@ -899,25 +899,25 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test_background_notifications_e2e.py",
-      "evidence_path": ".refact/verification/owned-integration/"
+      "source": "sittella-agent/engine/tests/test_background_notifications_e2e.py",
+      "evidence_path": ".sittella/verification/owned-integration/"
     },
     {
       "id": "python-test_chat_session_abort.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_chat_sessions.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-selected-SHA freshly built owned refact-lsp ci-test subject; selected GITHUB_SHA exported at build",
+        "same-selected-SHA freshly built owned sittella-lsp ci-test subject; selected GITHUB_SHA exported at build",
         "Python3.11; aiohttp==3.11.18 pytest==8.4.2 pytest-asyncio==0.25.3 httpx==0.28.1",
         "strict owned_chat_sessions.py exact 27-test suite; zero skips; collection and pass counts enforced",
         "loopback-only disposable worker/provider; no live services"
@@ -925,25 +925,25 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test_chat_session_abort.py",
-      "evidence_path": ".refact/verification/owned-chat-sessions/"
+      "source": "sittella-agent/engine/tests/test_chat_session_abort.py",
+      "evidence_path": ".sittella/verification/owned-chat-sessions/"
     },
     {
       "id": "python-test_chat_session_attachments.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_chat_sessions.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-selected-SHA freshly built owned refact-lsp ci-test subject; selected GITHUB_SHA exported at build",
+        "same-selected-SHA freshly built owned sittella-lsp ci-test subject; selected GITHUB_SHA exported at build",
         "Python3.11; aiohttp==3.11.18 pytest==8.4.2 pytest-asyncio==0.25.3 httpx==0.28.1",
         "strict owned_chat_sessions.py exact 27-test suite; zero skips; collection and pass counts enforced",
         "loopback-only disposable worker/provider; no live services"
@@ -951,25 +951,25 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test_chat_session_attachments.py",
-      "evidence_path": ".refact/verification/owned-chat-sessions/"
+      "source": "sittella-agent/engine/tests/test_chat_session_attachments.py",
+      "evidence_path": ".sittella/verification/owned-chat-sessions/"
     },
     {
       "id": "python-test_chat_session_basic.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_chat_sessions.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-selected-SHA freshly built owned refact-lsp ci-test subject; selected GITHUB_SHA exported at build",
+        "same-selected-SHA freshly built owned sittella-lsp ci-test subject; selected GITHUB_SHA exported at build",
         "Python3.11; aiohttp==3.11.18 pytest==8.4.2 pytest-asyncio==0.25.3 httpx==0.28.1",
         "strict owned_chat_sessions.py exact 27-test suite; zero skips; collection and pass counts enforced",
         "loopback-only disposable worker/provider; no live services"
@@ -977,25 +977,25 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test_chat_session_basic.py",
-      "evidence_path": ".refact/verification/owned-chat-sessions/"
+      "source": "sittella-agent/engine/tests/test_chat_session_basic.py",
+      "evidence_path": ".sittella/verification/owned-chat-sessions/"
     },
     {
       "id": "python-test_chat_session_editing.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_chat_sessions.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-selected-SHA freshly built owned refact-lsp ci-test subject; selected GITHUB_SHA exported at build",
+        "same-selected-SHA freshly built owned sittella-lsp ci-test subject; selected GITHUB_SHA exported at build",
         "Python3.11; aiohttp==3.11.18 pytest==8.4.2 pytest-asyncio==0.25.3 httpx==0.28.1",
         "strict owned_chat_sessions.py exact 27-test suite; zero skips; collection and pass counts enforced",
         "loopback-only disposable worker/provider; no live services"
@@ -1003,25 +1003,25 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test_chat_session_editing.py",
-      "evidence_path": ".refact/verification/owned-chat-sessions/"
+      "source": "sittella-agent/engine/tests/test_chat_session_editing.py",
+      "evidence_path": ".sittella/verification/owned-chat-sessions/"
     },
     {
       "id": "python-test_chat_session_errors.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_chat_sessions.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-selected-SHA freshly built owned refact-lsp ci-test subject; selected GITHUB_SHA exported at build",
+        "same-selected-SHA freshly built owned sittella-lsp ci-test subject; selected GITHUB_SHA exported at build",
         "Python3.11; aiohttp==3.11.18 pytest==8.4.2 pytest-asyncio==0.25.3 httpx==0.28.1",
         "strict owned_chat_sessions.py exact 27-test suite; zero skips; collection and pass counts enforced",
         "loopback-only disposable worker/provider; no live services"
@@ -1029,8 +1029,8 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test_chat_session_errors.py",
-      "evidence_path": ".refact/verification/owned-chat-sessions/"
+      "source": "sittella-agent/engine/tests/test_chat_session_errors.py",
+      "evidence_path": ".sittella/verification/owned-chat-sessions/"
     },
     {
       "id": "python-test_chat_session_queued.py",
@@ -1038,7 +1038,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test_chat_session_queued.py"
+        "sittella-agent/engine/tests/test_chat_session_queued.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -1048,25 +1048,25 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test_chat_session_queued.py",
+      "source": "sittella-agent/engine/tests/test_chat_session_queued.py",
       "unavailable": "Opt-in real-model/provider certification; requires isolated worker, configured model and read-only provider credentials; not executed by fixture qualification."
     },
     {
       "id": "python-test_chat_session_reliability.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_chat_sessions.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-selected-SHA freshly built owned refact-lsp ci-test subject; selected GITHUB_SHA exported at build",
+        "same-selected-SHA freshly built owned sittella-lsp ci-test subject; selected GITHUB_SHA exported at build",
         "Python3.11; aiohttp==3.11.18 pytest==8.4.2 pytest-asyncio==0.25.3 httpx==0.28.1",
         "strict owned_chat_sessions.py exact 27-test suite; zero skips; collection and pass counts enforced",
         "loopback-only disposable worker/provider; no live services"
@@ -1074,8 +1074,8 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test_chat_session_reliability.py",
-      "evidence_path": ".refact/verification/owned-chat-sessions/"
+      "source": "sittella-agent/engine/tests/test_chat_session_reliability.py",
+      "evidence_path": ".sittella/verification/owned-chat-sessions/"
     },
     {
       "id": "python-test_chat_session_thread_params.py",
@@ -1083,7 +1083,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test_chat_session_thread_params.py"
+        "sittella-agent/engine/tests/test_chat_session_thread_params.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -1093,7 +1093,7 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test_chat_session_thread_params.py",
+      "source": "sittella-agent/engine/tests/test_chat_session_thread_params.py",
       "unavailable": "Uppercase thread parameter contract is outdated; needs contract rewrite before executable applicability."
     },
     {
@@ -1102,7 +1102,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test_claude_corner_cases.py"
+        "sittella-agent/engine/tests/test_claude_corner_cases.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -1112,7 +1112,7 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test_claude_corner_cases.py",
+      "source": "sittella-agent/engine/tests/test_claude_corner_cases.py",
       "unavailable": "Opt-in real-model/provider certification; requires isolated worker, configured model and read-only provider credentials; not executed by fixture qualification."
     },
     {
@@ -1121,7 +1121,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test_create_task_with_planner.py"
+        "sittella-agent/engine/tests/test_create_task_with_planner.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -1131,7 +1131,7 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test_create_task_with_planner.py",
+      "source": "sittella-agent/engine/tests/test_create_task_with_planner.py",
       "unavailable": "Vacuous script; excluded, not positive test coverage."
     },
     {
@@ -1140,7 +1140,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test_diff_handlers.py"
+        "sittella-agent/engine/tests/test_diff_handlers.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -1150,7 +1150,7 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test_diff_handlers.py",
+      "source": "sittella-agent/engine/tests/test_diff_handlers.py",
       "unavailable": "Absent routes and fixture writes; not supported current endpoint coverage."
     },
     {
@@ -1159,7 +1159,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test_file.py"
+        "sittella-agent/engine/tests/test_file.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -1169,25 +1169,25 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test_file.py",
+      "source": "sittella-agent/engine/tests/test_file.py",
       "unavailable": "Fixture source, not an executable test suite."
     },
     {
       "id": "python-test_hidden_roles_e2e.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_engine.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-SHA freshly built owned refact-lsp subject",
+        "same-SHA freshly built owned sittella-lsp subject",
         "strict owned_engine.py required 18-test suite; zero skips",
         "pinned aiohttp/pytest/pytest-asyncio/httpx",
         "loopback-only disposable worker/provider; no live services"
@@ -1195,25 +1195,25 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test_hidden_roles_e2e.py",
-      "evidence_path": ".refact/verification/owned-integration/"
+      "source": "sittella-agent/engine/tests/test_hidden_roles_e2e.py",
+      "evidence_path": ".sittella/verification/owned-integration/"
     },
     {
       "id": "python-test_knowledge_graph_content_param.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_utility_tests.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-SHA freshly built owned refact-lsp subject",
+        "same-SHA freshly built owned sittella-lsp subject",
         "Linux nonroot runner; isolated indexed workspace, seeded knowledge graph and symlink fixtures",
         "isolated GitHub authorization rules; no GitHub API calls",
         "strict exact Counter test inventory and self-check; zero skips/xfail/xpass",
@@ -1222,25 +1222,25 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test_knowledge_graph_content_param.py",
-      "evidence_path": ".refact/verification/owned-utility/"
+      "source": "sittella-agent/engine/tests/test_knowledge_graph_content_param.py",
+      "evidence_path": ".sittella/verification/owned-utility/"
     },
     {
       "id": "python-test_knowledge_ops.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_utility_tests.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-SHA freshly built owned refact-lsp subject",
+        "same-SHA freshly built owned sittella-lsp subject",
         "Linux nonroot runner; isolated indexed workspace, seeded knowledge graph and symlink fixtures",
         "isolated GitHub authorization rules; no GitHub API calls",
         "strict exact Counter test inventory and self-check; zero skips/xfail/xpass",
@@ -1249,18 +1249,18 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test_knowledge_ops.py",
-      "evidence_path": ".refact/verification/owned-utility/"
+      "source": "sittella-agent/engine/tests/test_knowledge_ops.py",
+      "evidence_path": ".sittella/verification/owned-utility/"
     },
     {
       "id": "python-test_native_browser_benchmark.py",
       "lane": "browser",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_browser_benchmark.py",
         "--binary",
-        "target/debug/refact-lsp",
+        "target/debug/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>",
         "--samples",
@@ -1270,7 +1270,7 @@
         "--transport",
         "readiness_mio",
         "--output",
-        "../../.refact/verification/owned-browser-benchmark/details.json"
+        "../../.sittella/verification/owned-browser-benchmark/details.json"
       ],
       "commands": [
         ["cargo", "test", "--locked", "--workspace", "--test", "it", "--no-run"],
@@ -1279,7 +1279,7 @@
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "fresh same-selected-SHA refact-lsp default dev binary; GITHUB_SHA exported from REFACT_SOURCE_SHA",
+        "fresh same-selected-SHA sittella-lsp default dev binary; GITHUB_SHA exported from SITTELLA_SOURCE_SHA",
         "Google Chrome at /usr/bin/google-chrome, sandbox user namespaces and Xvfb",
         "Rust and Node with npm ci --include=dev for engine-served GUI test subject",
         "Python3.11; aiohttp==3.11.18 pytest==8.4.2 pytest-asyncio==0.25.3 httpx==0.28.1",
@@ -1292,24 +1292,24 @@
       "secrets": [],
       "kind": "reusable",
       "source": ".github/workflows/agent_browser_e2e.yml",
-      "evidence_path": ".refact/verification/owned-browser-benchmark/"
+      "evidence_path": ".sittella/verification/owned-browser-benchmark/"
     },
     {
       "id": "python-test_pty_stdin_e2e.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_engine.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-SHA freshly built owned refact-lsp subject",
+        "same-SHA freshly built owned sittella-lsp subject",
         "strict owned_engine.py required 18-test suite; zero skips",
         "pinned aiohttp/pytest/pytest-asyncio/httpx",
         "loopback-only disposable worker/provider; no live services"
@@ -1317,8 +1317,8 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test_pty_stdin_e2e.py",
-      "evidence_path": ".refact/verification/owned-integration/"
+      "source": "sittella-agent/engine/tests/test_pty_stdin_e2e.py",
+      "evidence_path": ".sittella/verification/owned-integration/"
     },
     {
       "id": "python-test_review_tool_smoke.py",
@@ -1326,7 +1326,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test_review_tool_smoke.py"
+        "sittella-agent/engine/tests/test_review_tool_smoke.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -1336,25 +1336,25 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test_review_tool_smoke.py",
+      "source": "sittella-agent/engine/tests/test_review_tool_smoke.py",
       "unavailable": "Opt-in real-model/provider certification; requires isolated worker, configured model and read-only provider credentials; not executed by fixture qualification."
     },
     {
       "id": "python-test_scheduler_e2e.py",
       "lane": "engine",
-      "cwd": "refact-agent/engine",
+      "cwd": "sittella-agent/engine",
       "command": [
         "python3",
         "tests/owned_engine.py",
         "--binary",
-        "target/ci-test/refact-lsp",
+        "target/ci-test/sittella-lsp",
         "--binary-sha256",
         "<sha256 of freshly built subject>"
       ],
       "required": true,
       "platform": "linux-x64",
       "prerequisites": [
-        "same-SHA freshly built owned refact-lsp subject",
+        "same-SHA freshly built owned sittella-lsp subject",
         "strict owned_engine.py required 18-test suite; zero skips",
         "pinned aiohttp/pytest/pytest-asyncio/httpx",
         "loopback-only disposable worker/provider; no live services"
@@ -1362,8 +1362,8 @@
       "features": [],
       "secrets": [],
       "kind": "reusable",
-      "source": "refact-agent/engine/tests/test_scheduler_e2e.py",
-      "evidence_path": ".refact/verification/owned-integration/"
+      "source": "sittella-agent/engine/tests/test_scheduler_e2e.py",
+      "evidence_path": ".sittella/verification/owned-integration/"
     },
     {
       "id": "python-test_task_agent_failure.py",
@@ -1371,7 +1371,7 @@
       "cwd": ".",
       "command": [
         "python3",
-        "refact-agent/engine/tests/test_task_agent_failure.py"
+        "sittella-agent/engine/tests/test_task_agent_failure.py"
       ],
       "required": false,
       "platform": "conditional",
@@ -1381,7 +1381,7 @@
       "features": [],
       "secrets": [],
       "kind": "excluded",
-      "source": "refact-agent/engine/tests/test_task_agent_failure.py",
+      "source": "sittella-agent/engine/tests/test_task_agent_failure.py",
       "unavailable": "Imports absent modules; obsolete until migrated."
     }
   ]

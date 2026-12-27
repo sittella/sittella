@@ -1,0 +1,51 @@
+.storyShell {
+  display: grid;
+  gap: var(--st-space-5);
+  min-height: 520px;
+  padding: var(--st-space-5);
+  color: var(--st-color-fg);
+  background: var(--st-bg);
+  font-family: var(--st-font-ui);
+}
+
+.panel {
+  display: grid;
+  gap: var(--st-space-3);
+  max-width: 520px;
+  min-width: 0;
+  padding: var(--st-space-4);
+  background: var(--st-surface-1);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+}
+
+.narrowPanel {
+  max-width: 280px;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--st-text-5);
+}
+
+.description {
+  margin: 0;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-2);
+}
+
+.capabilities {
+  display: inline-flex;
+  gap: var(--st-space-1);
+  align-items: center;
+}
+
+.capabilityPill {
+  display: inline-flex;
+  min-height: 18px;
+  align-items: center;
+  padding: 0 var(--st-space-2);
+  color: var(--st-color-muted);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-pill);
+}

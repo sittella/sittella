@@ -1,4 +1,4 @@
-name: Refact Agent Engine CI build (Rust)
+name: Sittella Agent Engine CI build (Rust)
 
 on:
   workflow_call:
@@ -26,14 +26,14 @@ concurrency:
 
 defaults:
   run:
-    working-directory: refact-agent/engine
+    working-directory: sittella-agent/engine
 
 env:
   RUSTUP_TOOLCHAIN: ${{ inputs.rust_toolchain }}
   # The legacy trait solver hits a rustc dep-graph assertion during release codegen.
-  REFACT_RELEASE_RUSTFLAGS: 'profile.ci-release.package.refact-lsp.rustflags=["-Znext-solver=globally"]'
-  REFACT_BUILD_VERSION: ${{ inputs.build_version }}
-  REFACT_SOURCE_SHA: ${{ inputs.source_sha }}
+  SITTELLA_RELEASE_RUSTFLAGS: 'profile.ci-release.package.sittella-lsp.rustflags=["-Znext-solver=globally"]'
+  SITTELLA_BUILD_VERSION: ${{ inputs.build_version }}
+  SITTELLA_SOURCE_SHA: ${{ inputs.source_sha }}
   CARGO_INCREMENTAL: 0
   CARGO_NET_RETRY: 10
   RUSTUP_MAX_RETRIES: 10
@@ -93,7 +93,7 @@ jobs:
           NODE_VERSION: ${{ inputs.node_version }}
         run: |
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ && "$NODE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          [[ "$REFACT_BUILD_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+          [[ "$SITTELLA_BUILD_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           [[ "$RUSTUP_TOOLCHAIN" =~ ^nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
           # Linux containers install Node via tools/dev/prepare_ci_gui.sh / Cross.toml; the input must match that pin.
@@ -111,11 +111,11 @@ jobs:
         with:
           node-version: ${{ inputs.node_version }}
           cache: "npm"
-          cache-dependency-path: refact-agent/gui/package-lock.json
+          cache-dependency-path: sittella-agent/gui/package-lock.json
 
       - name: Install native GUI build dependencies
         if: startsWith(matrix.os, 'windows') || startsWith(matrix.os, 'macos')
-        working-directory: refact-agent/gui
+        working-directory: sittella-agent/gui
         run: npm ci --include=dev
 
       - name: Install LLVM (Windows)
@@ -132,11 +132,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clang mold lld
 
-      # The refact-lsp ci-release library compile alone peaks at 12.4 GiB RSS on 1ed5d9e24 (15.0 GiB
+      # The sittella-lsp ci-release library compile alone peaks at 12.4 GiB RSS on 1ed5d9e24 (15.0 GiB
       # on 0c5314324, 18.3 GiB on e29399cc2), nearly all of it rustc analysis and metadata rather than
       # LLVM; the hosted Linux x64 and arm64 runners have 16 GB. Containers started without --memory
       # (cross and the ARM docker build) can use this host swap.
-      - name: Add swap space (headroom for the refact-lsp release compile)
+      - name: Add swap space (headroom for the sittella-lsp release compile)
         if: runner.os == 'Linux'
         run: |
           sudo swapoff /swapfile 2>/dev/null || true
@@ -152,7 +152,7 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: |
-            refact-agent/engine -> target
+            sittella-agent/engine -> target
           key: ${{ matrix.os }}-${{ matrix.target }}-cargo
           shared-key: ${{ matrix.os }}-${{ matrix.target }}-cargo
           cache-bin: false
@@ -169,60 +169,60 @@ jobs:
         run: |
           docker run --rm --entrypoint bash \
             -v "$GITHUB_WORKSPACE:/workspace" \
-            -w /workspace/refact-agent/engine \
+            -w /workspace/sittella-agent/engine \
             ghcr.io/cross-rs/x86_64-unknown-linux-gnu:main@sha256:52fe95895e48d434c349959ca52c7bb93d7cf5ab8ea2b7d5d9f7e0e655c2e579 \
             -euo pipefail -c '
               restore_host_ownership() {
                 status=$?
-                chown -R "$(stat -c %u /workspace)":"$(stat -c %g /workspace)" /workspace/refact-agent/gui || status=$?
+                chown -R "$(stat -c %u /workspace)":"$(stat -c %g /workspace)" /workspace/sittella-agent/gui || status=$?
                 exit "$status"
               }
               trap restore_host_ownership EXIT
               apt-get update
               apt-get install -y ca-certificates curl xz-utils
-              bash /workspace/tools/dev/prepare_ci_gui.sh /workspace/refact-agent/gui
+              bash /workspace/tools/dev/prepare_ci_gui.sh /workspace/sittella-agent/gui
             '
 
       - name: Build artifact
         if: matrix.cross == null && startsWith(matrix.os, 'windows')
         env:
           CARGO_BUILD_JOBS: "1"
-          REFACT_GUI_DIR: ${{ github.workspace }}\refact-agent\gui
+          SITTELLA_GUI_DIR: ${{ github.workspace }}\sittella-agent\gui
         shell: bash
         run: |
-          GITHUB_SHA="$REFACT_SOURCE_SHA" cargo build -Zprofile-rustflags --config "$REFACT_RELEASE_RUSTFLAGS" --workspace --profile ci-release --target ${{ matrix.target }}
-          cp ./target/${{ matrix.target }}/ci-release/refact-lsp${{ matrix.ext }} ../..
-          cp ./target/${{ matrix.target }}/ci-release/refact${{ matrix.ext }} ../..
+          GITHUB_SHA="$SITTELLA_SOURCE_SHA" cargo build -Zprofile-rustflags --config "$SITTELLA_RELEASE_RUSTFLAGS" --workspace --profile ci-release --target ${{ matrix.target }}
+          cp ./target/${{ matrix.target }}/ci-release/sittella-lsp${{ matrix.ext }} ../..
+          cp ./target/${{ matrix.target }}/ci-release/sittella${{ matrix.ext }} ../..
 
       - name: Build artifact
         if: startsWith(matrix.os, 'macos')
         env:
           CARGO_PROFILE_CI_RELEASE_LTO: ${{ endsWith(matrix.target, 'apple-darwin') && 'thin' || 'true' }}
         run: |
-          GITHUB_SHA="$REFACT_SOURCE_SHA" OPENSSL_STATIC=1 cargo build -Zprofile-rustflags --config "$REFACT_RELEASE_RUSTFLAGS" --workspace --profile ci-release --target ${{ matrix.target }}
-          cp ./target/${{ matrix.target }}/ci-release/refact-lsp${{ matrix.ext }} ../..
-          cp ./target/${{ matrix.target }}/ci-release/refact${{ matrix.ext }} ../..
+          GITHUB_SHA="$SITTELLA_SOURCE_SHA" OPENSSL_STATIC=1 cargo build -Zprofile-rustflags --config "$SITTELLA_RELEASE_RUSTFLAGS" --workspace --profile ci-release --target ${{ matrix.target }}
+          cp ./target/${{ matrix.target }}/ci-release/sittella-lsp${{ matrix.ext }} ../..
+          cp ./target/${{ matrix.target }}/ci-release/sittella${{ matrix.ext }} ../..
 
       - name: Build linux-like artifact
         if: matrix.cross
         env:
-          # One job: refact-lsp's dependents start on its metadata while it is still in codegen, so
+          # One job: sittella-lsp's dependents start on its metadata while it is still in codegen, so
           # two jobs peak at 16.4 GiB on 1ed5d9e24 (24.4 GiB on e29399cc2), more than the runner's RAM.
           CARGO_BUILD_JOBS: "1"
           CROSS_CONTAINER_OPTS: >-
-            --volume "${{ github.workspace }}/refact-agent/gui:/gui:rw"
+            --volume "${{ github.workspace }}/sittella-agent/gui:/gui:rw"
             --mount "type=bind,source=${{ github.workspace }}/tools/dev/ci_test_inventory.json,target=/tools/dev/ci_test_inventory.json,readonly"
             --mount "type=bind,source=${{ github.workspace }}/packaging/runtime-compatibility.json,target=/packaging/runtime-compatibility.json,readonly"
-            --mount "type=bind,source=${{ github.workspace }}/refact-agent/engine/crates/refact-runtime-api/fixtures/event-bus-v1.json,target=/engine/crates/refact-runtime-api/fixtures/event-bus-v1.json,readonly"
-            --env REFACT_BUILD_VERSION --env REFACT_SOURCE_SHA
+            --mount "type=bind,source=${{ github.workspace }}/sittella-agent/engine/crates/sittella-runtime-api/fixtures/event-bus-v1.json,target=/engine/crates/sittella-runtime-api/fixtures/event-bus-v1.json,readonly"
+            --env SITTELLA_BUILD_VERSION --env SITTELLA_SOURCE_SHA
         run: |
           # Cross 0.2.5 can append the active nightly date again when given +nightly-DATE.
           # Cross selects the pinned sysroot through the workflow's RUSTUP_TOOLCHAIN instead.
           sysroot="$(rustc --print sysroot)"
           test "${sysroot##*/}" = "$RUSTUP_TOOLCHAIN-x86_64-unknown-linux-gnu"
-          GITHUB_SHA="$REFACT_SOURCE_SHA" CROSS_NO_WARNINGS=0 cross build -Zprofile-rustflags --config "$REFACT_RELEASE_RUSTFLAGS" --workspace --profile ci-release --target ${{ matrix.target }}
-          cp ./target/${{ matrix.target }}/ci-release/refact-lsp${{ matrix.ext }} ../..
-          cp ./target/${{ matrix.target }}/ci-release/refact${{ matrix.ext }} ../..
+          GITHUB_SHA="$SITTELLA_SOURCE_SHA" CROSS_NO_WARNINGS=0 cross build -Zprofile-rustflags --config "$SITTELLA_RELEASE_RUSTFLAGS" --workspace --profile ci-release --target ${{ matrix.target }}
+          cp ./target/${{ matrix.target }}/ci-release/sittella-lsp${{ matrix.ext }} ../..
+          cp ./target/${{ matrix.target }}/ci-release/sittella${{ matrix.ext }} ../..
 
       - name: Build native linux ARM artifact
         if: matrix.target == 'aarch64-unknown-linux-gnu'
@@ -239,22 +239,22 @@ jobs:
             -e CARGO_HOME=/cargo \
             -e RUSTUP_HOME=/rustup \
             -e RUSTUP_TOOLCHAIN \
-            -e REFACT_RELEASE_RUSTFLAGS \
-            -e REFACT_BUILD_VERSION \
-            -e REFACT_SOURCE_SHA \
-            -e GITHUB_SHA="$REFACT_SOURCE_SHA" \
+            -e SITTELLA_RELEASE_RUSTFLAGS \
+            -e SITTELLA_BUILD_VERSION \
+            -e SITTELLA_SOURCE_SHA \
+            -e GITHUB_SHA="$SITTELLA_SOURCE_SHA" \
             -e CARGO_BUILD_JOBS \
             -e CARGO_PROFILE_CI_RELEASE_LTO \
             -e OPENSSL_STATIC \
-            -e REFACT_GUI_DIR=/workspace/refact-agent/gui \
+            -e SITTELLA_GUI_DIR=/workspace/sittella-agent/gui \
             -v "$GITHUB_WORKSPACE:/workspace" \
             -v "$HOME/.cargo/registry:/cargo/registry" \
             -v "$HOME/.cargo/git:/cargo/git" \
-            -w /workspace/refact-agent/engine \
+            -w /workspace/sittella-agent/engine \
             ubuntu:20.04 bash -euo pipefail -c '
               restore_host_ownership() {
                 status=$?
-                for path in /workspace/refact-agent/gui /workspace/refact-agent/engine/target /cargo/registry /cargo/git /workspace/refact-lsp /workspace/refact; do
+                for path in /workspace/sittella-agent/gui /workspace/sittella-agent/engine/target /cargo/registry /cargo/git /workspace/sittella-lsp /workspace/sittella; do
                   if [ -e "$path" ]; then
                     chown -R "$HOST_UID:$HOST_GID" "$path" || status=$?
                   fi
@@ -265,15 +265,15 @@ jobs:
               mkdir -p target "$CARGO_HOME/registry" "$CARGO_HOME/git"
               apt-get update
               DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential ca-certificates clang cmake curl git libclang-dev libssl-dev lld pkg-config unzip xz-utils
-              bash /workspace/tools/dev/prepare_ci_gui.sh /workspace/refact-agent/gui
-              export PATH="/opt/refact-ci-node/bin:$PATH"
+              bash /workspace/tools/dev/prepare_ci_gui.sh /workspace/sittella-agent/gui
+              export PATH="/opt/sittella-ci-node/bin:$PATH"
               curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --default-toolchain none
               export PATH="$CARGO_HOME/bin:$PATH"
               rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rust-src,rustfmt --target aarch64-unknown-linux-gnu --no-self-update
               git config --global --add safe.directory /workspace
-              cargo build -Zprofile-rustflags --config "$REFACT_RELEASE_RUSTFLAGS" --workspace --profile ci-release --target aarch64-unknown-linux-gnu
-              cp target/aarch64-unknown-linux-gnu/ci-release/refact-lsp /workspace/refact-lsp
-              cp target/aarch64-unknown-linux-gnu/ci-release/refact /workspace/refact
+              cargo build -Zprofile-rustflags --config "$SITTELLA_RELEASE_RUSTFLAGS" --workspace --profile ci-release --target aarch64-unknown-linux-gnu
+              cp target/aarch64-unknown-linux-gnu/ci-release/sittella-lsp /workspace/sittella-lsp
+              cp target/aarch64-unknown-linux-gnu/ci-release/sittella /workspace/sittella
             '
 
       - name: Check native ARM glibc floor
@@ -283,7 +283,7 @@ jobs:
           set -euo pipefail
           # GLIBC_2.31 comes from Ubuntu 20.04 in the pinned Cross image at cross-rs/cross revision 29d00c7803f221f1b3f35e561b03792368fb8339.
           floor=GLIBC_2.31
-          for binary in target/${{ matrix.target }}/ci-release/refact-lsp target/${{ matrix.target }}/ci-release/refact; do
+          for binary in target/${{ matrix.target }}/ci-release/sittella-lsp target/${{ matrix.target }}/ci-release/sittella; do
             required=$(objdump -T "$binary" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)
             echo "$binary: $required (maximum allowed: $floor)"
             if [[ -z "$required" || "$(printf '%s\n%s\n' "$floor" "$required" | sort -V | tail -1)" != "$floor" ]]; then
@@ -298,7 +298,7 @@ jobs:
           name: dist-${{ matrix.target }}
           if-no-files-found: error
           path: |
-            refact-lsp
-            refact-lsp.exe
-            refact
-            refact.exe
+            sittella-lsp
+            sittella-lsp.exe
+            sittella
+            sittella.exe

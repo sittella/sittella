@@ -9,9 +9,9 @@ writes; select an existing interpreter with `SETUP_CACHE_PYTHON=/path/to/python3
 There is no automatic parser installation.
 
 ```sh
-bash tools/dev/setup-cache.sh --status --cwd "$CHECKOUT/refact-agent/engine"
-bash tools/dev/setup-cache.sh --dry-run --cwd "$CHECKOUT/refact-agent/engine"
-bash tools/dev/setup-cache.sh --apply --cwd "$CHECKOUT/refact-agent/engine"
+bash tools/dev/setup-cache.sh --status --cwd "$CHECKOUT/sittella-agent/engine"
+bash tools/dev/setup-cache.sh --dry-run --cwd "$CHECKOUT/sittella-agent/engine"
+bash tools/dev/setup-cache.sh --apply --cwd "$CHECKOUT/sittella-agent/engine"
 ```
 
 The script parses the active legacy `config` or `config.toml` in Cargo home and
@@ -29,7 +29,7 @@ same-user editor.
 `build.incremental = false` is persistent configuration, **not evidence that the
 current product environment honors it**. The output separately reports current
 resolution and an explicit per-command `CARGO_INCREMENTAL=0 RUSTC_WRAPPER=sccache`
-environment recommendation. Refact's scrubbed child environment does not inherit
+environment recommendation. Sittella's scrubbed child environment does not inherit
 these variables by default: a later runtime integration must supply authorized
 request env/passthrough and account for higher-priority Cargo config. This script
 changes no engine policy. It does not change profiles/features or establish
@@ -51,7 +51,7 @@ The importing runtime can use the `Environment`, `SourceReceipt` and
 
 ```sh
 python3 tools/dev/worktree-deps.py \
-  --checkout "$OWNED_CHECKOUT" --package "$OWNED_CHECKOUT/refact-agent/gui" \
+  --checkout "$OWNED_CHECKOUT" --package "$OWNED_CHECKOUT/sittella-agent/gui" \
   --source "$MANAGED_INSTALL/gui" \
   --source-receipt "$TRUSTED_SOURCE_RECEIPT" \
   --source-receipt-sha256 "$CONTROLLER_PINNED_SOURCE_SHA256" \
@@ -93,20 +93,20 @@ patch procedure completes, while inputs and dependencies are quiescent, it recor
   UTF-8, as defined by the helper. The producer must finish validating the real
   install before publishing this record; recomputing a digest is not install proof.
 - A `SourceReceipt` JSON object with exactly the typed contract's fields:
-  `schema: 1`, `kind: "refact-managed-dependency-install"`, nonempty `producer`
+  `schema: 1`, `kind: "sittella-managed-dependency-install"`, nonempty `producer`
   and unique `install_id`, canonical `source` package path, `inputs`, `key`,
   `tree_sha256`. The controller receives the **SHA256 of the complete receipt
   bytes independently from the trusted producer**, never by trusting a neighboring
   sidecar or a model-supplied hash. The consumer checks both current inputs and
   current filtered dependency content against that pinned record.
 - A separate `CheckoutReceipt` from the authorized checkout controller:
-  `schema: 1`, `kind: "refact-owned-checkout"`, nonempty `owner_id`, and `owner`
+  `schema: 1`, `kind: "sittella-owned-checkout"`, nonempty `owner_id`, and `owner`
   exactly matching `destination(checkout, package)[1]` (`checkout`, `package`,
   `gitdir`, root `device`, root `inode`). Its complete-byte SHA256 is also pinned
   independently by the controller. A receipt is evidence of granted authority only
   when issued by that trusted controller; the consumer does not manufacture it.
 
-After copying, `<package>/node_modules/.refact-deps-receipt.json` binds owner,
+After copying, `<package>/node_modules/.sittella-deps-receipt.json` binds owner,
 source receipt/hash, exact inputs/key and filtered output-tree hash. A repeat call
 is read-only/idempotent only if this receipt and current content still match.
 Local dependency mutation never propagates back: regular files are copied, not

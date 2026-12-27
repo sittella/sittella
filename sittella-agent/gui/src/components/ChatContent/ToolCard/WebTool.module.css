@@ -1,0 +1,40 @@
+.inlineCode {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--st-font-mono);
+  color: var(--st-color-muted);
+}
+
+.output {
+  display: grid;
+  gap: var(--st-space-2);
+  min-width: 0;
+}
+
+.resultList {
+  display: grid;
+  gap: var(--st-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resultItem {
+  display: grid;
+  gap: var(--st-space-2xs);
+  min-width: 0;
+}
+
+.snippet {
+  color: var(--st-color-muted);
+}
+
+.markdownContent {
+  width: 100%;
+  min-width: 0;
+}
+
+.markdownContent :global(p) {
+  white-space: pre-wrap;
+}

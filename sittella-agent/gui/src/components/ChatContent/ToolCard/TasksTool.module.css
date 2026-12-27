@@ -1,0 +1,38 @@
+.taskList {
+  display: grid;
+  gap: var(--st-space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.taskItem {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  min-width: 0;
+}
+
+.taskItem svg {
+  flex-shrink: 0;
+  width: var(--st-icon-sm);
+  height: var(--st-icon-sm);
+}
+
+.pending {
+  color: var(--st-color-muted);
+}
+
+.inProgress,
+.in_progress {
+  color: var(--st-color-accent);
+}
+
+.completed {
+  color: var(--st-color-success);
+}
+
+.failed {
+  color: var(--st-color-danger);
+}

@@ -1,0 +1,14 @@
+[package]
+name = "sittella-tool-api"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+glob.workspace = true
+md5.workspace = true
+shell-words.workspace = true
+regex.workspace = true
+schemars.workspace = true

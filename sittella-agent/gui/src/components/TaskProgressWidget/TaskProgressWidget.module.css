@@ -1,0 +1,282 @@
+.widget {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.row {
+  padding: var(--st-space-1) var(--st-space-1) 0;
+}
+
+.headerMeta {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.taskSummary {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--st-space-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.taskDots {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-2xs);
+}
+
+.widget .row .headerMeta .taskDot {
+  width: var(--st-space-xs);
+  height: var(--st-space-xs);
+  border: var(--st-hairline) solid var(--st-color-faint);
+  border-radius: var(--st-radius-pill);
+}
+
+.widget .row .headerMeta .taskDot[data-status="completed"] {
+  border-color: var(--st-color-success);
+  background: var(--st-color-success);
+}
+
+.widget .row .headerMeta .taskDot[data-status="in_progress"] {
+  border-color: var(--st-color-accent);
+  background: var(--st-color-accent);
+}
+
+.widget .row .headerMeta .taskDot[data-status="failed"] {
+  border-color: var(--st-color-danger);
+  background: var(--st-color-danger);
+}
+
+.widget .row .headerMeta .statusPill {
+  display: inline-flex;
+  height: var(--st-space-5);
+  align-items: center;
+  padding: 0 var(--st-space-2);
+  border-radius: var(--st-radius-pill);
+  background: var(--st-surface-2);
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+}
+
+.widget .row .headerMeta .statusPill[data-tone="accent"] {
+  background: var(--st-color-accent-soft);
+  color: var(--st-color-accent);
+}
+
+.widget .row .headerMeta .statusPill[data-tone="success"] {
+  background: var(--st-color-success-soft);
+  color: var(--st-color-success);
+}
+
+.widget .row .headerMeta .statusPill[data-tone="warning"] {
+  background: var(--st-color-warning-soft);
+  color: var(--st-color-warning);
+}
+
+.widget .row .headerMeta .statusPill[data-tone="danger"] {
+  background: var(--st-color-danger-soft);
+  color: var(--st-color-danger);
+}
+
+.panel.panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--st-space-1);
+  padding: 0 0 var(--st-space-1);
+}
+
+.goalText {
+  display: -webkit-box;
+  margin: 0;
+  padding: 0 var(--st-space-2);
+  overflow: hidden;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.taskList {
+  composes: scrollbarThin from "../shared/scrollbar.module.css";
+  display: flex;
+  min-width: 0;
+  max-height: min(calc(8 * var(--st-transcript-row-h)), 40vh);
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.taskRow {
+  display: flex;
+  min-width: 0;
+  min-height: var(--st-control-h-sm);
+  align-items: flex-start;
+  gap: var(--st-space-2);
+  padding: var(--st-space-1) var(--st-space-2);
+  border-radius: var(--st-radius-ctl);
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+}
+
+.taskRow:hover {
+  background: var(--st-surface-2);
+}
+
+.taskRow[data-status="in_progress"] {
+  color: var(--st-color-fg);
+}
+
+.taskIcon {
+  flex: none;
+  margin-top: calc((var(--st-line-1) - var(--st-icon-sm)) / 2);
+  color: var(--st-color-faint);
+}
+
+.taskRow[data-status="completed"] .taskIcon {
+  color: var(--st-color-success);
+}
+
+.taskRow[data-status="in_progress"] .taskIcon {
+  color: var(--st-color-accent);
+}
+
+.taskRow[data-status="failed"] .taskIcon {
+  color: var(--st-color-danger);
+}
+
+.taskText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.footer {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2xs);
+  padding: var(--st-space-1) 0 0 var(--st-space-2);
+  border-top: var(--st-hairline) solid var(--st-border);
+}
+
+.footerMeta {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usagePart[data-saturated="true"] {
+  color: var(--st-color-danger);
+  font-weight: var(--st-weight-semibold);
+}
+
+.action[data-tone="danger"]:hover:not(:disabled) {
+  background: var(--st-color-danger-soft);
+  color: var(--st-color-danger);
+}
+
+.feedback,
+.error {
+  margin: 0;
+  padding: var(--st-space-1) var(--st-space-3);
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--st-color-danger);
+}
+
+.goalInput {
+  composes: scrollbarThin from "../shared/scrollbar.module.css";
+  min-width: 0;
+  height: calc(var(--st-line-2) * 7);
+  max-height: 40dvh;
+  margin: 0 var(--st-space-2);
+  padding: var(--st-space-2);
+  overflow-y: auto;
+  resize: vertical;
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-ctl);
+  background: var(--st-surface-2);
+  color: var(--st-color-fg);
+  font: var(--st-weight-regular) var(--st-text-2) / var(--st-line-2)
+    var(--st-font-ui);
+}
+
+.goalInput::placeholder {
+  color: var(--st-color-faint);
+}
+
+.goalInput:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: calc(-1 * var(--st-focus-ring-w));
+}
+
+.planSection {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.prose {
+  --st-markdown-h1-size: var(--st-text-3);
+  --st-markdown-h2-size: var(--st-text-3);
+  --st-markdown-h3-size: var(--st-text-2);
+
+  min-width: 0;
+  padding: 0 var(--st-space-2);
+  font-size: var(--st-text-2);
+  line-height: var(--st-line-2);
+  overflow-wrap: anywhere;
+}
+
+.goalProse {
+  composes: scrollbarThin from "../shared/scrollbar.module.css";
+  max-height: calc(10 * var(--st-line-2));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.revision {
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+}
+
+.gapList {
+  margin: 0;
+  padding-inline-start: var(--st-space-4);
+}
+
+.wrapText {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@container (max-width: 360px) {
+  .taskDots {
+    display: none;
+  }
+}

@@ -1,0 +1,37 @@
+.group {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: var(--st-control-h-sm);
+  overflow: hidden;
+  background: var(--st-surface-glass);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-pill);
+}
+
+.mainAction,
+.menuAction {
+  flex-shrink: 0;
+  color: var(--st-color-muted);
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+}
+
+.mainAction:hover:not(:disabled),
+.menuAction:hover:not(:disabled) {
+  color: var(--st-color-fg);
+  background: var(--st-surface-1);
+  border-color: transparent;
+}
+
+.menuAction {
+  width: var(--st-control-h-sm);
+}
+
+.divider {
+  width: var(--st-hairline);
+  height: var(--st-icon-sm);
+  flex-shrink: 0;
+  background: var(--st-border);
+}

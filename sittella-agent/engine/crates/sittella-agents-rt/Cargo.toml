@@ -1,0 +1,50 @@
+[package]
+name = "sittella-agents-rt"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "sittella_agents_rt"
+path = "src/lib.rs"
+
+[features]
+bench = ["sittella-lsp/bench"]
+perf-tests = ["sittella-lsp/perf-tests"]
+# Test helpers other crates' tests use (fixtures, the synthetic test runner); only dev-dependencies
+# turn it on.
+test-support = ["sittella-lsp/test-support"]
+
+[dependencies]
+sittella-lsp = { path = "../..", default-features = false }
+sittella-agents-core = { path = "../sittella-agents-core" }
+sittella-chat-api = { path = "../sittella-chat-api" }
+sittella-codewiki = { path = "../sittella-codewiki" }
+sittella-core = { path = "../sittella-core" }
+sittella-exec = { path = "../sittella-exec" }
+sittella-privacy = { path = "../sittella-privacy" }
+sittella-providers = { path = "../sittella-providers" }
+sittella-runtime-api = { path = "../sittella-runtime-api" }
+sittella-tool-api = { path = "../sittella-tool-api" }
+sittella-work-core = { path = "../sittella-work-core" }
+sittella-worktrees = { path = "../sittella-worktrees" }
+async-trait.workspace = true
+axum.workspace = true
+chrono.workspace = true
+dunce.workspace = true
+futures.workspace = true
+git2.workspace = true
+hex.workspace = true
+hyper.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+tokio-util = { version = "0.7.12", features = ["compat", "rt"] }
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+sittella-lsp = { path = "../..", default-features = false, features = ["test-support"] }
+serial_test = "3"

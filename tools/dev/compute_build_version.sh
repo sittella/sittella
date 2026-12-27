@@ -97,8 +97,8 @@ self_test() {
   trap "rm -rf '$tmp'" EXIT
   git init -q -b main "$tmp"
   cd "$tmp"
-  git config user.email refact-self-test@example.invalid
-  git config user.name refact-self-test
+  git config user.email sittella-self-test@example.invalid
+  git config user.name sittella-self-test
   printf 'one\n' > file.txt
   git add file.txt
   git commit -q -m initial

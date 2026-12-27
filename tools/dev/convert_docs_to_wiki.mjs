@@ -347,4 +347,4 @@ if (fs.existsSync(browserPath)) {
 }
 
 writeSidebar();
-fs.writeFileSync(path.join(outDir, "_Footer.md"), "Refact on GitHub: https://github.com/JegernOUTT/refact\n");
+fs.writeFileSync(path.join(outDir, "_Footer.md"), "Sittella on GitHub: https://github.com/sittella/sittella\n");

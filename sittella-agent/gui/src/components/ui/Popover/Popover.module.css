@@ -1,0 +1,65 @@
+.content {
+  composes: scrollbarThin from "../../shared/scrollbar.module.css";
+
+  --st-overlay-ideal-width: var(
+    --st-overlay-max-width,
+    var(--st-overlay-popover-max)
+  );
+  --st-overlay-viewport-max-height: calc(100dvh - var(--st-space-5));
+  --st-overlay-ideal-height: var(
+    --st-overlay-max-height,
+    var(--st-overlay-viewport-max-height)
+  );
+
+  z-index: var(--st-z-popover);
+  width: min(
+    var(--st-overlay-ideal-width),
+    calc(100vw - 2 * var(--st-space-3))
+  );
+  min-width: min(
+    var(--st-overlay-popover-min),
+    calc(100vw - 2 * var(--st-space-3))
+  );
+  max-height: min(
+    var(--st-overlay-ideal-height),
+    var(--st-overlay-viewport-max-height)
+  );
+  overflow-y: auto;
+  color: var(--st-color-fg);
+  background: var(--st-surface-overlay);
+  border: var(--st-hairline) solid var(--st-border-strong);
+  border-radius: var(--st-radius-card);
+  box-shadow: var(--st-elev-overlay);
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+.contentNoScroll {
+  display: flex;
+  overflow: hidden;
+}
+
+.contentInModal {
+  z-index: var(--st-z-popover-modal);
+}
+
+.content:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: var(--st-space-1);
+}
+
+.inner {
+  min-width: 0;
+  padding: var(--st-popup-inset);
+}
+
+.sheet {
+  --st-sheet-inset: var(--st-popup-inset);
+}
+
+.innerNoScroll {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}

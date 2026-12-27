@@ -1,0 +1,87 @@
+.container {
+  min-width: 0;
+}
+
+.dotsContainer {
+  display: flex;
+  height: var(--st-space-6);
+  align-items: center;
+  justify-content: center;
+  gap: var(--st-space-2);
+}
+
+.dot {
+  width: var(--st-space-3);
+  height: var(--st-space-3);
+  background: var(--st-color-accent);
+  border-radius: var(--st-radius-pill);
+  animation: bounce 1.4s var(--st-ease-standard) infinite;
+}
+
+.dot:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.dot:nth-child(2) {
+  animation-delay: var(--st-stagger);
+}
+
+.dot:nth-child(3) {
+  animation-delay: calc(var(--st-stagger) * 2);
+}
+
+@keyframes bounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.6);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.skeletonContainer {
+  width: 100%;
+  max-width: 400px;
+}
+
+.skeletonLine {
+  height: var(--st-space-3);
+  background: linear-gradient(
+    90deg,
+    var(--st-surface-1) 0%,
+    var(--st-surface-3) 50%,
+    var(--st-surface-1) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: var(--st-radius-ctl);
+  animation: shimmer 1.5s var(--st-ease-standard) infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .skeletonLine {
+    animation: none;
+  }
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--st-z-sticky);
+  background: var(--st-bg);
+}

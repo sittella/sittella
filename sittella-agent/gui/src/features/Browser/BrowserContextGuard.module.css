@@ -1,0 +1,90 @@
+.guardCard {
+  display: flex;
+  width: 100%;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  padding: var(--st-space-4);
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  color: var(--st-color-fg);
+  font-size: var(--st-text-3);
+}
+
+.breakdownGrid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--st-space-1) var(--st-space-3);
+  color: var(--st-color-muted);
+  font-size: var(--st-text-3);
+}
+
+.breakdownLabel {
+  color: var(--st-color-fg);
+  font-weight: var(--st-weight-medium);
+}
+
+.breakdownCount {
+  color: var(--st-color-faint);
+}
+
+.breakdownSize {
+  text-align: right;
+  font-family: var(--st-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.sliderContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-1);
+}
+
+.sliderLabel {
+  color: var(--st-color-muted);
+  font-size: var(--st-text-3);
+}
+
+.slider {
+  width: 100%;
+  accent-color: var(--st-color-accent);
+}
+
+.checkboxGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-2) var(--st-space-4);
+}
+
+.checkboxItem {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  color: var(--st-color-muted);
+  cursor: pointer;
+  font-size: var(--st-text-3);
+}
+
+.checkboxItem input[type="checkbox"] {
+  accent-color: var(--st-color-accent);
+}
+
+.liveTotal {
+  margin: 0;
+  color: var(--st-color-fg);
+  font-size: var(--st-text-4);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--st-weight-semibold);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}

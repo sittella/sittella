@@ -137,7 +137,7 @@ export function registerNativeHostRelease(context: vscode.ExtensionContext): () 
     const host = {
         running, installed: observe, claims: () => ledger.list(), claim: (c: ReleaseClaim) => ledger.create(c), save: (c: ReleaseClaim) => ledger.save(c),
         confirm: async (r: HostReleaseRequest): Promise<boolean> => (await vscode.window.showWarningMessage(
-            `${r.operation === 'recover' ? 'Recover' : 'Install'} Refact ${r.package_version}?\nProject: ${r.project_id}\nArtifact SHA-256: ${r.artifact_digest}\nManifest: ${r.manifest_digest}\nThis changes the installed extension. Running code remains unchanged until you separately reload. No reload or disable will be performed.`,
+            `${r.operation === 'recover' ? 'Recover' : 'Install'} Sittella ${r.package_version}?\nProject: ${r.project_id}\nArtifact SHA-256: ${r.artifact_digest}\nManifest: ${r.manifest_digest}\nThis changes the installed extension. Running code remains unchanged until you separately reload. No reload or disable will be performed.`,
             { modal: true }, 'Install verified package')) === 'Install verified package',
         stage: async (bytes: Buffer) => {
             const dir = fs.mkdtempSync(path.join(context.globalStorageUri.fsPath, 'release-stage-'));
@@ -159,15 +159,15 @@ export function registerNativeHostRelease(context: vscode.ExtensionContext): () 
         if (!daemon?.port || !daemon.project_id) { throw new Error('Native project daemon not ready'); }
         return { port: daemon.port, project: daemon.project_id };
     };
-    context.subscriptions.push(vscode.commands.registerCommand('refactaicmd.hostReleaseIdentity', async () => {
+    context.subscriptions.push(vscode.commands.registerCommand('sittellacmd.hostReleaseIdentity', async () => {
         const identity = { ...running };
         const selection = await vscode.window.showInformationMessage(
-            `Refact ${identity.version}\nHost session: ${identity.host_session_id}\nRunning manifest: ${identity.manifest_digest}`,
+            `Sittella ${identity.version}\nHost session: ${identity.host_session_id}\nRunning manifest: ${identity.manifest_digest}`,
             { modal: true }, 'Copy identity');
         if (selection === 'Copy identity') { await vscode.env.clipboard.writeText(JSON.stringify(identity)); }
         return identity;
     }));
-    context.subscriptions.push(vscode.commands.registerCommand('refactaicmd.hostRelease', async (value: unknown) => {
+    context.subscriptions.push(vscode.commands.registerCommand('sittellacmd.hostRelease', async (value: unknown) => {
         if (active) { throw new Error('Native release already active'); }
         active = true;
         try {
@@ -205,7 +205,7 @@ export function registerNativeHostRelease(context: vscode.ExtensionContext): () 
         transport.receipts = (await ledger.list()).filter(c => c.key.project_id === project);
         await new HostReleaseOwner({ ...host, claims: async () => transport.receipts ?? [] }, transport).reconcile();
     };
-    context.subscriptions.push(vscode.commands.registerCommand('refactaicmd.hostReleaseReconcile', reconcile));
+    context.subscriptions.push(vscode.commands.registerCommand('sittellacmd.hostReleaseReconcile', reconcile));
     // The first project attachment reports observations; it NEVER dispatches installation.
     let reconciled = false;
     return () => {

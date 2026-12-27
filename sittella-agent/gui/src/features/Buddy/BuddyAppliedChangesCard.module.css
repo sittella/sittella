@@ -1,0 +1,12 @@
+.body {
+  display: grid;
+  gap: var(--st-space-2xs);
+  min-width: 0;
+}
+
+.error {
+  margin: 0;
+  color: var(--st-color-danger);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+}

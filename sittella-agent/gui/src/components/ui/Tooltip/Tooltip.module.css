@@ -1,0 +1,48 @@
+.portal {
+  pointer-events: none;
+}
+
+.content {
+  --st-overlay-ideal-width: var(
+    --st-overlay-max-width,
+    var(--st-overlay-tooltip-max)
+  );
+  --st-overlay-viewport-max-height: calc(100dvh - var(--st-space-5));
+  --st-overlay-ideal-height: var(
+    --st-overlay-max-height,
+    var(--st-overlay-viewport-max-height)
+  );
+
+  z-index: var(--st-z-tooltip);
+  width: max-content;
+  max-width: min(
+    var(--st-overlay-ideal-width),
+    calc(100vw - 2 * var(--st-space-3))
+  );
+  max-height: min(
+    var(--st-overlay-ideal-height),
+    var(--st-overlay-viewport-max-height),
+    var(--radix-tooltip-content-available-height, 100dvh)
+  );
+  pointer-events: none !important;
+  padding: var(--st-space-1) var(--st-space-2);
+  color: var(--st-color-fg);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  background: var(--st-surface-overlay);
+  border: var(--st-hairline) solid var(--st-border-strong);
+  border-radius: var(--st-radius-chip);
+  box-shadow: var(--st-elev-raised);
+  backdrop-filter: blur(var(--st-blur-overlay));
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line-1)
+    var(--st-font-ui);
+}
+
+.content[data-scrollable] {
+  pointer-events: auto !important;
+  overscroll-behavior: contain;
+}
+
+.contentInModal {
+  z-index: var(--st-z-tooltip-modal);
+}

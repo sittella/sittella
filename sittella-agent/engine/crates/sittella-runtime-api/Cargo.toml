@@ -1,0 +1,13 @@
+[package]
+name = "sittella-runtime-api"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-chat-api = { path = "../sittella-chat-api" }
+sittella-tool-api = { path = "../sittella-tool-api" }
+sittella-buddy-core = { path = "../sittella-buddy-core" }
+sittella-chat-history = { path = "../sittella-chat-history" }
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true

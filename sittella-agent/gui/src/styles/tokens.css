@@ -1,0 +1,645 @@
+/* Canonical Sittella UI design token layer per the design spec. */
+
+/* Primitive tokens */
+:root,
+.dark,
+[data-appearance="dark"] {
+  --st-bg: #0c0d0f;
+  --st-brand-ink: #f5f0e5;
+  --st-brand-wing: #f8491c;
+  --st-color-fg: rgba(255, 255, 255, 0.92);
+  --st-color-muted: rgba(255, 255, 255, 0.48);
+  --st-color-faint: rgba(255, 255, 255, 0.28);
+  --st-surface-1: rgba(255, 255, 255, 0.03);
+  --st-surface-2: rgba(255, 255, 255, 0.05);
+  --st-surface-3: rgba(255, 255, 255, 0.07);
+
+  /* Overlays are deliberately translucent like the chat dock glass (user
+     request: selectors, worktrees, project info, dialogs all read as glass);
+     keep a small opacity step above --st-surface-glass so the elevation
+     ladder survives. */
+  --st-surface-overlay: rgba(28, 28, 31, 0.84);
+  --st-surface-glass: rgba(20, 20, 22, 0.82);
+  --st-scrim: rgba(0, 0, 0, 0.55);
+  --st-border: rgba(255, 255, 255, 0.1);
+  --st-border-strong: rgba(255, 255, 255, 0.18);
+  --st-color-accent: #7f93d8;
+  --st-color-accent-soft: rgba(127, 147, 216, 0.12);
+  --st-selected-bg: rgba(127, 147, 216, 0.14);
+  --st-selected-border: rgba(127, 147, 216, 0.6);
+  --st-selected-fg: #c2cdf2;
+  --st-color-success: #5fae8b;
+  --st-color-warning: #cda04e;
+  --st-color-danger: #d8736d;
+  --st-color-success-soft: rgba(95, 174, 139, 0.12);
+  --st-color-warning-soft: rgba(205, 160, 78, 0.12);
+  --st-color-danger-soft: rgba(216, 115, 109, 0.12);
+  --st-color-info: var(--st-color-accent);
+  --st-focus-ring: rgba(127, 147, 216, 0.55);
+  --st-git-modified: var(--st-color-accent);
+  --st-git-added: var(--st-color-success);
+  --st-git-deleted: var(--st-color-muted);
+  --st-git-renamed: var(--st-color-accent);
+  --st-git-untracked: var(--st-color-warning);
+  --st-git-conflict: var(--st-color-danger);
+  --st-git-ref-head: var(--st-color-accent);
+  --st-git-ref-local: var(--st-color-success);
+  --st-git-ref-remote: var(--st-chart-6);
+  --st-git-ref-tag: var(--st-color-warning);
+
+  /* JetBrains-style diff palette (inserted green, deleted gray-red,
+     modified blue); line tints are opaque mixes over --st-bg so merge
+     spacers and gutters stay aligned with the editor background. */
+  --st-diff-inserted-bg: color-mix(
+    in oklab,
+    var(--st-color-success) 20%,
+    var(--st-bg)
+  );
+  --st-diff-deleted-bg: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--st-color-muted) 75%, var(--st-color-danger)) 26%,
+    var(--st-bg)
+  );
+  --st-diff-modified-bg: color-mix(
+    in oklab,
+    var(--st-color-accent) 22%,
+    var(--st-bg)
+  );
+  --st-diff-inserted-inline: color-mix(
+    in oklab,
+    var(--st-color-success) 42%,
+    var(--st-bg)
+  );
+  --st-diff-deleted-inline: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--st-color-muted) 55%, var(--st-color-danger)) 48%,
+    var(--st-bg)
+  );
+  --st-diff-modified-inline: color-mix(
+    in oklab,
+    var(--st-color-accent) 44%,
+    var(--st-bg)
+  );
+  --st-diff-inserted-marker: color-mix(
+    in oklab,
+    var(--st-color-success) 80%,
+    var(--st-bg)
+  );
+  --st-diff-deleted-marker: color-mix(
+    in oklab,
+    var(--st-color-muted) 85%,
+    var(--st-bg)
+  );
+  --st-diff-modified-marker: color-mix(
+    in oklab,
+    var(--st-color-accent) 80%,
+    var(--st-bg)
+  );
+  --st-diff-collapsed-bg: var(--st-surface-2);
+
+  /* GitHub-style review diff palette: red/green per side, blue context. */
+  --st-diff-gh-add-line: color-mix(
+    in oklab,
+    var(--st-color-success) 15%,
+    var(--st-bg)
+  );
+  --st-diff-gh-add-num: color-mix(
+    in oklab,
+    var(--st-color-success) 30%,
+    var(--st-bg)
+  );
+  --st-diff-gh-add-word: color-mix(
+    in oklab,
+    var(--st-color-success) 42%,
+    var(--st-bg)
+  );
+  --st-diff-gh-del-line: color-mix(
+    in oklab,
+    var(--st-color-danger) 15%,
+    var(--st-bg)
+  );
+  --st-diff-gh-del-num: color-mix(
+    in oklab,
+    var(--st-color-danger) 30%,
+    var(--st-bg)
+  );
+  --st-diff-gh-del-word: color-mix(
+    in oklab,
+    var(--st-color-danger) 42%,
+    var(--st-bg)
+  );
+  --st-diff-gh-hunk-bg: color-mix(
+    in oklab,
+    var(--st-color-accent) 10%,
+    var(--st-bg)
+  );
+  --st-diff-gh-hunk-num: color-mix(
+    in oklab,
+    var(--st-color-accent) 22%,
+    var(--st-bg)
+  );
+  --st-diff-gh-empty: var(--st-surface-1);
+  --st-chart-1: #7f93d8;
+  --st-chart-2: #5fae8b;
+  --st-chart-3: #cda04e;
+  --st-chart-4: #d8736d;
+  --st-chart-5: #6cb6c9;
+  --st-chart-6: #b08ad1;
+  --st-chart-7: #d39a6a;
+  --st-chart-8: #8fa3b8;
+  --st-chart-grid: rgba(255, 255, 255, 0.08);
+  --st-chart-axis: rgba(255, 255, 255, 0.32);
+  --st-avatar-deep-1: #4c5ea8;
+  --st-avatar-deep-2: #2e7a5a;
+  --st-avatar-deep-3: #9a6a1f;
+  --st-avatar-deep-4: #b04a43;
+  --st-avatar-deep-5: #2b7b8f;
+  --st-avatar-deep-6: #77539f;
+  --st-avatar-deep-7: #a5612f;
+  --st-avatar-deep-8: #52637a;
+  --st-avatar-mid-1: #8798dc;
+  --st-avatar-mid-2: #62b28f;
+  --st-avatar-mid-3: #d1a553;
+  --st-avatar-mid-4: #dc7a73;
+  --st-avatar-mid-5: #6fbacc;
+  --st-avatar-mid-6: #b28fd4;
+  --st-avatar-mid-7: #d79f70;
+  --st-avatar-mid-8: #94a7bc;
+  --st-avatar-light-1: #d3daf6;
+  --st-avatar-light-2: #c6e7d7;
+  --st-avatar-light-3: #f3e0b9;
+  --st-avatar-light-4: #f5cfcb;
+  --st-avatar-light-5: #cbeaf1;
+  --st-avatar-light-6: #e6d7f3;
+  --st-avatar-light-7: #f4dcc8;
+  --st-avatar-light-8: #dbe2ea;
+  --st-radius-chip: 6px;
+  --st-radius-ctl: 8px;
+  --st-radius-card: 10px;
+  --st-radius-pill: 999px;
+  --st-space-2xs: 2px;
+  --st-space-xs: 6px;
+  --st-space-1: 4px;
+  --st-space-2: 8px;
+  --st-space-3: 12px;
+  --st-space-4: 16px;
+  --st-space-5: 22px;
+  --st-space-6: 32px;
+  --st-panel-pad: var(--st-space-3);
+  --st-panel-pad-compact: var(--st-space-2);
+  --st-row-pad: var(--st-space-2);
+  --st-row-gap: var(--st-space-1);
+  --st-section-gap: var(--st-space-3);
+  --st-card-pad: var(--st-panel-pad);
+  --st-text-1: 12px;
+  --st-text-2: 13px;
+  --st-text-3: 14px;
+  --st-text-4: 15px;
+  --st-text-5: 19px;
+
+  /* Paired integer line heights: odd sizes x --st-line (1.5) produce
+     half-pixel line boxes (19.5/22.5/28.5) and fractional layout. */
+  --st-line-1: 18px;
+  --st-line-2: 20px;
+  --st-line-3: 21px;
+  --st-line-4: 22px;
+  --st-line-5: 28px;
+
+  /* Weight tokens: 12 raw literals measured app-wide (650x60, 600x54,
+     one-offs 760/750/620/560/450). Four rungs; use these, not literals. */
+  --st-weight-regular: 400;
+  --st-weight-medium: 500;
+  --st-weight-semibold: 650;
+  --st-weight-bold: 700;
+  --st-font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --st-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --st-z-base: 0;
+  --st-z-dropdown: 100;
+  --st-z-popover: 200;
+  --st-z-tooltip: 300;
+  --st-z-fixed: 400;
+  --st-z-sticky: 500;
+  --st-z-overlay: 600;
+  --st-z-modal: 700;
+  --st-z-popover-modal: 800;
+  --st-z-tooltip-modal: 900;
+  --st-elev-overlay: 0 14px 40px rgba(0, 0, 0, 0.4);
+  --st-elev-raised: 0 6px 18px rgba(0, 0, 0, 0.3);
+  --st-elev-panel: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --st-blur-overlay: 14px;
+  --st-dur-fast: 0.12s;
+  --st-dur-med: 0.2s;
+  --st-dur-slow: 0.32s;
+  --st-collapse-duration: 200ms;
+  --st-toolcard-motion-duration: var(--st-collapse-duration);
+  --st-collapse-enter-y: -8px;
+  --st-stagger: 0.03s;
+  --st-motion-distance-none: 0;
+  --st-motion-distance-2xs: var(--st-space-2xs);
+  --st-motion-distance-xs: var(--st-space-1);
+  --st-motion-distance-sm: var(--st-space-xs);
+  --st-motion-opacity-hidden: 0;
+  --st-motion-opacity-muted: 0.54;
+  --st-motion-opacity-soft: 0.72;
+  --st-motion-opacity-visible: 1;
+  --st-motion-scale-none: 0;
+  --st-motion-scale-enter: 0.96;
+  --st-motion-scale-press: 0.98;
+  --st-motion-scale-active: 1;
+  --st-motion-scale-highlight: 1.02;
+  --st-motion-scale-emphasis: 1.06;
+  --st-motion-scale-pop: 1.2;
+  --st-motion-shimmer-size: 250% 100%;
+  --st-motion-shimmer-duration: calc(var(--st-dur-slow) * 8);
+  --st-motion-spin-duration: calc(var(--st-dur-slow) * 4);
+  --st-motion-shimmer-start: -100%;
+  --st-motion-shimmer-end: 100%;
+  --st-motion-gradient-start: 0%;
+  --st-motion-gradient-mid-start: 38%;
+  --st-motion-gradient-mid: 50%;
+  --st-motion-gradient-mid-end: 62%;
+  --st-motion-gradient-end: 100%;
+  --st-motion-gradient-angle: 90deg;
+  --st-motion-transform-base: translate(
+    var(--st-motion-distance-none),
+    var(--st-motion-distance-none)
+  );
+  --st-ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --st-ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --st-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --st-control-h: 30px;
+  --st-hit-min: 32px;
+  --st-hit-min-touch: 44px;
+  --st-control-h-sm: 26px;
+  --st-control-h-lg: 36px;
+  --st-control-h-icon-sm: 28px;
+  --st-icon: 15px;
+  --st-icon-md: var(--st-icon);
+  --st-icon-xs: 12px;
+  --st-icon-sm: 13px;
+  --st-icon-lg: 18px;
+  --st-avatar-xs: 16px;
+  --st-avatar-sm: 20px;
+  --st-avatar-md: 28px;
+  --st-avatar-lg: 36px;
+  --st-avatar-xl: 52px;
+  --st-avatar-radius: 26%;
+  --st-hairline: 1px;
+  --st-git-graph-lane: 12px;
+  --st-git-log-row-h: 26px;
+  --st-transcript-row-h: 32px;
+  --st-transcript-icon: 16px;
+  --st-transcript-clamp-h: 480px;
+  --st-transcript-fade-h: 48px;
+  --st-transcript-label-size: 11px;
+  --st-transcript-title-size: var(--st-text-2);
+  --st-transcript-title-line: var(--st-line-2);
+  --st-transcript-meta-size: var(--st-text-1);
+  --st-transcript-pill-size: var(--st-transcript-label-size);
+  --st-transcript-body-size: var(--st-text-2);
+  --st-transcript-body-line: var(--st-line-2);
+  --st-transcript-mono-size: var(--st-text-1);
+  --st-transcript-mono-line: var(--st-line-1);
+  --st-transcript-label-tracking: 0.06em;
+  --st-transcript-facts-col: 160px;
+  --st-focus-ring-w: 2px;
+  --st-focus-ring-offset: var(--st-hairline);
+  --st-focus-ring-offset-inset: calc(-1 * var(--st-focus-ring-w));
+  --st-line: 1.5;
+  --st-rail-w: 40px;
+  --st-nav-w: 220px;
+  --st-nav-w-min: 180px;
+  --st-content-max: 640px;
+  --st-settings-measure: 52rem;
+  --st-settings-copy-min: 12rem;
+  --st-dock-clearance: 64px;
+  --st-popup-inset: var(--st-space-1);
+  --st-overlay-popover-min: 210px;
+  --st-overlay-popover-max: 360px;
+  --st-overlay-dialog-w: 340px;
+  --st-overlay-tooltip-max: 280px;
+}
+
+@supports (--st-color-accent-soft: color-mix(in oklab, #000 16%, transparent)) {
+  :root,
+  .dark,
+  [data-appearance="dark"] {
+    --st-color-accent-soft: color-mix(
+      in oklab,
+      var(--st-color-accent) 12%,
+      transparent
+    );
+    --st-color-success-soft: color-mix(
+      in oklab,
+      var(--st-color-success) 12%,
+      transparent
+    );
+    --st-color-warning-soft: color-mix(
+      in oklab,
+      var(--st-color-warning) 12%,
+      transparent
+    );
+    --st-color-danger-soft: color-mix(
+      in oklab,
+      var(--st-color-danger) 12%,
+      transparent
+    );
+    --st-focus-ring: color-mix(
+      in oklab,
+      var(--st-color-accent) 55%,
+      transparent
+    );
+    --st-git-untracked: color-mix(
+      in oklab,
+      var(--st-color-danger) 55%,
+      var(--st-color-warning)
+    );
+    --st-git-deleted: color-mix(
+      in oklab,
+      var(--st-color-muted) 80%,
+      var(--st-color-fg)
+    );
+  }
+}
+
+.dark[data-accent-color="blue"],
+[data-appearance="dark"][data-accent-color="blue"],
+.dark [data-accent-color="blue"],
+[data-appearance="dark"] [data-accent-color="blue"] {
+  --accent-a3: rgba(127, 147, 216, 0.12);
+  --accent-a7: rgba(127, 147, 216, 0.28);
+  --accent-a8: rgba(127, 147, 216, 0.38);
+  --accent-a11: #a8b8ee;
+  --accent-8: #7084c7;
+  --accent-9: var(--st-color-accent);
+  --accent-10: #8b9ede;
+  --accent-11: #a8b8ee;
+  --accent-indicator: var(--st-color-accent);
+  --accent-track: var(--st-color-accent);
+}
+
+.dark [data-color="blue"],
+[data-appearance="dark"] [data-color="blue"] {
+  --accent-a3: rgba(127, 147, 216, 0.12);
+  --accent-a7: rgba(127, 147, 216, 0.28);
+  --accent-a8: rgba(127, 147, 216, 0.38);
+  --accent-a11: #a8b8ee;
+  --accent-8: #7084c7;
+  --accent-9: var(--st-color-accent);
+  --accent-10: #8b9ede;
+  --accent-11: #a8b8ee;
+  --accent-indicator: var(--st-color-accent);
+  --accent-track: var(--st-color-accent);
+  --blue-a7: var(--accent-a7);
+  --blue-9: var(--st-color-accent);
+  --blue-11: var(--accent-11);
+}
+
+.dark,
+[data-appearance="dark"] {
+  --accent-a3: rgba(127, 147, 216, 0.12);
+  --accent-a7: rgba(127, 147, 216, 0.28);
+  --accent-a8: rgba(127, 147, 216, 0.38);
+  --accent-a11: #a8b8ee;
+  --accent-8: #7084c7;
+  --accent-9: var(--st-color-accent);
+  --accent-10: #8b9ede;
+  --accent-11: #a8b8ee;
+  --accent-indicator: var(--st-color-accent);
+  --accent-track: var(--st-color-accent);
+  --accent-contrast: #0c0d0f;
+  --blue-a3: var(--accent-a3);
+  --blue-a7: var(--accent-a7);
+  --blue-a8: var(--accent-a8);
+  --blue-8: var(--accent-8);
+  --blue-9: var(--st-color-accent);
+  --blue-10: var(--accent-10);
+  --blue-11: var(--accent-11);
+}
+
+/* Semantic tokens */
+.light,
+[data-appearance="light"] {
+  --st-bg: #fcfcfd;
+  --st-brand-ink: #1e211d;
+  --st-color-fg: rgba(0, 0, 0, 0.88);
+  --st-color-muted: rgba(0, 0, 0, 0.59);
+  --st-color-faint: rgba(0, 0, 0, 0.4);
+  --st-surface-1: rgba(0, 0, 0, 0.022);
+  --st-surface-2: rgba(0, 0, 0, 0.05);
+  --st-surface-3: rgba(0, 0, 0, 0.08);
+
+  /* Overlay must sit visibly above panel glass; a shared value collapsed
+     the light-theme elevation ladder to one tier (audit L-05). Translucent
+     per the glass doctrine, one step above glass. */
+  --st-surface-overlay: rgba(253, 253, 254, 0.92);
+  --st-surface-glass: rgba(250, 250, 251, 0.88);
+  --st-scrim: rgba(0, 0, 0, 0.32);
+  --st-border: rgba(0, 0, 0, 0.12);
+  --st-border-strong: rgba(0, 0, 0, 0.22);
+
+  /* Status colors need light-mode variants: the dark-theme pastels measure
+     2.2-3.1:1 on the light bg (badge tones, SaveStatus, field errors, danger
+     ghost/soft button labels). Same hue families, darkened to >=4.5:1 on
+     white and on their own 12% soft tints. */
+  --st-color-success: #1e7a52;
+  --st-color-warning: #8f5e08;
+  --st-color-danger: #c13c33;
+  --st-color-success-soft: rgba(30, 122, 82, 0.16);
+  --st-color-warning-soft: rgba(143, 94, 8, 0.16);
+  --st-color-danger-soft: rgba(193, 60, 51, 0.16);
+  --st-color-accent: var(--accent-9, #006adc);
+  --st-git-modified: var(--st-color-accent);
+  --st-git-added: var(--st-color-success);
+  --st-git-deleted: var(--st-color-muted);
+  --st-git-renamed: var(--st-color-accent);
+  --st-git-untracked: var(--st-color-warning);
+  --st-git-conflict: var(--st-color-danger);
+  --st-git-ref-head: var(--st-color-accent);
+  --st-git-ref-local: var(--st-color-success);
+  --st-git-ref-remote: var(--st-chart-6);
+  --st-git-ref-tag: var(--st-color-warning);
+
+  /* JetBrains-style diff palette (inserted green, deleted gray-red,
+     modified blue); line tints are opaque mixes over --st-bg so merge
+     spacers and gutters stay aligned with the editor background. */
+  --st-diff-inserted-bg: color-mix(
+    in oklab,
+    var(--st-color-success) 26%,
+    var(--st-bg)
+  );
+  --st-diff-deleted-bg: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--st-color-muted) 75%, var(--st-color-danger)) 26%,
+    var(--st-bg)
+  );
+  --st-diff-modified-bg: color-mix(
+    in oklab,
+    var(--st-color-accent) 20%,
+    var(--st-bg)
+  );
+  --st-diff-inserted-inline: color-mix(
+    in oklab,
+    var(--st-color-success) 42%,
+    var(--st-bg)
+  );
+  --st-diff-deleted-inline: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--st-color-muted) 55%, var(--st-color-danger)) 48%,
+    var(--st-bg)
+  );
+  --st-diff-modified-inline: color-mix(
+    in oklab,
+    var(--st-color-accent) 44%,
+    var(--st-bg)
+  );
+  --st-diff-inserted-marker: color-mix(
+    in oklab,
+    var(--st-color-success) 80%,
+    var(--st-bg)
+  );
+  --st-diff-deleted-marker: color-mix(
+    in oklab,
+    var(--st-color-muted) 85%,
+    var(--st-bg)
+  );
+  --st-diff-modified-marker: color-mix(
+    in oklab,
+    var(--st-color-accent) 80%,
+    var(--st-bg)
+  );
+  --st-diff-collapsed-bg: var(--st-surface-2);
+  --st-diff-gh-add-line: color-mix(
+    in oklab,
+    var(--st-color-success) 12%,
+    var(--st-bg)
+  );
+  --st-diff-gh-add-num: color-mix(
+    in oklab,
+    var(--st-color-success) 24%,
+    var(--st-bg)
+  );
+  --st-diff-gh-add-word: color-mix(
+    in oklab,
+    var(--st-color-success) 34%,
+    var(--st-bg)
+  );
+  --st-diff-gh-del-line: color-mix(
+    in oklab,
+    var(--st-color-danger) 10%,
+    var(--st-bg)
+  );
+  --st-diff-gh-del-num: color-mix(
+    in oklab,
+    var(--st-color-danger) 20%,
+    var(--st-bg)
+  );
+  --st-diff-gh-del-word: color-mix(
+    in oklab,
+    var(--st-color-danger) 30%,
+    var(--st-bg)
+  );
+  --st-diff-gh-hunk-bg: color-mix(
+    in oklab,
+    var(--st-color-accent) 9%,
+    var(--st-bg)
+  );
+  --st-diff-gh-hunk-num: color-mix(
+    in oklab,
+    var(--st-color-accent) 20%,
+    var(--st-bg)
+  );
+  --st-diff-gh-empty: var(--st-surface-1);
+  --st-color-accent-soft: rgba(0, 106, 220, 0.12);
+  --st-selected-bg: rgba(0, 106, 220, 0.1);
+  --st-selected-border: rgba(0, 106, 220, 0.7);
+  --st-selected-fg: #10457f;
+  --st-focus-ring: rgba(0, 106, 220, 0.5);
+  --st-chart-1: #5566c4;
+  --st-chart-2: #2f9e74;
+  --st-chart-3: #b8862f;
+  --st-chart-4: #cc5b54;
+  --st-chart-5: #3f93a8;
+  --st-chart-6: #8f63b8;
+  --st-chart-7: #c07a3f;
+  --st-chart-8: #5e7490;
+  --st-chart-grid: rgba(0, 0, 0, 0.09);
+  --st-chart-axis: rgba(0, 0, 0, 0.45);
+  --st-elev-overlay: 0 14px 40px rgba(0, 0, 0, 0.16);
+  --st-elev-raised: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --st-elev-panel: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+@supports (--st-color-accent-soft: color-mix(in oklab, #000 16%, transparent)) {
+  .light,
+  [data-appearance="light"] {
+    --st-color-accent-soft: color-mix(
+      in oklab,
+      var(--st-color-accent) 16%,
+      transparent
+    );
+    --st-color-success-soft: color-mix(
+      in oklab,
+      var(--st-color-success) 16%,
+      transparent
+    );
+    --st-color-warning-soft: color-mix(
+      in oklab,
+      var(--st-color-warning) 16%,
+      transparent
+    );
+    --st-color-danger-soft: color-mix(
+      in oklab,
+      var(--st-color-danger) 16%,
+      transparent
+    );
+    --st-focus-ring: color-mix(
+      in oklab,
+      var(--st-color-accent) 50%,
+      transparent
+    );
+    --st-git-untracked: color-mix(
+      in oklab,
+      var(--st-color-danger) 55%,
+      var(--st-color-warning)
+    );
+    --st-git-deleted: color-mix(
+      in oklab,
+      var(--st-color-muted) 80%,
+      var(--st-color-fg)
+    );
+  }
+}
+
+/* Theme adapters */
+[data-host="jetbrains"] {
+  --st-blur-overlay: 0px;
+  --st-surface-overlay: var(--color-panel-solid, #16181d);
+  --st-surface-glass: var(--color-panel-solid, #16181d);
+}
+
+/* A light JetBrains theme without --color-panel-solid must not fall back to
+   the dark panel colour under light foreground tokens. */
+.light[data-host="jetbrains"],
+[data-appearance="light"][data-host="jetbrains"],
+.light [data-host="jetbrains"],
+[data-appearance="light"] [data-host="jetbrains"] {
+  --st-surface-overlay: var(--color-panel-solid, #fcfcfd);
+  --st-surface-glass: var(--color-panel-solid, #fcfcfd);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  .dark,
+  [data-appearance="dark"] {
+    --st-blur-overlay: 0px;
+    --st-surface-overlay: #16181d;
+    --st-surface-glass: #16181d;
+  }
+
+  .light,
+  [data-appearance="light"] {
+    --st-surface-overlay: #fff;
+    --st-surface-glass: #fff;
+  }
+}

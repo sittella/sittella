@@ -1,0 +1,53 @@
+.dot {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  border-radius: var(--st-radius-pill);
+  background: currentColor;
+  color: var(--st-color-muted);
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dot {
+    transition:
+      color var(--st-dur-fast) var(--st-ease-standard),
+      opacity var(--st-dur-fast) var(--st-ease-standard),
+      transform var(--st-dur-fast) var(--st-ease-standard);
+  }
+}
+
+.small {
+  width: var(--st-space-2);
+  height: var(--st-space-2);
+}
+
+.medium {
+  width: calc((var(--st-space-2) + var(--st-space-3)) / 2);
+  height: calc((var(--st-space-2) + var(--st-space-3)) / 2);
+}
+
+.large {
+  width: var(--st-space-3);
+  height: var(--st-space-3);
+}
+
+.muted {
+  color: var(--st-color-muted);
+}
+
+.accent {
+  color: var(--st-color-accent);
+}
+
+.success {
+  color: var(--st-color-success);
+}
+
+.warning {
+  color: var(--st-color-warning);
+}
+
+.danger {
+  color: var(--st-color-danger);
+}

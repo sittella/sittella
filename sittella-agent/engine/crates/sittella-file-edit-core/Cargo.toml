@@ -1,0 +1,9 @@
+[package]
+name = "sittella-file-edit-core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+sittella-tool-api = { path = "../sittella-tool-api" }
+serde_json.workspace = true
+regex.workspace = true

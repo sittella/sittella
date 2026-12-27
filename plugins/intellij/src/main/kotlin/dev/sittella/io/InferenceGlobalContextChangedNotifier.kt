@@ -1,0 +1,28 @@
+package dev.sittella.io
+
+import com.intellij.util.messages.Topic
+import java.net.URI
+
+interface InferenceGlobalContextChangedNotifier {
+    fun inferenceUriChanged(newUrl: URI?) {}
+    fun userInferenceUriChanged(newUrl: String?) {}
+    fun sittellaBinaryPathChanged(newPath: String?) {}
+    fun temperatureChanged(newTemp: Float?) {}
+    fun developerModeEnabledChanged(newValue: Boolean) {}
+    fun astFlagChanged(newValue: Boolean) {}
+    fun astFileLimitChanged(newValue: Int) {}
+    fun codegraphFlagChanged(newValue: Boolean) {}
+    fun codegraphFileLimitChanged(newValue: Int) {}
+    fun xDebugLSPPortChanged(newPort: Int?) {}
+    fun insecureSSLChanged(newValue: Boolean) {}
+    fun experimentalLspFlagEnabledChanged(newValue: Boolean) {}
+    fun httpHostChanged(newValue: String) {}
+    fun browserHostChanged(newValue: String) {}
+
+    companion object {
+        val TOPIC = Topic.create(
+            "Inference Global Context Changed Notifier",
+            InferenceGlobalContextChangedNotifier::class.java
+        )
+    }
+}

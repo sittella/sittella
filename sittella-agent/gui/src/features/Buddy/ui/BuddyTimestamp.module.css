@@ -1,0 +1,6 @@
+.time {
+  border-radius: var(--st-radius-chip);
+  color: inherit;
+  white-space: nowrap;
+  cursor: default;
+}

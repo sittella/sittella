@@ -1,0 +1,26 @@
+.label {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+  color: var(--st-color-fg);
+  font: var(--st-weight-medium) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.control {
+  width: var(--st-icon-md);
+  height: var(--st-icon-md);
+  flex: 0 0 auto;
+  accent-color: var(--st-color-accent);
+  cursor: pointer;
+}
+
+.control:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.content {
+  min-width: 0;
+}

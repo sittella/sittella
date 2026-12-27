@@ -1,0 +1,111 @@
+.storyShell {
+  display: grid;
+  gap: var(--st-space-5);
+  min-height: 420px;
+  padding: var(--st-space-5);
+  color: var(--st-color-fg);
+  background: var(--st-bg);
+  font-family: var(--st-font-ui);
+}
+
+.panel {
+  display: grid;
+  gap: var(--st-space-3);
+  max-width: var(--st-content-max);
+  padding: var(--st-space-4);
+  background: var(--st-surface-1);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+}
+
+.narrowPanel {
+  max-width: 360px;
+}
+
+.header {
+  display: grid;
+  gap: var(--st-space-1);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--st-text-5);
+}
+
+.description {
+  margin: 0;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-2);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+  align-items: center;
+}
+
+.button {
+  min-height: var(--st-control-h);
+  padding: 0 var(--st-space-3);
+  color: var(--st-color-fg);
+  background: var(--st-surface-2);
+  border: var(--st-hairline) solid var(--st-border-strong);
+  border-radius: var(--st-radius-ctl);
+  font: var(--st-weight-medium) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.button:focus-visible {
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: var(--st-space-1);
+}
+
+.contentText {
+  display: grid;
+  gap: var(--st-space-2);
+  min-width: 0;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-2);
+}
+
+.longContent {
+  display: grid;
+  gap: var(--st-space-3);
+  min-width: 0;
+}
+
+.longBox {
+  width: 560px;
+  padding: var(--st-space-3);
+  color: var(--st-color-muted);
+  background: var(--st-surface-2);
+  border-radius: var(--st-radius-ctl);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--st-space-2);
+}
+
+.reducedMotion {
+  --st-dur-fast: 0s;
+  --st-dur-med: 0s;
+  --st-dur-slow: 0s;
+}
+
+/* Light halves must paint a light canvas (audit N-03). */
+.panel[data-appearance="light"],
+.panel:global(.light) {
+  background: var(--st-bg);
+  color: var(--st-color-fg);
+  color-scheme: light;
+}
+
+.panel[data-appearance="dark"],
+.panel:global(.dark) {
+  background: var(--st-bg);
+  color: var(--st-color-fg);
+  color-scheme: dark;
+}

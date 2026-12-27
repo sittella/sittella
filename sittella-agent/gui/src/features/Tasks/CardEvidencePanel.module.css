@@ -1,0 +1,49 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.stack h3,
+.stack p {
+  margin: 0;
+}
+
+.stack details {
+  min-width: 0;
+}
+
+.stack summary {
+  cursor: pointer;
+  padding-block: var(--st-space-2);
+  font-weight: var(--st-weight-medium);
+}
+
+.text {
+  composes: scrollbarThin from "../../components/shared/scrollbar.module.css";
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: calc(var(--st-control-h) * 7);
+  overflow-y: auto;
+  margin: 0;
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+}
+
+.metadata {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--st-space-1);
+  margin: 0;
+}
+
+.metadata dt {
+  color: var(--st-color-muted);
+}
+
+.metadata dd {
+  margin: 0 0 var(--st-space-2);
+  overflow-wrap: anywhere;
+}

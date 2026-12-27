@@ -105,7 +105,7 @@ def collect_results(data, needs, directory, source_sha, inventory_hash, inputs):
             continue
         report = json.loads(paths[0].read_text())
         expected = {'source_sha': source_sha, 'inventory_sha256': inventory_hash,
-                    'kind': 'refact-tests-qualification', 'inputs': inputs, **report_identity()}
+                    'kind': 'sittella-tests-qualification', 'inputs': inputs, **report_identity()}
         if any(report.get(key) != value for key, value in expected.items()):
             continue
         entries = report.get('results', [])
@@ -153,9 +153,9 @@ DAEMON_E2E_TESTS = (
     'acp::an_unknown_chat_is_refused_and_not_created',
     'acp::a_lost_answer_is_unknown_and_never_asked_for_again',
     'acp::a_project_the_user_stopped_stays_stopped',
-    'acp::refact_is_started_again_only_on_purpose',
+    'acp::sittella_is_started_again_only_on_purpose',
     'acp::a_prompt_ends_when_the_user_stops_its_project',
-    'acp::a_prompt_learns_how_it_ended_when_refact_restarts',
+    'acp::a_prompt_learns_how_it_ended_when_sittella_restarts',
     'acp::an_editor_that_comes_back_gets_what_it_missed',
     'acp::undoing_a_turn_in_air_spares_the_chat',
     'acp::a_session_outlives_the_worktree_that_air_made_for_it',
@@ -178,7 +178,7 @@ def daemon_e2e_output_valid(output):
 
 
 VSCODE_SUITE_FILES = (
-    'sidebar.test.js', 'refactDaemon.test.js', 'launchRustHealth.test.js', 'hostRelease.test.js',
+    'sidebar.test.js', 'sittellaDaemon.test.js', 'launchRustHealth.test.js', 'hostRelease.test.js',
     'clientState.test.js',
 )
 
@@ -271,7 +271,7 @@ def main(argv=None):
         from runtime_manifest import compute_build_inputs, build_inputs_digest
         inputs = compute_build_inputs(ROOT, args.toolchain, args.node_version, args.build_profile)
         build_metadata = {'build_inputs': inputs, 'build_inputs_digest': build_inputs_digest(inputs)}
-    report = {**build_metadata, **report_identity(), 'schema': 1, 'schema_version': 1, 'kind': 'refact-tests-qualification', 'source_sha': args.source_sha,
+    report = {**build_metadata, **report_identity(), 'schema': 1, 'schema_version': 1, 'kind': 'sittella-tests-qualification', 'source_sha': args.source_sha,
               'inputs': lane_inputs,
               'inventory_sha256': inventory_hash,
               'results': results, 'scope': 'selected supported lanes; exclusions are not passes',

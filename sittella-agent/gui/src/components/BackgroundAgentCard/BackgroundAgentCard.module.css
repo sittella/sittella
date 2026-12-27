@@ -1,0 +1,31 @@
+.artifacts,
+.block {
+  display: grid;
+  gap: var(--st-space-2);
+  min-width: 0;
+}
+
+.blockTitle,
+.groupTitle {
+  margin: 0;
+  color: var(--st-color-muted);
+}
+
+.list {
+  display: grid;
+  gap: var(--st-space-1);
+  margin: 0;
+  padding-left: var(--st-space-4);
+  color: var(--st-color-fg);
+  overflow-wrap: anywhere;
+}
+
+.question {
+  display: grid;
+  gap: var(--st-space-2xs);
+}
+
+.muted {
+  margin: 0;
+  color: var(--st-color-muted);
+}

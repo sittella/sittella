@@ -21,7 +21,7 @@ function zip(files: Record<string, string>): Buffer {
 }
 function fixture() {
     const files = { 'out/main.js': sha256('new code') };
-    const bytes = zip({ 'extension/package.json': JSON.stringify({ name: 'codify', publisher: 'smallcloud', version: '2.0.0' }), 'extension/out/main.js': 'new code' });
+    const bytes = zip({ 'extension/package.json': JSON.stringify({ name: 'sittella', publisher: 'sittella', version: '2.0.0' }), 'extension/out/main.js': 'new code' });
     const key = { prepared_hash: sha256('prepared'), grant_id: 'grant', project_id: 'project', host_session_id: 'activation-1' };
     const before = { manifest_digest: sha256('old manifest'), version: '1.0.0' };
     const request: HostReleaseRequest = { ...key, schema_version: 1, target: 'vscode', operation: 'install', candidate_id: 'candidate', candidate_digest: sha256('candidate'), proof_id: 'proof', artifact_digest: sha256(bytes), manifest_digest: manifestDigest(files), package_version: '2.0.0', expected_installed_manifest_digest: before.manifest_digest, expected_running_manifest_digest: before.manifest_digest, files };
@@ -56,7 +56,7 @@ function fixture() {
 // activation snapshot. Only VS Code APIs (especially installation) are injected.
 async function nativeReachability(): Promise<void> {
     const fs = await import('fs'), os = await import('os'), path = await import('path'), http = await import('http');
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'refact-native-release-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sittella-native-release-'));
     const extensionPath = path.join(root, 'extension'), storage = path.join(root, 'storage');
     fs.mkdirSync(path.join(extensionPath, 'out'), { recursive: true });
     fs.mkdirSync(storage);
@@ -113,22 +113,22 @@ async function nativeReachability(): Promise<void> {
         await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
         const address = server.address() as import('net').AddressInfo;
         global.rust_binary_blob = { port: address.port, project_id: f.key.project_id } as typeof global.rust_binary_blob;
-        const context = () => ({ extensionPath, extension: { id: 'smallcloud.codify', packageJSON: { version: currentVersion } }, globalStorageUri: { fsPath: storage }, subscriptions, secrets: { get: async (key: string) => secrets.get(key), store: async (key: string, value: string) => { secrets.set(key, value); } } }) as unknown as import('vscode').ExtensionContext;
+        const context = () => ({ extensionPath, extension: { id: 'sittella.sittella', packageJSON: { version: currentVersion } }, globalStorageUri: { fsPath: storage }, subscriptions, secrets: { get: async (key: string) => secrets.get(key), store: async (key: string, value: string) => { secrets.set(key, value); } } }) as unknown as import('vscode').ExtensionContext;
         native.registerNativeHostRelease(context());
         const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../package.json'), 'utf8')) as { contributes: { commands: Array<{ command: string }> } };
-        for (const id of ['refactaicmd.hostRelease', 'refactaicmd.hostReleaseIdentity', 'refactaicmd.hostReleaseReconcile']) {
+        for (const id of ['sittellacmd.hostRelease', 'sittellacmd.hostReleaseIdentity', 'sittellacmd.hostReleaseReconcile']) {
             assert.ok(callbacks.has(id), `${id} is registered`);
             assert.ok(manifest.contributes.commands.some(c => c.command === id), `${id} is palette reachable`);
         }
         // No automatic timer/network action is needed to prove explicit user command reachability.
         for (const subscription of subscriptions.splice(3)) { subscription.dispose(); }
-        const identity = await callbacks.get('refactaicmd.hostReleaseIdentity')!() as { manifest_digest: string; host_session_id: string };
+        const identity = await callbacks.get('sittellacmd.hostReleaseIdentity')!() as { manifest_digest: string; host_session_id: string };
         assert.deepStrictEqual(JSON.parse(copied), identity);
         f.key.host_session_id = identity.host_session_id;
         f.request.host_session_id = identity.host_session_id;
         f.request.expected_installed_manifest_digest = identity.manifest_digest;
         f.request.expected_running_manifest_digest = identity.manifest_digest;
-        const release = callbacks.get('refactaicmd.hostRelease')!;
+        const release = callbacks.get('sittellacmd.hostRelease')!;
         replies.push(undefined);
         await release(); // palette cancellation: no secret, request, claim or effect
         assert.strictEqual(requests.length, 0); assert.strictEqual(installs, 0); assert.strictEqual(secrets.size, 0);
@@ -151,7 +151,7 @@ async function nativeReachability(): Promise<void> {
         const projectAttached = native.registerNativeHostRelease(context());
         for (const subscription of subscriptions.splice(3)) { subscription.dispose(); }
         assert.strictEqual(subscriptions.length, 3, 'only the three commands are registered: no startup polling timer exists');
-        await callbacks.get('refactaicmd.hostReleaseReconcile')!();
+        await callbacks.get('sittellacmd.hostReleaseReconcile')!();
         const observations = requests.filter(r => r.endpoint === 'observe');
         assert.strictEqual(observations.length, 1);
         const observation = observations[0].body;
@@ -241,6 +241,10 @@ async function main(): Promise<void> {
     }
     {
         const f = fixture(); verifyVsix(f.bytes, f.request);
+        for (const [publisher, name] of [['other', 'sittella'], ['sittella', 'other']]) {
+            const foreign = zip({ 'extension/package.json': JSON.stringify({ name, publisher, version: '2.0.0' }), 'extension/out/main.js': 'new code' });
+            assert.throws(() => verifyVsix(foreign, { ...f.request, artifact_digest: sha256(foreign) }), /Package identity mismatch/);
+        }
         const bad = zip({ 'extension/../outside': 'bad' });
         assert.throws(() => verifyVsix(bad, { ...f.request, artifact_digest: sha256(bad) }));
         assert.strictEqual(manifestDigest({ '10': sha256('a'), '2': sha256('b') }), sha256('{"10":"' + sha256('a') + '","2":"' + sha256('b') + '"}'));

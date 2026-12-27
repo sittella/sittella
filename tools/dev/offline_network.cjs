@@ -8,7 +8,7 @@ let violations = 0;
 const denied = () => {
   violations += 1;
   const error = new Error("Offline verification blocked an unmocked transport");
-  error.code = "REFACT_OFFLINE_NETWORK";
+  error.code = "SITTELLA_OFFLINE_NETWORK";
   throw error;
 };
 
@@ -27,12 +27,12 @@ for (const name of Object.keys(dns)) {
 }
 
 syncBuiltinESMExports();
-Object.defineProperty(globalThis, "__REFACT_OFFLINE_NETWORK__", {
+Object.defineProperty(globalThis, "__SITTELLA_OFFLINE_NETWORK__", {
   value: true,
   writable: false,
   configurable: false,
 });
-Object.defineProperty(globalThis, "__REFACT_OFFLINE_VIOLATIONS__", {
+Object.defineProperty(globalThis, "__SITTELLA_OFFLINE_VIOLATIONS__", {
   get: () => violations,
   configurable: false,
 });

@@ -1,0 +1,52 @@
+.page {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 100dvh;
+  background: var(--st-bg);
+  color: var(--st-color-fg);
+  padding: var(--st-space-4);
+}
+
+.toolbar,
+.composer {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  min-width: 0;
+}
+
+.toolbar {
+  flex-wrap: wrap;
+  margin-bottom: var(--st-space-4);
+}
+
+.toolbar label {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  min-width: 0;
+}
+
+.toolbar select {
+  max-width: 100%;
+  color: var(--st-color-fg);
+  background: var(--st-surface-2);
+  border: var(--st-border-width) solid var(--st-border);
+  border-radius: var(--st-radius-control);
+  padding: var(--st-space-1);
+  min-width: 0;
+}
+
+.chat {
+  height: 65dvh;
+  min-width: 0;
+}
+
+.composer {
+  padding-top: var(--st-space-3);
+}
+
+.composer input {
+  flex: 1;
+  min-width: 0;
+}

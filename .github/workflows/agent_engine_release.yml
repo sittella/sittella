@@ -1,4 +1,4 @@
-name: Refact Agent Engine CI Release (Rust)
+name: Sittella Agent Engine CI Release (Rust)
 
 # Legacy manual entry point. There is no engine-only stable path: this delegates to the gated
 # release.yml, which publishes engine/v<ver> runtime assets before the IDE plugins.

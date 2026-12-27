@@ -69,15 +69,15 @@ package_dist_dir() {
   [[ "$target" =~ ^[A-Za-z0-9_.-]+$ ]] || fail "invalid target: $target"
 
   if [[ "$target" == *msvc ]]; then
-    binary="refact.exe"
+    binary="sittella.exe"
     ext="zip"
   else
-    binary="refact"
+    binary="sittella"
     ext="tar.gz"
   fi
 
   [[ -f "$dist_dir/$binary" ]] || fail "missing $binary in $dist_dir"
-  archive="$output_dir/refact-${version}-${target}.${ext}"
+  archive="$output_dir/sittella-${version}-${target}.${ext}"
   rm -f "$archive" "$archive.sha256"
 
   if [[ "$ext" == "zip" ]]; then
@@ -135,7 +135,7 @@ assert_tar_root() {
   local archive="$1"
   local listing
   listing="$(tar -tzf "$archive")"
-  [[ "$listing" == "refact" ]] || fail "unexpected tar layout: $listing"
+  [[ "$listing" == "sittella" ]] || fail "unexpected tar layout: $listing"
 }
 
 assert_zip_root() {
@@ -146,7 +146,7 @@ import zipfile
 
 with zipfile.ZipFile(sys.argv[1]) as handle:
     names = handle.namelist()
-if names != ["refact.exe"]:
+if names != ["sittella.exe"]:
     raise SystemExit(f"unexpected zip layout: {names!r}")
 PY
 }
@@ -158,15 +158,15 @@ self_test() {
   input="$tmp/input"
   output="$tmp/output"
   mkdir -p "$input/dist-x86_64-unknown-linux-gnu" "$input/dist-x86_64-pc-windows-msvc"
-  printf 'linux refact\n' > "$input/dist-x86_64-unknown-linux-gnu/refact"
-  printf 'linux lsp\n' > "$input/dist-x86_64-unknown-linux-gnu/refact-lsp"
-  printf 'windows refact\n' > "$input/dist-x86_64-pc-windows-msvc/refact.exe"
-  printf 'windows lsp\n' > "$input/dist-x86_64-pc-windows-msvc/refact-lsp.exe"
+  printf 'linux sittella\n' > "$input/dist-x86_64-unknown-linux-gnu/sittella"
+  printf 'linux lsp\n' > "$input/dist-x86_64-unknown-linux-gnu/sittella-lsp"
+  printf 'windows sittella\n' > "$input/dist-x86_64-pc-windows-msvc/sittella.exe"
+  printf 'windows lsp\n' > "$input/dist-x86_64-pc-windows-msvc/sittella-lsp.exe"
 
   package_assets "9.9.9-test" "$input" "$output" >/dev/null
 
-  linux_archive="$output/refact-9.9.9-test-x86_64-unknown-linux-gnu.tar.gz"
-  windows_archive="$output/refact-9.9.9-test-x86_64-pc-windows-msvc.zip"
+  linux_archive="$output/sittella-9.9.9-test-x86_64-unknown-linux-gnu.tar.gz"
+  windows_archive="$output/sittella-9.9.9-test-x86_64-pc-windows-msvc.zip"
   [[ -f "$linux_archive" ]] || fail "missing $linux_archive"
   [[ -f "$linux_archive.sha256" ]] || fail "missing $linux_archive.sha256"
   [[ -f "$windows_archive" ]] || fail "missing $windows_archive"

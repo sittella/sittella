@@ -1,0 +1,19 @@
+.bar {
+  display: block;
+  width: 100%;
+  height: var(--st-space-2xs);
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--st-color-accent);
+}
+
+.bar::-webkit-progress-bar {
+  background: transparent;
+}
+.bar::-webkit-progress-value {
+  background: var(--st-color-accent);
+}
+.bar::-moz-progress-bar {
+  background: var(--st-color-accent);
+}

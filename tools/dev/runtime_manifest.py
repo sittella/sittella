@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Strict producer for the schema-1 runtime manifest.
 
-The wire format mirrors refact-agent/engine/crates/refact-self-update/src/runtime_manifest.rs
+The wire format mirrors sittella-agent/engine/crates/sittella-self-update/src/runtime_manifest.rs
 (serde field order, deny_unknown_fields, canonical artifact ordering).  Everything recorded here
 is derived from real files: build inputs from committed lock/config bytes, artifact identity from
 the produced archives, component versions from the manifests packed inside those archives.
@@ -35,9 +35,9 @@ MAX_ARCHIVE_MEMBER_BYTES = 1 << 31
 
 JAVASCRIPT_LOCKS = (
     "plugins/vscode/package-lock.json",
-    "refact-agent/engine/crates/refact-browser/injected/package-lock.json",
-    "refact-agent/gui/package-lock.json",
-    "refact-agent/vite-plugin-design/package-lock.json",
+    "sittella-agent/engine/crates/sittella-browser/injected/package-lock.json",
+    "sittella-agent/gui/package-lock.json",
+    "sittella-agent/vite-plugin-design/package-lock.json",
 )
 # Build recipes that shape shipped bytes. Every workflow file is added dynamically (sorted) so the
 # Tests and Build All recipes present in the same checkout are both bound.
@@ -52,25 +52,25 @@ CONFIG_FILES = (
     "plugins/vscode/.vscodeignore",
     "plugins/vscode/package.json",
     "plugins/vscode/tsconfig.json",
-    "refact-agent/engine/.cargo/config.toml",
-    "refact-agent/engine/Cargo.toml",
-    "refact-agent/engine/Cross.toml",
-    "refact-agent/engine/build.rs",
-    "refact-agent/engine/build_support/gui_artifact.rs",
-    "refact-agent/engine/build_support/gui_artifact/trusted_controller.rs",
-    "refact-agent/engine/crates/refact-agents-rt/Cargo.toml",
-    "refact-agent/engine/crates/refact-app/Cargo.toml",
-    "refact-agent/engine/crates/refact-buddy/Cargo.toml",
-    "refact-agent/engine/crates/refact-features/Cargo.toml",
-    "refact-agent/engine/crates/refact-integrations-rt/Cargo.toml",
-    "refact-agent/engine/crates/refact-python-tool/Cargo.toml",
-    "refact-agent/engine/crates/refact-server/Cargo.toml",
-    "refact-agent/engine/crates/refact-tools/Cargo.toml",
-    "refact-agent/gui/package.json",
-    "refact-agent/gui/tsconfig.json",
-    "refact-agent/gui/tsconfig.node.json",
-    "refact-agent/gui/vite.config.ts",
-    "refact-agent/gui/vite.node.config.ts",
+    "sittella-agent/engine/.cargo/config.toml",
+    "sittella-agent/engine/Cargo.toml",
+    "sittella-agent/engine/Cross.toml",
+    "sittella-agent/engine/build.rs",
+    "sittella-agent/engine/build_support/gui_artifact.rs",
+    "sittella-agent/engine/build_support/gui_artifact/trusted_controller.rs",
+    "sittella-agent/engine/crates/sittella-agents-rt/Cargo.toml",
+    "sittella-agent/engine/crates/sittella-app/Cargo.toml",
+    "sittella-agent/engine/crates/sittella-buddy/Cargo.toml",
+    "sittella-agent/engine/crates/sittella-features/Cargo.toml",
+    "sittella-agent/engine/crates/sittella-integrations-rt/Cargo.toml",
+    "sittella-agent/engine/crates/sittella-python-tool/Cargo.toml",
+    "sittella-agent/engine/crates/sittella-server/Cargo.toml",
+    "sittella-agent/engine/crates/sittella-tools/Cargo.toml",
+    "sittella-agent/gui/package.json",
+    "sittella-agent/gui/tsconfig.json",
+    "sittella-agent/gui/tsconfig.node.json",
+    "sittella-agent/gui/vite.config.ts",
+    "sittella-agent/gui/vite.node.config.ts",
     "rust-toolchain.toml",
     "tools/dev/compute_build_version.sh",
     "tools/dev/package_engine_release_assets.sh",
@@ -97,7 +97,7 @@ DEFAULT_RUNTIME_TARGETS = (
     "aarch64-apple-darwin",
 )
 CHANNELS = ("stable", "preview", "nightly")
-JETBRAINS_PLUGIN_ID = "com.smallcloud.codify"
+JETBRAINS_PLUGIN_ID = "dev.sittella.plugin"
 
 RUST_TOOLCHAIN_RE = re.compile(r"^(1\.[0-9]+\.[0-9]+|nightly-[0-9]{4}-[0-9]{2}-[0-9]{2})$")
 NODE_VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
@@ -221,8 +221,8 @@ def compute_build_inputs(root, rust_toolchain: str, node_version: str, profile: 
     require(isinstance(node_version, str) and bool(NODE_VERSION_RE.match(node_version)),
             f"node_version must be an exact x.y.z, got {node_version!r}")
     require(isinstance(profile, str) and bool(PROFILE_RE.match(profile)), f"invalid profile {profile!r}")
-    cargo_lock = root / "refact-agent/engine/Cargo.lock"
-    require(cargo_lock.is_file(), "missing build input file: refact-agent/engine/Cargo.lock")
+    cargo_lock = root / "sittella-agent/engine/Cargo.lock"
+    require(cargo_lock.is_file(), "missing build input file: sittella-agent/engine/Cargo.lock")
     return {
         "rust_toolchain": rust_toolchain,
         "node_version": node_version,
@@ -372,7 +372,7 @@ def manifest_digest(m) -> str:
 
 
 # ---------------------------------------------------------------- artifact inspection
-RUNTIME_RE = re.compile(r"^refact-(?P<version>.+)-(?P<target>" + "|".join(map(re.escape, NATIVE_TARGETS)) + r")\.(?P<ext>tar\.gz|zip)$")
+RUNTIME_RE = re.compile(r"^sittella-(?P<version>.+)-(?P<target>" + "|".join(map(re.escape, NATIVE_TARGETS)) + r")\.(?P<ext>tar\.gz|zip)$")
 
 
 def _check_sidecar(path: Path, digest: str) -> None:
@@ -383,8 +383,8 @@ def _check_sidecar(path: Path, digest: str) -> None:
             f"SHA-256 sidecar mismatch for {path.name}")
 
 
-BUILD_INFO_HEADER = b"\0REFACT_BUILD_INFO_V1\0"
-BUILD_INFO_FOOTER = b"\0END_REFACT_BUILD_INFO\0"
+BUILD_INFO_HEADER = b"\0SITTELLA_BUILD_INFO_V1\0"
+BUILD_INFO_FOOTER = b"\0END_SITTELLA_BUILD_INFO\0"
 MAX_BUILD_INFO_PAYLOAD = 1024
 
 
@@ -425,7 +425,7 @@ def parse_build_info(data: bytes) -> dict:
 
 
 def _runtime_members(path: Path, ext: str, target: str, version: str, source_sha: str) -> list:
-    binary = "refact.exe" if "windows" in target else "refact"
+    binary = "sittella.exe" if "windows" in target else "sittella"
     files, payloads = [], []
     if ext == "zip":
         with zipfile.ZipFile(path) as zf:
@@ -454,7 +454,7 @@ def _gui_version(path: Path) -> str:
         member = tf.getmember("package/package.json")
         require(member.isfile(), "GUI package.json missing")
         data = json.loads(tf.extractfile(member).read())
-    require(data.get("name") == "refact-chat-js", "GUI package is not refact-chat-js")
+    require(data.get("name") == "sittella-chat-js", "GUI package is not sittella-chat-js")
     return data["version"]
 
 
@@ -465,12 +465,12 @@ def _vscode_version(path: Path, version: str, channel: str) -> str:
     with zipfile.ZipFile(path) as zf:
         data = json.loads(zf.read("extension/package.json"))
         vsixmanifest = zf.read("extension.vsixmanifest")
-    require(data.get("publisher") == "smallcloud" and data.get("name") == "codify", "VSIX is not smallcloud.codify")
+    require(data.get("publisher") == "sittella" and data.get("name") == "sittella", "VSIX is not sittella.sittella")
     actual = data.get("version")
     require(isinstance(actual, str) and re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", actual),
             f"VSIX version must be numeric major.minor.patch: {actual!r}")
     require(actual == version.split("-", 1)[0], f"VSIX version {actual} does not match build {version}")
-    require(data.get("refactRuntimeVersion") == version, "VSIX runtime requirement does not match build version")
+    require(data.get("sittellaRuntimeVersion") == version, "VSIX runtime requirement does not match build version")
     require(bool(VSIX_PRERELEASE.search(vsixmanifest)) == (channel != "stable"), "VSIX pre-release flag mismatch")
     return actual
 
@@ -516,7 +516,7 @@ def collect_artifacts(directory: Path, version: str, runtime_targets, source_sha
             art.update(component="runtime", target=target, format="zip" if m["ext"] == "zip" else "tar_gz",
                        extracted_files=_runtime_members(p, m["ext"], target, version, source_sha))
             seen_targets.add(target)
-        elif p.name.startswith("refact-chat-js-") and p.name.endswith(".tgz"):
+        elif p.name.startswith("sittella-chat-js-") and p.name.endswith(".tgz"):
             require("gui" not in versions, "multiple GUI packages")
             versions["gui"] = _gui_version(p)
             art.update(component="gui", target="universal", format="tar_gz")
@@ -541,7 +541,7 @@ def collect_artifacts(directory: Path, version: str, runtime_targets, source_sha
 
 # ---------------------------------------------------------------- qualification (stable only)
 INVENTORY_FILE = "tools/dev/ci_test_inventory.json"
-QUALIFICATION_KIND = "refact-tests-qualification"
+QUALIFICATION_KIND = "sittella-tests-qualification"
 QUALIFICATION_NAME = "tests-qualification.json"
 MAX_QUALIFICATION_BYTES = 1024 * 1024
 
@@ -625,6 +625,9 @@ def verify_bundle(args) -> list:
     require(len(raw) <= MAX_MANIFEST_BYTES, "JSON byte limit exceeded")
     m = canonical_manifest(json.loads(raw))
     require(raw == compact(m), "manifest is not in canonical form")
+    repo = m["repository"]
+    require(f"{repo['owner']}/{repo['name']}" == args.repository and repo["id"] == args.repository_id,
+            "manifest repository identity mismatch")
     require(m["source_sha"] == args.source_sha, "manifest source SHA mismatch")
     require(m["build"]["channel"] == args.channel and m["build"]["version"] == args.version, "manifest build mismatch")
     require(m["workflow"]["path"] == args.workflow_path, "manifest workflow mismatch")
@@ -644,10 +647,9 @@ def verify_bundle(args) -> list:
         require(_digest(args.qualification_sha256, 64), "stable bundle requires Tests qualification sha256")
         require(re.fullmatch(r"[1-9][0-9]*", args.qualification_artifact_id or "") is not None,
                 "stable bundle requires Tests qualification artifact id")
-        require(args.repository_id is not None and args.repository_id > 0, "stable bundle requires repository id")
         expected_ref = (f"github-artifact:{args.repository_id}/{args.run_id}/{args.run_attempt}/"
                         f"{args.qualification_artifact_id}/{args.qualification_sha256}")
-        require(m["repository"]["id"] == args.repository_id and m["qualification_ref"] == expected_ref
+        require(m["qualification_ref"] == expected_ref
                 and digest == args.qualification_sha256, "qualification reference differs from Tests receipt")
         qualification = directory / QUALIFICATION_NAME
         verify_qualification(qualification, m["source_sha"], bi, root=root,
@@ -787,7 +789,8 @@ def main(argv=None) -> int:
     p.add_argument("--trusted-inventory", default="")
     p.add_argument("--qualification-sha256", default="")
     p.add_argument("--qualification-artifact-id", default="")
-    p.add_argument("--repository-id", type=int)
+    p.add_argument("--repository", required=True, help="Expected GitHub owner/name")
+    p.add_argument("--repository-id", type=int, required=True)
     p.add_argument("--assets-out", required=True)
     p = sub.add_parser("jetbrains-upload-result")
     p.add_argument("--status", required=True, type=int)

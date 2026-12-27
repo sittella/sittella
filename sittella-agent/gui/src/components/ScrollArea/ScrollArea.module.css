@@ -1,0 +1,36 @@
+.root {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--st-scrollbar-thumb-idle, transparent) transparent;
+}
+
+.root:hover {
+  scrollbar-color: var(--st-scrollbar-thumb-hover, var(--st-border-strong))
+    transparent;
+}
+
+.viewport {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow: auto;
+}
+
+.vertical .viewport {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.horizontal .viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.full_height {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.full_height .viewport > * {
+  min-height: 100%;
+}

@@ -188,7 +188,7 @@
     }
   ],
   "bundled_baseline": {
-    "path": "refact-agent/engine/src/yaml_configs/extensions_marketplace_sources.json",
+    "path": "sittella-agent/engine/src/yaml_configs/extensions_marketplace_sources.json",
     "version": 1,
     "updated_at": "2026-04-26",
     "groups": [
@@ -197,9 +197,9 @@
         "enabled": false,
         "parser_mode": "scan",
         "ids": [
-          "refact-starter-skills",
-          "refact-starter-commands",
-          "refact-starter-subagents"
+          "sittella-starter-skills",
+          "sittella-starter-commands",
+          "sittella-starter-subagents"
         ]
       },
       {

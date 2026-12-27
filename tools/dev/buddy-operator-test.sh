@@ -2,7 +2,7 @@
 # Run already-built artifacts. No cargo, downloads, production settings or activation.
 set -eu
 refuse() { printf 'B02 REFUSED: %s\n' "$*" >&2; exit 78; }
-[ "$#" = 2 ] || [ "$#" = 4 ] || refuse 'usage: sh tools/dev/buddy-operator-test.sh TEST_EXE REFACT_LSP [GUI_ROOT PLAYWRIGHT_BROWSER_ROOT]'
+[ "$#" = 2 ] || [ "$#" = 4 ] || refuse 'usage: sh tools/dev/buddy-operator-test.sh TEST_EXE SITTELLA_LSP [GUI_ROOT PLAYWRIGHT_BROWSER_ROOT]'
 gui=${3:-}
 browsers=${4:-}
 if [ -n "$gui" ]; then
@@ -27,14 +27,14 @@ ca_bundle=/etc/ssl/certs/ca-certificates.crt
 [ -r "$ca_bundle" ] || refuse "public CA bundle missing: $ca_bundle"
 # Capability failure is an error, never a skipped/passed acceptance scenario.
 bwrap --unshare-net --ro-bind / / -- /bin/true || refuse 'network namespace enforcement unavailable'
-# Opt-in reports stay under this checkout's ignored .refact directory. The
+# Opt-in reports stay under this checkout's ignored .sittella directory. The
 # destination is never mounted into the worker; only scratch test evidence leaves.
 report=
 if [ "${B02_RETAIN_REPORT:-0}" = 1 ]; then
   checkout=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd -P)
-  [ ! -L "$checkout/.refact" ] || refuse 'report root must not be a symlink'
-  mkdir -p "$checkout/.refact"
-  report=$(mktemp -d "$checkout/.refact/b02-report.XXXXXX")
+  [ ! -L "$checkout/.sittella" ] || refuse 'report root must not be a symlink'
+  mkdir -p "$checkout/.sittella"
+  report=$(mktemp -d "$checkout/.sittella/b02-report.XXXXXX")
   printf 'B02 report: %s\n' "$report"
 fi
 scratch=$(mktemp -d)
@@ -55,7 +55,7 @@ trap 'exit 130' INT
 trap 'exit 143' HUP TERM
 mkdir -p "$scratch/bin" "$scratch/project" "$scratch/home" "$scratch/cache" "$scratch/config"
 cp "$1" "$scratch/bin/operator-test"
-cp "$2" "$scratch/bin/refact-lsp"
+cp "$2" "$scratch/bin/sittella-lsp"
 host_net=$(readlink /proc/self/ns/net)
 # A new mount root deliberately excludes /home, /run, host /tmp and host /etc.
 # Only system executables/libraries are read-only; no host Unix sockets or credentials.
@@ -68,7 +68,7 @@ set -- --unshare-all --die-with-parent --new-session --cap-drop ALL --clearenv \
   --setenv HOME /scratch/home --setenv XDG_CONFIG_HOME /scratch/config \
   --setenv XDG_CACHE_HOME /scratch/cache --setenv PATH /usr/bin:/bin \
   --setenv B02_HOST_NET "$host_net" --setenv B02_MODE controller \
-  --setenv REFACT_DAEMON_NO_UPGRADE 1 \
+  --setenv SITTELLA_DAEMON_NO_UPGRADE 1 \
   --setenv RUST_MIN_STACK 67108864
 for lib in /lib /lib64; do
   if [ -d "$lib" ]; then set -- "$@" --ro-bind "$lib" "$lib"; fi
@@ -83,7 +83,7 @@ if [ -n "$gui" ]; then
   set -- "$@" --ro-bind "$gui/node_modules" /scratch/gui/node_modules \
     --ro-bind "$browsers" /opt/b02-browsers \
     --setenv PLAYWRIGHT_BROWSERS_PATH /opt/b02-browsers \
-    --setenv B02_BROWSER 1 --setenv REFACT_LSP_URL http://127.0.0.1:39191
+    --setenv B02_BROWSER 1 --setenv SITTELLA_LSP_URL http://127.0.0.1:39191
 fi
 if bwrap "$@" -- /scratch/bin/operator-test --exact buddy_operator::whole_worker_entry --nocapture --test-threads=1 >"$scratch/operator-test.log" 2>&1; then
   test_status=0

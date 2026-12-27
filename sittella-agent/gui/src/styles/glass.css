@@ -1,0 +1,12 @@
+.st-glass-panel {
+  border: var(--st-hairline) solid var(--st-border);
+  background: var(--st-surface-glass);
+  box-shadow: var(--st-elev-panel);
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .st-glass-panel {
+    backdrop-filter: none;
+  }
+}

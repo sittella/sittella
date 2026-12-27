@@ -2,13 +2,13 @@ import * as assert from "assert";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import * as resolver from "./refactBinaryResolver";
-import { resolveBundledRefactPath } from "./refactDaemon";
+import * as resolver from "./sittellaBinaryResolver";
+import { resolveBundledSittellaPath } from "./sittellaDaemon";
 import { runRustBinaryBlobHealthTests } from "./launchRustLifecycle.test";
 
 /* eslint-disable @typescript-eslint/naming-convention */
 async function runtimeMetadataSelectsBundledPrerelease() {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "refact-runtime-metadata-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "sittella-runtime-metadata-"));
     const moduleLoader = require("module") as { _load: (request: string, parent: { filename?: string } | undefined, isMain: boolean) => unknown };
     const originalLoad = moduleLoader._load;
     const modulePath = require.resolve("./launchRust");
@@ -19,7 +19,7 @@ async function runtimeMetadataSelectsBundledPrerelease() {
     const originalCaps = global.have_caps;
     const runtimeVersion = "8.9.0-main-4053-d8e6abb9";
     let daemonVersion = runtimeVersion;
-    let metadata: Record<string, unknown> = { version: "8.9.0", refactRuntimeVersion: runtimeVersion };
+    let metadata: Record<string, unknown> = { version: "8.9.0", sittellaRuntimeVersion: runtimeVersion };
     let existing = true;
     let localMissing = false;
     let uncheckedVersion = false;
@@ -27,24 +27,24 @@ async function runtimeMetadataSelectsBundledPrerelease() {
     const versionChecks: string[] = [];
     let resolutionCalls = 0;
     const bundledDir = path.join(root, "assets");
-    const bundledPath = resolveBundledRefactPath(bundledDir);
+    const bundledPath = resolveBundledSittellaPath(bundledDir);
     const homeDir = path.join(root, "home");
-    const sharedPath = resolver.sharedRefactBinaryPath(homeDir, "linux");
+    const sharedPath = resolver.sharedSittellaBinaryPath(homeDir, "linux");
     const pathDir = path.join(root, "path");
-    const pathBinary = path.join(pathDir, "refact");
+    const pathBinary = path.join(pathDir, "sittella");
     let unexpectedNetworkCalls = 0;
     const unexpected = async (): Promise<never> => {
         unexpectedNetworkCalls++;
         throw new Error("downloads/releases must not be called");
     };
-    const resolveOptions = (options: resolver.RefactBinaryResolverOptions): resolver.RefactBinaryResolverOptions => ({
+    const resolveOptions = (options: resolver.SittellaBinaryResolverOptions): resolver.SittellaBinaryResolverOptions => ({
         ...options, homeDir, pathEnv: pathDir, platform: "linux", arch: "x64",
         runVersion: async binPath => { versionChecks.push(binPath); return fs.readFileSync(binPath, "utf8"); },
         downloadFile: unexpected, listPublishedEngineVersions: unexpected,
         onDownloadStart: () => { throw new Error("download must not start"); },
     });
     const daemon = {
-        ...require("./refactDaemon") as typeof import("./refactDaemon"),
+        ...require("./sittellaDaemon") as typeof import("./sittellaDaemon"),
         daemonEndpoints: () => [],
         sha256OfFile: async () => "test-hash",
         findExistingDaemon: async (options: { pluginVersion: string }) => {
@@ -64,28 +64,31 @@ async function runtimeMetadataSelectsBundledPrerelease() {
                 getConfiguration: () => ({ get: () => undefined, inspect: () => undefined }),
             },
             window: { createOutputChannel: () => ({}) },
-            extensions: { getExtension: () => ({ packageJSON: metadata }) },
+            extensions: { getExtension: (id: string) => {
+                assert.strictEqual(id, "sittella.sittella");
+                return { packageJSON: metadata };
+            } },
         },
         "vscode-languageclient/node": { RevealOutputChannelOn: { Error: 1 } },
         "./fetchAPI": {}, "./rconsoleCommands": {}, "./quickProvider": {},
-        "./refactPathRegistration": {}, "./refactDaemon": daemon,
-        "./refactBinaryResolver": {
+        "./sittellaPathRegistration": {}, "./sittellaDaemon": daemon,
+        "./sittellaBinaryResolver": {
             ...resolver,
-            resolveLocalRefactBinaryDetailedOrNull: async (options: resolver.RefactBinaryResolverOptions) => {
+            resolveLocalSittellaBinaryDetailedOrNull: async (options: resolver.SittellaBinaryResolverOptions) => {
                 resolutionCalls++;
                 assert.strictEqual(options.minVersion, options.pinnedVersion);
                 if (localMissing) { return undefined; }
-                const result = await resolver.resolveLocalRefactBinaryDetailedOrNull(resolveOptions(options));
+                const result = await resolver.resolveLocalSittellaBinaryDetailedOrNull(resolveOptions(options));
                 return uncheckedVersion && result ? { binPath: result.binPath } : result;
             },
-            resolveRefactBinaryDetailed: async (options: resolver.RefactBinaryResolverOptions) => {
+            resolveSittellaBinaryDetailed: async (options: resolver.SittellaBinaryResolverOptions) => {
                 assert.strictEqual(options.minVersion, options.pinnedVersion);
-                const result = await resolver.resolveRefactBinaryDetailed(resolveOptions(options));
+                const result = await resolver.resolveSittellaBinaryDetailed(resolveOptions(options));
                 return uncheckedVersion ? { binPath: result.binPath } : result;
             },
-            resolveCompatibleSharedRefactBinaryOrNull: async (_home: string, minVersion: string) => {
+            resolveCompatibleSharedSittellaBinaryOrNull: async (_home: string, minVersion: string) => {
                 requirements.push(minVersion);
-                return resolver.resolveCompatibleSharedRefactBinaryOrNull(homeDir, minVersion, "linux",
+                return resolver.resolveCompatibleSharedSittellaBinaryOrNull(homeDir, minVersion, "linux",
                     async binPath => fs.readFileSync(binPath, "utf8"));
             },
         },
@@ -93,7 +96,7 @@ async function runtimeMetadataSelectsBundledPrerelease() {
     try {
         for (const candidate of [bundledPath, sharedPath, pathBinary]) {
             fs.mkdirSync(path.dirname(candidate), { recursive: true });
-            fs.writeFileSync(candidate, `refact ${candidate === bundledPath ? runtimeVersion : "8.9.0"}`);
+            fs.writeFileSync(candidate, `sittella ${candidate === bundledPath ? runtimeVersion : "8.9.0"}`);
         }
         moduleLoader._load = function(request, parent, isMain) {
             return parent?.filename === modulePath && request in mocks ? mocks[request] : originalLoad.call(this, request, parent, isMain);
@@ -125,12 +128,12 @@ async function runtimeMetadataSelectsBundledPrerelease() {
         assert.deepStrictEqual(requirements, [runtimeVersion, runtimeVersion], "find and ensure must fall back to runtime requirement, not IDE version");
 
         const unrelatedRuntimeVersion = "9.2.1-rc.2";
-        metadata = { version: "8.9.0", refactRuntimeVersion: unrelatedRuntimeVersion };
+        metadata = { version: "8.9.0", sittellaRuntimeVersion: unrelatedRuntimeVersion };
         daemonVersion = unrelatedRuntimeVersion;
         existing = true;
         localMissing = false;
         uncheckedVersion = false;
-        fs.writeFileSync(bundledPath, `refact ${unrelatedRuntimeVersion}`);
+        fs.writeFileSync(bundledPath, `sittella ${unrelatedRuntimeVersion}`);
         requirements.length = 0;
         versionChecks.length = 0;
         await blob.settings_changed();
@@ -143,7 +146,7 @@ async function runtimeMetadataSelectsBundledPrerelease() {
         assert.deepStrictEqual(requirements, ["8.9.0", unrelatedRuntimeVersion]);
 
         for (const invalid of [undefined, null, "", "8.9", "v8.9.0", " 8.9.0", "8.9.0\n", "8.9.0-main_abc", "8.9.0-01", "08.9.0", "8.9.0/../../x", 890, {}, []]) {
-            metadata = { version: "8.9.0", refactRuntimeVersion: invalid };
+            metadata = { version: "8.9.0", sittellaRuntimeVersion: invalid };
             const before = resolutionCalls;
             requirements.length = 0;
             await blob.settings_changed();
@@ -155,7 +158,7 @@ async function runtimeMetadataSelectsBundledPrerelease() {
 
         metadata = { version: "8.9.0" };
         daemonVersion = "8.9.0";
-        fs.writeFileSync(bundledPath, `refact ${runtimeVersion}`);
+        fs.writeFileSync(bundledPath, `sittella ${runtimeVersion}`);
         existing = true;
         localMissing = false;
         uncheckedVersion = false;

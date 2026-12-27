@@ -1,0 +1,44 @@
+.frame {
+  display: grid;
+  min-width: 0;
+  width: min(100%, 520px);
+  gap: var(--st-space-3);
+}
+
+.row {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-1);
+  padding: var(--st-space-3);
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+  background: var(--st-surface-1);
+}
+
+/* The light half of the light/dark gallery must paint its own canvas and flip
+   color-scheme, otherwise the flipped tokens render on the dark canvas. */
+.panel[data-appearance="light"] {
+  background: var(--st-bg);
+  color: var(--st-color-fg);
+  color-scheme: light;
+}
+
+/* Mirror for the dark half: it must paint its own canvas too, otherwise the
+   dark tokens render on the light page canvas under the light global. */
+.panel[data-appearance="dark"] {
+  background: var(--st-bg);
+  color: var(--st-color-fg);
+  color-scheme: dark;
+}
+
+.title {
+  color: var(--st-color-fg);
+  font: var(--st-weight-semibold) var(--st-text-2) / var(--st-line)
+    var(--st-font-ui);
+}
+
+.meta {
+  color: var(--st-color-muted);
+  font: var(--st-weight-regular) var(--st-text-1) / var(--st-line)
+    var(--st-font-ui);
+}

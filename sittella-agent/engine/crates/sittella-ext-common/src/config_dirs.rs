@@ -1,0 +1,129 @@
+//! Caller-supplied extension roots and their legacy source labels.
+
+use std::path::{Path, PathBuf};
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum CommandSource {
+    BuiltinSittella,
+    GlobalClaude,
+    GlobalSittella,
+    ProjectClaude(PathBuf),
+    ProjectSittella(PathBuf),
+    InstalledPlugin(String),
+    GlobalAgents,
+    ProjectAgents(PathBuf),
+    AdditionalSkills {
+        path: PathBuf,
+        project: Option<PathBuf>,
+    },
+    /// A folder an editor lends to one chat.
+    LentByEditor(PathBuf),
+}
+
+#[derive(Debug, Clone)]
+pub struct ExtDirs {
+    pub global_dirs: Vec<PathBuf>,
+    pub installed_dirs: Vec<PathBuf>,
+    pub project_dirs: Vec<PathBuf>,
+}
+
+impl ExtDirs {
+    pub fn all_dirs_in_order(&self) -> Vec<&PathBuf> {
+        self.installed_dirs
+            .iter()
+            .chain(self.global_dirs.iter())
+            .chain(self.project_dirs.iter())
+            .collect()
+    }
+}
+
+pub fn is_claude_dir(dir: &Path) -> bool {
+    dir.file_name().map(|n| n == ".claude").unwrap_or(false)
+}
+
+pub fn source_for_dir(
+    dir: &Path,
+    global_dirs: &[PathBuf],
+    installed_dirs: &[PathBuf],
+) -> CommandSource {
+    let in_global = global_dirs.iter().any(|d| d == dir);
+    let in_installed = installed_dirs.iter().any(|d| d == dir);
+    let claude = is_claude_dir(dir);
+    if in_installed {
+        let name = dir
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("unknown")
+            .to_string();
+        return CommandSource::InstalledPlugin(name);
+    }
+    match (in_global, claude) {
+        (true, true) => CommandSource::GlobalClaude,
+        (true, false) => CommandSource::GlobalSittella,
+        (false, true) => {
+            let parent = dir.parent().unwrap_or(dir).to_path_buf();
+            CommandSource::ProjectClaude(parent)
+        }
+        (false, false) => {
+            let parent = dir.parent().unwrap_or(dir).to_path_buf();
+            CommandSource::ProjectSittella(parent)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_source_for_dir_project_claude() {
+        let global_dirs = vec![PathBuf::from("/home/user/.config/sittella")];
+        let project_claude = PathBuf::from("/myproject/.claude");
+
+        let src = source_for_dir(&project_claude, &global_dirs, &[]);
+        assert!(matches!(src, CommandSource::ProjectClaude(_)));
+        if let CommandSource::ProjectClaude(parent) = src {
+            assert_eq!(parent, PathBuf::from("/myproject"));
+        }
+    }
+
+    #[test]
+    fn test_source_for_dir_project_sittella() {
+        let global_dirs = vec![PathBuf::from("/home/user/.config/sittella")];
+        let project_sittella = PathBuf::from("/myproject/.sittella");
+
+        let src = source_for_dir(&project_sittella, &global_dirs, &[]);
+        assert!(matches!(src, CommandSource::ProjectSittella(_)));
+        if let CommandSource::ProjectSittella(parent) = src {
+            assert_eq!(parent, PathBuf::from("/myproject"));
+        }
+    }
+
+    #[test]
+    fn test_all_dirs_in_order() {
+        let ext_dirs = ExtDirs {
+            global_dirs: vec![
+                PathBuf::from("/home/.claude"),
+                PathBuf::from("/home/.config/sittella"),
+            ],
+            installed_dirs: vec![PathBuf::from(
+                "/home/.config/sittella/plugins/installed/plugin-a",
+            )],
+            project_dirs: vec![
+                PathBuf::from("/proj/.claude"),
+                PathBuf::from("/proj/.sittella"),
+            ],
+        };
+        let all = ext_dirs.all_dirs_in_order();
+        assert_eq!(all.len(), 5);
+        assert_eq!(
+            all[0],
+            &PathBuf::from("/home/.config/sittella/plugins/installed/plugin-a")
+        );
+        assert_eq!(all[1], &PathBuf::from("/home/.claude"));
+        assert_eq!(all[2], &PathBuf::from("/home/.config/sittella"));
+        assert_eq!(all[3], &PathBuf::from("/proj/.claude"));
+        assert_eq!(all[4], &PathBuf::from("/proj/.sittella"));
+    }
+}

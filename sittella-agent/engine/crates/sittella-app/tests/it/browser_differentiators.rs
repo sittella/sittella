@@ -1,0 +1,680 @@
+use std::path::Path as FsPath;
+use std::sync::Arc;
+use std::time::Duration;
+
+use headless_chrome::Tab;
+use sittella_core::image_policy::ImagePolicy;
+use sittella_integrations_rt::integrations::browser_controller::{
+    execute_request_with_runtime, execute_steps_with_runtime,
+};
+use sittella_integrations_rt::integrations::browser_models::{
+    BrowserActionRequest, BrowserAuthenticatorProtocol, BrowserAuthenticatorTransport,
+    BrowserLocator, BrowserStep, FieldKind, FillStrategy, HarContentPolicy, HarMode, HarNotFound,
+    NetworkReportMode, SessionPolicy, TabTarget, UrlPattern, WebSocketEventKind,
+    WebSocketMessageAction, WebSocketRouteMode,
+};
+use sittella_lsp::sittella_browser::{setup_recording_for_tab, BrowserRuntime};
+use serde_json::{json, Value};
+
+use crate::browser_common::{
+    discover_chrome, e2e_enabled, e2e_launch_options, print_skip, FixtureServer,
+};
+
+use tempfile::{tempdir, TempDir};
+
+#[test]
+fn websocket_inspection_and_har_replay_contracts_are_additive_and_masked() {
+    let registry = sittella_lsp::sittella_browser::WebSocketRegistry::default();
+    registry
+        .add_route(
+            UrlPattern::Text("wss://example.test/**".to_string()),
+            WebSocketRouteMode::Mock,
+            WebSocketMessageAction::Forward,
+            WebSocketMessageAction::Forward,
+        )
+        .unwrap();
+    registry.record_created_on(
+        "tab-1",
+        "ws-1".to_string(),
+        "wss://example.test/socket?token=secret".to_string(),
+    );
+    registry.record_frame("tab-1", "ws-1", false, "password=hunter2".to_string(), 1);
+    let events = registry.drain_report_for("tab-1");
+    assert_eq!(events[1].kind, WebSocketEventKind::FrameReceived);
+    assert!(!events[0].url.contains("secret"));
+    assert!(!events[1].data.as_deref().unwrap().contains("hunter2"));
+
+    let temp = tempdir().unwrap();
+    let recorder = sittella_lsp::sittella_browser::har::HarRecorder::default();
+    let path = recorder
+        .start(
+            temp.path(),
+            Some("offline.har"),
+            HarMode::Full,
+            HarContentPolicy::Embed,
+            None,
+            None,
+        )
+        .unwrap();
+    recorder.record(
+        &sittella_lsp::sittella_integrations::browser_types::NetworkEntry {
+            method: "GET".to_string(),
+            url: "https://example.test/page?token=secret".to_string(),
+            status: Some(200),
+            status_text: Some("OK".to_string()),
+            ..Default::default()
+        },
+        Some(
+            sittella_lsp::sittella_browser::har::normalize_response_body(
+                "<h1>password=hunter2</h1>".to_string(),
+                false,
+                Some("text/html".to_string()),
+            ),
+        ),
+    );
+    let summary = recorder.stop().unwrap();
+    assert_eq!(summary.entry_count, 1);
+    let bytes = std::fs::read_to_string(&path).unwrap();
+    assert!(!bytes.contains("hunter2"));
+    let replay =
+        sittella_lsp::sittella_browser::har::HarReplay::load(&path, None, HarNotFound::Abort)
+            .unwrap();
+    assert!(matches!(
+        replay.match_request("GET", "https://example.test/missing", None),
+        Some(sittella_integrations_rt::integrations::browser_models::RouteHandler::Abort { .. })
+    ));
+}
+
+struct BrowserCase {
+    runtime: BrowserRuntime,
+    _profile: TempDir,
+    server: FixtureServer,
+    tab: Arc<Tab>,
+}
+
+impl BrowserCase {
+    async fn start(page: &str) -> Option<Self> {
+        if !e2e_enabled() {
+            print_skip();
+            return None;
+        }
+        let server = FixtureServer::start().await.unwrap();
+        let profile = tempdir().unwrap();
+        let mut runtime = BrowserRuntime::launch(
+            profile.path().to_path_buf(),
+            e2e_launch_options(discover_chrome()),
+        )
+        .unwrap();
+        let tab = runtime.browser.new_tab().unwrap();
+        runtime.set_active_tab_target_id(tab.get_target_id().to_string());
+        tab.navigate_to(&server.url(page)).unwrap();
+        tab.wait_until_navigated().unwrap();
+        Some(Self {
+            runtime,
+            _profile: profile,
+            server,
+            tab,
+        })
+    }
+
+    async fn start_with_chrome(page: &str) -> Self {
+        let chrome = discover_chrome().expect(
+            "install Chrome, Chromium, google-chrome, or chromium-browser to run this test",
+        );
+        let server = FixtureServer::start().await.unwrap();
+        let profile = tempdir().unwrap();
+        let mut runtime = BrowserRuntime::launch(
+            profile.path().to_path_buf(),
+            e2e_launch_options(Some(chrome)),
+        )
+        .unwrap();
+        let tab = runtime.browser.new_tab().unwrap();
+        runtime.set_active_tab_target_id(tab.get_target_id().to_string());
+        tab.navigate_to(&server.url(page)).unwrap();
+        tab.wait_until_navigated().unwrap();
+        Self {
+            runtime,
+            _profile: profile,
+            server,
+            tab,
+        }
+    }
+
+    fn setup_world(&mut self) {
+        setup_recording_for_tab(&mut self.runtime, self.tab.clone()).unwrap();
+    }
+}
+
+fn eval_value(tab: &Tab, expression: &str) -> Value {
+    tab.evaluate(expression, false).unwrap().value.unwrap()
+}
+
+fn eval_json(tab: &Tab, expression: &str) -> Value {
+    let wrapped = format!("JSON.stringify({expression})");
+    let serialized = eval_value(tab, &wrapped);
+    serde_json::from_str(serialized.as_str().unwrap()).unwrap()
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires SITTELLA_BROWSER_E2E=1 and Chrome"]
+async fn coverage_and_virtual_authenticator_work_without_always_on_domains() {
+    let Some(mut case) = BrowserCase::start("coverage-target.html").await else {
+        return;
+    };
+    case.setup_world();
+    let coverage = execute_steps_with_runtime(
+        &mut case.runtime,
+        &[
+            BrowserStep::StartCoverage {
+                js: Some(true),
+                css: Some(true),
+                reset_on_navigation: Some(false),
+            },
+            BrowserStep::Eval {
+                timeout_ms: None,
+                expression: "window.coverageTarget".to_string(),
+            },
+            BrowserStep::StopCoverage,
+        ],
+        &ImagePolicy::browser_capture(),
+    );
+    assert!(coverage.ok, "coverage failed: {coverage:?}");
+    let data = coverage.steps[2].data.as_ref().unwrap();
+    let summaries = data["coverage"].as_array().unwrap();
+    assert!(summaries.iter().any(|summary| {
+        let percentage = summary["used_percentage"].as_f64().unwrap_or_default();
+        percentage > 0.0 && percentage < 100.0
+    }));
+    assert!(FsPath::new(data["artifact"]["path"].as_str().unwrap()).is_file());
+
+    case.tab
+        .navigate_to(&case.server.url("webauthn-target.html"))
+        .unwrap();
+    case.tab.wait_until_navigated().unwrap();
+    let webauthn = execute_steps_with_runtime(
+        &mut case.runtime,
+        &[
+            BrowserStep::AddVirtualAuthenticator {
+                id: (),
+                protocol: Some(BrowserAuthenticatorProtocol::Ctap2),
+                transport: Some(BrowserAuthenticatorTransport::Internal),
+                has_resident_key: Some(true),
+                has_user_verification: Some(true),
+                is_user_verified: Some(true),
+            },
+            BrowserStep::Click {
+                timeout_ms: None,
+                locator: BrowserLocator::css("#create"),
+            },
+            BrowserStep::WaitForText {
+                text: "created:public-key".to_string(),
+                timeout_ms: Some(5_000),
+            },
+        ],
+        &ImagePolicy::browser_capture(),
+    );
+    assert!(webauthn.ok, "WebAuthn create failed: {webauthn:?}");
+    let authenticator_id = webauthn.steps[0].data.as_ref().unwrap()["authenticator_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert!(
+        webauthn.steps[0].summary.contains(&authenticator_id),
+        "add result must report the minted id: {:?}",
+        webauthn.steps[0].summary
+    );
+    let credentials = execute_steps_with_runtime(
+        &mut case.runtime,
+        &[
+            BrowserStep::ListCredentials {
+                id: authenticator_id.clone(),
+            },
+            BrowserStep::Click {
+                timeout_ms: None,
+                locator: BrowserLocator::css("#get"),
+            },
+            BrowserStep::WaitForText {
+                text: "got:public-key".to_string(),
+                timeout_ms: Some(5_000),
+            },
+            BrowserStep::RemoveVirtualAuthenticator {
+                id: authenticator_id,
+            },
+        ],
+        &ImagePolicy::browser_capture(),
+    );
+    assert!(credentials.ok, "WebAuthn get failed: {credentials:?}");
+    let serialized = serde_json::to_string(&credentials.steps[0].data).unwrap();
+    assert!(serialized.contains("[REDACTED]"));
+    assert!(!serialized.contains("privateKey"));
+}
+
+// One batched request avoids the extra agent round trips incurred by one-action-per-call tools.
+
+// Optional clicks must not turn an absent convenience control into a failed workflow.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires SITTELLA_BROWSER_E2E=1 and Chrome"]
+async fn differentiator_02_click_if_exists_skips_missing_and_continues_batch() {
+    let Some(mut case) = BrowserCase::start("snapshot.html").await else {
+        return;
+    };
+    case.setup_world();
+    let report = execute_steps_with_runtime(
+        &mut case.runtime,
+        &[
+            BrowserStep::ClickIfExists {
+                locator: BrowserLocator::css("#not-present"),
+            },
+            BrowserStep::Eval {
+                timeout_ms: None,
+                expression: "document.body.dataset.continued = 'yes'; 'continued'".to_string(),
+            },
+        ],
+        &ImagePolicy::browser_capture(),
+    );
+
+    assert!(report.ok, "optional click aborted the batch: {report:?}");
+    assert_eq!(report.steps.len(), 2);
+    assert!(report.steps[0].ok);
+    assert!(report.steps[0].summary.to_lowercase().contains("skipped"));
+    assert_eq!(
+        eval_value(&case.tab, "document.body.dataset.continued"),
+        "yes"
+    );
+}
+
+// Consent overlays must be removable both on demand and automatically before pointer actions.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires SITTELLA_BROWSER_E2E=1 and Chrome"]
+async fn differentiator_03_dismiss_overlays_explicit_and_default_handler_paths() {
+    let Some(mut case) = BrowserCase::start("cookie-banner.html").await else {
+        return;
+    };
+    case.setup_world();
+    let explicit = execute_steps_with_runtime(
+        &mut case.runtime,
+        &[
+            BrowserStep::DismissOverlays {
+                aggressive: false,
+            },
+            BrowserStep::Click {
+                timeout_ms: None,
+                locator: BrowserLocator::css("#target"),
+            },
+        ],
+        &ImagePolicy::browser_capture(),
+    );
+    assert!(
+        explicit.ok,
+        "explicit overlay dismissal failed: {explicit:?}"
+    );
+    assert!(explicit
+        .locator_handlers
+        .iter()
+        .any(|firing| firing.name == "dismiss_overlays" && firing.ok));
+
+    case.tab
+        .navigate_to(&case.server.url("cookie-banner.html"))
+        .unwrap();
+    case.tab.wait_until_navigated().unwrap();
+    let automatic = execute_steps_with_runtime(
+        &mut case.runtime,
+        &[BrowserStep::Click {
+            timeout_ms: None,
+            locator: BrowserLocator::css("#target"),
+        }],
+        &ImagePolicy::browser_capture(),
+    );
+    assert!(
+        automatic.ok,
+        "default overlay handler failed: {automatic:?}"
+    );
+    assert!(automatic
+        .locator_handlers
+        .iter()
+        .any(|firing| firing.name == "dismiss_overlays" && firing.ok));
+    assert_eq!(
+        eval_value(&case.tab, "document.querySelector('#target').textContent"),
+        "clicked"
+    );
+}
+
+// Link extraction gives agents bounded structured data while preserving the full match count.
+
+// Structured table rows prevent agents from reparsing presentation-oriented HTML or text.
+
+// Verified fallback filling preserves reliable form completion when trusted typing is rejected.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires SITTELLA_BROWSER_E2E=1 and Chrome"]
+async fn differentiator_06_fill_fallback_reports_strategy_verification_and_retries() {
+    let Some(mut case) = BrowserCase::start("form-actions.html").await else {
+        return;
+    };
+    case.setup_world();
+    let report = execute_steps_with_runtime(
+        &mut case.runtime,
+        &[BrowserStep::Fill {
+            locator: BrowserLocator::css("#fallback"),
+            text: "fallback value".to_string(),
+            clear_first: true,
+            verify: true,
+        }],
+        &ImagePolicy::browser_capture(),
+    );
+
+    assert!(report.ok, "fallback fill failed: {report:?}");
+    assert_eq!(report.steps[0].field_kind, Some(FieldKind::TextInput));
+    assert_ne!(
+        report.steps[0].fill_strategy,
+        Some(FillStrategy::NativeTyping)
+    );
+    assert_eq!(report.steps[0].verified, Some(true));
+    assert!(report.steps[0].retries > 0);
+}
+
+// Capped computed-style inspection keeps diagnostics useful without flooding tool output.
+
+// Visible highlighting lets a human observer verify the element an agent is discussing.
+
+// Independent report, chat-context, and timeline cursors prevent one consumer from starving another.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires SITTELLA_BROWSER_E2E=1 and Chrome"]
+async fn differentiator_09_tab_log_and_runtime_buffers_keep_independent_cursors() {
+    let Some(mut case) = BrowserCase::start("fetch-after-click.html").await else {
+        return;
+    };
+    case.setup_world();
+    let runtime = Arc::new(tokio::sync::Mutex::new(case.runtime));
+    let report = execute_request_with_runtime(
+        runtime.clone(),
+        BrowserActionRequest {
+            acknowledge_session_generation: None,
+            expected_session_id: None,
+            continue_on_error: false,
+            session: SessionPolicy::SharedDefault,
+            target: TabTarget::Active,
+            attach_screenshot: None,
+            page_context: None,
+            network: NetworkReportMode::Full,
+            steps: vec![
+                BrowserStep::TabLog,
+                BrowserStep::Eval {
+                    timeout_ms: None,
+                    expression: "console.log('cursor-console'); setTimeout(function(){ throw new Error('cursor-page-error'); }, 0); fetch('/slow-echo?ms=400').then(() => document.body.insertAdjacentText('beforeend', 'cursor-network-done')); 'started'".to_string(),
+                },
+                BrowserStep::WaitForText {
+                    text: "cursor-network-done".to_string(),
+                    timeout_ms: Some(2_000),
+                },
+            ],
+            block_service_workers: None,
+        },
+        &ImagePolicy::browser_capture(),
+    )
+    .await
+    .unwrap();
+
+    assert!(report.ok, "buffer-producing request failed: {report:?}");
+    assert!(report.steps[0].ok);
+    assert!(report
+        .console
+        .iter()
+        .any(|entry| entry.text.contains("cursor-console")));
+    assert!(report
+        .page_errors
+        .iter()
+        .any(|entry| entry.contains("cursor-page-error")));
+    assert!(report
+        .network
+        .iter()
+        .any(|entry| entry.url.contains("/slow-echo")));
+    let mut runtime = runtime.lock().await;
+    assert!(runtime
+        .flush_console_buffer()
+        .iter()
+        .any(|entry| entry.text.contains("cursor-console")));
+    assert!(runtime
+        .flush_network_buffer()
+        .iter()
+        .any(|entry| entry.url.contains("/slow-echo")));
+    let (_, timeline_console, timeline_network) = runtime.flush_timeline_events();
+    assert!(timeline_console
+        .iter()
+        .any(|entry| entry.text.contains("cursor-console")));
+    assert!(timeline_network
+        .iter()
+        .any(|entry| entry.url.contains("/slow-echo")));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires SITTELLA_BROWSER_E2E=1 and Chrome"]
+async fn default_browser_actions_work_without_an_in_page_recorder() {
+    let Some(mut case) = BrowserCase::start("snapshot.html").await else {
+        return;
+    };
+    case.setup_world();
+    case.tab
+        .evaluate(
+            r#"document.body.innerHTML = '<form id="record-form" onsubmit="event.preventDefault()"><input id="record-input"><button id="record-click" type="button">Click</button><button type="submit">Submit</button></form><div id="record-bottom" style="margin-top:2000px">Bottom</div>';
+            document.querySelector('#record-click').addEventListener('click', (event) => {
+                event.currentTarget.dataset.trustedClick = String(event.isTrusted);
+            });"#,
+            false,
+        )
+        .unwrap();
+    let report = execute_steps_with_runtime(
+        &mut case.runtime,
+        &[
+            BrowserStep::Fill {
+                locator: BrowserLocator::css("#record-input"),
+                text: "recorded".to_string(),
+                clear_first: true,
+                verify: true,
+            },
+            BrowserStep::Click {
+                timeout_ms: None,
+                locator: BrowserLocator::css("#record-click"),
+            },
+            BrowserStep::Eval {
+                timeout_ms: None,
+                expression: "document.querySelector('#record-input').dispatchEvent(new KeyboardEvent('keydown', {key:'Enter', bubbles:true})); document.querySelector('#record-form').requestSubmit(); window.scrollTo(0, document.body.scrollHeight); document.body.append(document.createElement('aside')); 'events-dispatched'".to_string(),
+            },
+        ],
+        &ImagePolicy::browser_capture(),
+    );
+    assert!(report.ok, "browser interactions failed: {report:?}");
+    assert_eq!(
+        eval_value(&case.tab, "document.querySelector('#record-input').value"),
+        json!("recorded")
+    );
+    assert_eq!(
+        eval_value(
+            &case.tab,
+            "document.querySelector('#record-click').getAttribute('data-trusted-click')"
+        ),
+        json!("true")
+    );
+    assert_eq!(
+        eval_value(&case.tab, "document.querySelector('aside') !== null"),
+        json!(true)
+    );
+    assert_no_sittella_page_scripts(&case.tab);
+}
+
+// Two-layer masking must keep a password out of the final serialized browser payload.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires SITTELLA_BROWSER_E2E=1 and Chrome"]
+async fn differentiator_12_password_masking_survives_final_serialization() {
+    const SECRET: &str = "t49-secret-value";
+    let Some(mut case) = BrowserCase::start("form-actions.html").await else {
+        return;
+    };
+    case.tab
+        .evaluate(
+            "document.body.insertAdjacentHTML('afterbegin', '<label>Password<input id=\"password\" type=\"password\" autocomplete=\"current-password\"></label>')",
+            false,
+        )
+        .unwrap();
+    case.setup_world();
+    let runtime = Arc::new(tokio::sync::Mutex::new(case.runtime));
+    let report = execute_request_with_runtime(
+        runtime.clone(),
+        BrowserActionRequest {
+            acknowledge_session_generation: None,
+            expected_session_id: None,
+            continue_on_error: false,
+            session: SessionPolicy::SharedDefault,
+            target: TabTarget::Active,
+            attach_screenshot: None,
+            page_context: None,
+            network: NetworkReportMode::default(),
+            block_service_workers: None,
+            steps: vec![
+                BrowserStep::Fill {
+                    locator: BrowserLocator::css("#password"),
+                    text: SECRET.to_string(),
+                    clear_first: true,
+                    verify: true,
+                },
+                BrowserStep::Eval {
+                    timeout_ms: None,
+                    expression: format!("console.error('password={SECRET}'); setTimeout(function(){{ throw new Error('password={SECRET}'); }}, 0); fetch('/slow-echo?ms=50'); 'started'"),
+                },
+                BrowserStep::WaitForResponse {
+                    pattern: UrlPattern::Text("/slow-echo".to_string()),
+                    method: None,
+                    status: None,
+                    timeout_ms: Some(2_000),
+                },
+            ],
+        },
+        &ImagePolicy::browser_capture(),
+    )
+    .await
+    .unwrap();
+    let recorder = runtime.lock().await.flush_action_buffer();
+    let serialized = serde_json::to_string(&json!({
+        "report": report,
+        "recorder": recorder,
+    }))
+    .unwrap();
+
+    assert!(!serialized.contains(SECRET), "secret leaked: {serialized}");
+    assert!(serialized.contains("[REDACTED]") || serialized.contains("********"));
+}
+
+fn assert_no_sittella_page_scripts(tab: &Tab) {
+    let globals = eval_json(
+        tab,
+        "Object.getOwnPropertyNames(globalThis).filter((key) => key.startsWith('__sittella'))",
+    );
+    assert_eq!(
+        globals,
+        json!([]),
+        "unexpected Sittella globals in the page world"
+    );
+    assert_eq!(
+        eval_value(
+            tab,
+            "document.getElementById('__sittella_toolbar_host') === null"
+        ),
+        Value::Bool(true)
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires SITTELLA_BROWSER_E2E=1 and Chrome"]
+async fn default_browsing_does_not_install_sittella_page_scripts() {
+    let Some(mut case) = BrowserCase::start("snapshot.html").await else {
+        return;
+    };
+    case.setup_world();
+    assert_no_sittella_page_scripts(&case.tab);
+
+    case.tab
+        .navigate_to(&case.server.url("selectors.html"))
+        .unwrap();
+    case.tab.wait_until_navigated().unwrap();
+    assert_no_sittella_page_scripts(&case.tab);
+
+    let second_tab = case.runtime.browser.new_tab().unwrap();
+    setup_recording_for_tab(&mut case.runtime, second_tab.clone()).unwrap();
+    second_tab
+        .navigate_to(&case.server.url("snapshot.html"))
+        .unwrap();
+    second_tab.wait_until_navigated().unwrap();
+    assert_no_sittella_page_scripts(&second_tab);
+}
+
+// Per-chat attachment and idle expiry let one persistent profile survive changing chat owners safely.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires SITTELLA_BROWSER_E2E=1 and Chrome"]
+async fn differentiator_14_per_chat_runtime_preserves_profile_and_lifecycle() {
+    let Some(mut case) = BrowserCase::start("snapshot.html").await else {
+        return;
+    };
+    assert_eq!(case.runtime.profile_dir, case._profile.path());
+    assert!(case.runtime.profile_dir.is_dir());
+    case.runtime.reattach("chat-a");
+    assert_eq!(case.runtime.attached_chat_id().as_deref(), Some("chat-a"));
+    case.runtime.reattach("chat-b");
+    assert_eq!(case.runtime.attached_chat_id().as_deref(), Some("chat-b"));
+    case.runtime.detach();
+    assert_eq!(case.runtime.attached_chat_id(), None);
+    case.runtime.idle_timeout = Duration::from_millis(1);
+    tokio::time::sleep(Duration::from_millis(5)).await;
+    assert!(case.runtime.is_idle_expired());
+    case.runtime.idle_timeout = Duration::from_secs(1);
+    case.runtime.touch();
+    assert!(!case.runtime.is_idle_expired());
+}
+
+// Device presets must keep their distinct viewport and DPR behavior after tab orchestration changes.
+
+// Rich element metadata lets form and actionability logic decide without ad hoc DOM reinspection.
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires Chrome"]
+async fn explicit_picker_releases_the_page_without_installing_page_world_globals() {
+    let mut case = BrowserCase::start_with_chrome("hostile-globals.html").await;
+    case.setup_world();
+    let world = &case.runtime.world_manager;
+    let overlay_present = |tab: &Tab| {
+        eval_value(
+            tab,
+            "!!document.getElementById('__sittella_picker_overlay')",
+        ) == Value::Bool(true)
+    };
+    assert!(!overlay_present(&case.tab));
+    world
+        .call_overlay(&case.tab, "startPicker", json!([60_000]))
+        .unwrap();
+    assert!(overlay_present(&case.tab));
+    assert_eq!(
+        eval_value(&case.tab, "typeof globalThis.__sittella_overlays"),
+        Value::String("undefined".into())
+    );
+
+    case.tab
+        .evaluate(
+            "document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))",
+            false,
+        )
+        .unwrap();
+    assert!(!overlay_present(&case.tab));
+
+    world
+        .call_overlay(&case.tab, "startPicker", json!([150]))
+        .unwrap();
+    std::thread::sleep(Duration::from_millis(600));
+    assert!(!overlay_present(&case.tab));
+
+    world
+        .call_overlay(&case.tab, "startPicker", json!([60_000]))
+        .unwrap();
+    assert!(overlay_present(&case.tab));
+    world
+        .call_overlay(&case.tab, "cancelPicker", json!([]))
+        .unwrap();
+    assert!(!overlay_present(&case.tab));
+}

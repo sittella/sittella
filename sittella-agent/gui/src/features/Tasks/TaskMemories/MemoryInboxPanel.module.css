@@ -1,0 +1,412 @@
+.root {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  padding: var(--st-panel-pad);
+  overflow: hidden;
+}
+
+.header {
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.headerCopy {
+  min-width: 0;
+}
+
+.mutedText,
+.cardPreviewMuted,
+.cardDate,
+.emptyContent,
+.pendingState {
+  color: var(--st-color-muted);
+}
+
+.filters {
+  flex-shrink: 0;
+  padding: var(--st-panel-pad);
+}
+
+.filterRow,
+.tagActions {
+  min-width: 0;
+}
+
+.filterControl {
+  width: min(180px, 100%);
+  min-width: min(140px, 100%);
+}
+
+.searchBox,
+.tagSearchBox {
+  position: relative;
+  display: flex;
+  min-width: min(180px, 100%);
+  align-items: center;
+}
+
+.searchBox {
+  flex: 1 1 220px;
+}
+
+.tagSearchBox {
+  flex: 1 1 100%;
+  margin-bottom: var(--st-space-1);
+}
+
+.searchIcon {
+  position: absolute;
+  left: var(--st-space-2);
+  width: var(--st-icon-sm);
+  height: var(--st-icon-sm);
+  color: var(--st-color-muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding-left: var(--st-space-5);
+}
+
+.tagSummary {
+  min-width: 0;
+}
+
+.tagSelectedChips {
+  min-width: 0;
+}
+
+.tagCloudInner {
+  min-width: 0;
+  padding-top: var(--st-space-2);
+  overflow: hidden;
+}
+
+.tagChips {
+  composes: scrollbarThin from "../../../components/shared/scrollbar.module.css";
+  min-width: 0;
+  max-height: 200px;
+  overflow: hidden auto;
+  padding-right: var(--st-space-1);
+}
+
+.tagChip {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 22px;
+  align-items: center;
+  padding: var(--st-space-2xs) var(--st-space-xs);
+  overflow: hidden;
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-chip);
+  background: transparent;
+  color: var(--st-color-muted);
+  cursor: pointer;
+  font: var(--st-weight-semibold) var(--st-text-1) / 1 var(--st-font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tagChip:hover {
+  background: var(--st-surface-1);
+  color: var(--st-color-fg);
+}
+
+.tagChipActive {
+  border-color: var(--st-color-accent);
+  background: var(--st-color-accent-soft);
+  color: var(--st-color-accent);
+}
+
+.tagChipStale {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+
+.errorState {
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+}
+
+.actionFeedback {
+  min-width: 0;
+  color: var(--st-color-muted);
+  overflow-wrap: anywhere;
+}
+
+.list {
+  composes: scrollbarThin from "../../../components/shared/scrollbar.module.css";
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-right: var(--st-space-1);
+}
+
+.list > * {
+  flex-shrink: 0;
+}
+
+.loadingState {
+  display: flex;
+  justify-content: center;
+  padding: var(--st-space-4);
+}
+
+.card {
+  min-height: 64px;
+  padding: var(--st-panel-pad);
+  cursor: default;
+  transition:
+    background-color var(--st-dur-fast) var(--st-ease-standard),
+    border-color var(--st-dur-fast) var(--st-ease-standard);
+}
+
+.card:hover {
+  background: var(--st-surface-1);
+}
+
+.cardPinned {
+  box-shadow: inset 2px 0 0 var(--st-color-warning);
+}
+
+.cardFrame {
+  min-height: 40px;
+}
+
+.cardCollapsedRow {
+  min-width: 0;
+  min-height: 40px;
+}
+
+.cardBodyButton {
+  display: flex;
+  min-width: 0;
+  min-height: 40px;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.cardBodyButton:hover .cardTitle {
+  color: var(--st-color-accent);
+}
+
+.cardBodyButton:focus-visible {
+  border-radius: var(--st-radius-ctl);
+  outline: var(--st-focus-ring-w) solid var(--st-focus-ring);
+  outline-offset: var(--st-hairline);
+}
+
+.cardBodyColumn {
+  min-width: 0;
+  min-height: 40px;
+  flex: 1;
+}
+
+.cardTitleRow {
+  min-width: 0;
+}
+
+.cardBadges {
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.cardControls {
+  flex-shrink: 0;
+}
+
+.cardIconButton {
+  color: var(--st-color-muted);
+}
+
+.cardIconButton:hover:not(:disabled) {
+  color: var(--st-color-accent);
+}
+
+.iconButtonPinned {
+  color: var(--st-color-warning);
+}
+
+.cardTitle {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardTitleEmpty {
+  color: var(--st-color-muted);
+  font-style: italic;
+}
+
+.cardPreviewRow {
+  min-width: 0;
+}
+
+.cardPreviewMuted {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardPreviewEmpty {
+  min-width: 0;
+  flex: 1;
+}
+
+.cardDate {
+  max-width: 34%;
+  flex: 0 0 auto;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.archivePopover {
+  width: min(220px, calc(100vw - 2 * var(--st-space-3)));
+}
+
+.expandedGrid {
+  pointer-events: none;
+}
+
+.expandedGrid[data-open="true"] {
+  pointer-events: auto;
+}
+
+.expandedContent {
+  composes: scrollbarThin from "../../../components/shared/scrollbar.module.css";
+  display: flex;
+  max-height: 420px;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  padding: var(--st-space-3) 0 0;
+  overflow: auto;
+  opacity: 0;
+  transform: translateY(var(--st-collapse-enter-y)) translateZ(0);
+}
+
+.expandedGrid[data-open="true"] .expandedContent {
+  opacity: 1;
+  transform: translateY(0) translateZ(0);
+}
+
+.expandedMarkdown {
+  min-width: 0;
+  color: var(--st-color-fg);
+}
+
+.expandedTags {
+  min-width: 0;
+}
+
+.frontmatterTable {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+}
+
+.frontmatterTable th,
+.frontmatterTable td {
+  padding: var(--st-space-1) var(--st-space-2);
+  border-top: var(--st-hairline) solid var(--st-border);
+  vertical-align: top;
+}
+
+.frontmatterTable th {
+  width: 1%;
+  color: var(--st-color-muted);
+  font-weight: var(--st-weight-medium);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.frontmatterTable td {
+  min-width: 0;
+  word-break: break-word;
+}
+
+.emptyContent {
+  font-style: italic;
+}
+
+.emptyState {
+  padding: var(--st-space-6) var(--st-space-3);
+  color: var(--st-color-muted);
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .root {
+    padding: var(--st-panel-pad-compact);
+  }
+
+  .header,
+  .tagSummary,
+  .cardCollapsedRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filters,
+  .card {
+    padding: var(--st-panel-pad-compact);
+  }
+
+  .filterControl,
+  .searchBox {
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .cardControls {
+    align-items: flex-start;
+  }
+
+  .cardDate {
+    max-width: 42%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .tagChip,
+  .expandedContent {
+    transition: none;
+  }
+
+  .expandedContent {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .expandedContent {
+    transition:
+      opacity var(--st-collapse-duration) var(--st-ease-entrance),
+      transform var(--st-collapse-duration) var(--st-ease-entrance);
+    will-change: opacity, transform;
+  }
+
+  .expandedGrid:not([data-open="true"]) .expandedContent {
+    will-change: auto;
+  }
+}

@@ -1,0 +1,63 @@
+[package]
+name = "sittella-buddy"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "sittella_buddy"
+path = "src/lib.rs"
+
+[features]
+bench = ["sittella-lsp/bench", "sittella-integrations-rt/bench"]
+perf-tests = ["sittella-lsp/perf-tests", "sittella-integrations-rt/perf-tests"]
+# Buddy's fixtures for the tests of the crates above it; enabled only from `[dev-dependencies]`.
+test-support = ["sittella-lsp/test-support", "sittella-integrations-rt/test-support"]
+
+[dependencies]
+sittella-lsp = { path = "../..", default-features = false }
+sittella-integrations-rt = { path = "../sittella-integrations-rt", default-features = false }
+sittella-buddy-core = { path = "../sittella-buddy-core" }
+sittella-chat-api = { path = "../sittella-chat-api" }
+sittella-chat-history = { path = "../sittella-chat-history" }
+sittella-core = { path = "../sittella-core" }
+sittella-privacy = { path = "../sittella-privacy" }
+sittella-runtime-api = { path = "../sittella-runtime-api" }
+sittella-self-update = { path = "../sittella-self-update" }
+sittella-tool-api = { path = "../sittella-tool-api" }
+sittella-work-core = { path = "../sittella-work-core" }
+sittella-yaml-configs = { path = "../sittella-yaml-configs" }
+async-trait.workspace = true
+axum.workspace = true
+chrono.workspace = true
+dirs.workspace = true
+dunce.workspace = true
+filetime = "0.2.25"
+futures.workspace = true
+git2.workspace = true
+hex.workspace = true
+hostname = "0.4"
+hyper.workspace = true
+libc.workspace = true
+parking_lot = { version = "0.12.1", features = ["arc_lock", "send_guard", "serde"] }
+regex.workspace = true
+roxmltree = "0.20.0"
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+sha2.workspace = true
+strsim = "0.11.1"
+tempfile.workspace = true
+tokio.workspace = true
+tokio-util = { version = "0.7.12", features = ["compat", "rt"] }
+tracing.workspace = true
+url.workspace = true
+uuid.workspace = true
+walkdir.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+sittella-lsp = { path = "../..", default-features = false, features = ["test-support"] }
+sittella-integrations-rt = { path = "../sittella-integrations-rt", default-features = false, features = ["test-support"] }
+serial_test = "3"
+tower = { version = "0.4", features = ["util"] }

@@ -56,7 +56,7 @@ export function verifyVsix(bytes: Buffer, request: HostReleaseRequest): void {
             const relative = name.slice('extension/'.length);
             if (relative === 'package.json') {
                 const pkg = JSON.parse(data.toString('utf8')) as { publisher: string; name: string; version: string };
-                if (pkg.publisher !== 'smallcloud' || pkg.name !== 'codify') { throw new Error('Package identity mismatch'); }
+                if (pkg.publisher !== 'sittella' || pkg.name !== 'sittella') { throw new Error('Package identity mismatch'); }
                 packageVersion = pkg.version;
             } else { files[relative] = sha256(data); }
         }

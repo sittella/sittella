@@ -1,0 +1,64 @@
+.root {
+  display: grid;
+  gap: var(--st-space-3);
+  min-width: 0;
+}
+
+.markdown {
+  min-width: 0;
+  color: var(--st-color-fg);
+  overflow-wrap: anywhere;
+}
+
+.section {
+  display: grid;
+  gap: var(--st-space-1);
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--st-color-muted);
+}
+
+.list {
+  margin: 0;
+  padding-left: var(--st-space-4);
+  color: var(--st-color-fg);
+}
+
+.verificationItem,
+.followupCard {
+  display: grid;
+  gap: var(--st-space-1);
+  min-width: 0;
+}
+
+.verificationHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-2);
+  min-width: 0;
+}
+
+.verificationHeader code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exitCode,
+.followupInstructions {
+  color: var(--st-color-muted);
+}
+
+.followupTitle {
+  color: var(--st-color-fg);
+}
+
+.followupInstructions {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,18 @@
+PackageIdentifier: Sittella.Sittella
+PackageVersion: __SITTELLA_VERSION__
+PackageLocale: en-US
+Publisher: Sittella
+Copyright: Copyright (c) 2023, Small Magellanic Cloud AI Ltd.
+PublisherUrl: https://github.com/sittella
+PackageName: Sittella
+PackageUrl: https://github.com/sittella/sittella
+License: BSD-3-Clause
+LicenseUrl: https://github.com/sittella/sittella/blob/main/LICENSE
+ShortDescription: Open-source, local-first agentic coding engine
+Tags:
+  - ai
+  - cli
+  - coding
+  - developer-tools
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0

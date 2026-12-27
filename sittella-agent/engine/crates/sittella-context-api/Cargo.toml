@@ -1,0 +1,11 @@
+[package]
+name = "sittella-context-api"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+default = []
+http-client = ["dep:reqwest"]
+
+[dependencies]
+reqwest = { workspace = true, optional = true}

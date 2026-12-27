@@ -1,0 +1,24 @@
+.rightButton {
+  position: absolute;
+  right: var(--st-space-3);
+  min-width: calc(var(--st-control-h) * 2);
+}
+
+.error {
+  margin-top: var(--st-space-2);
+  color: var(--st-color-danger);
+  font-size: var(--st-text-2);
+}
+
+.rightButtonGroup {
+  position: absolute;
+  right: var(--st-space-1);
+}
+
+.button_faded {
+  mask-image: linear-gradient(to top, var(--st-bg) 50%, transparent 100%);
+}
+
+.flipIcon svg {
+  transform: scaleX(-1);
+}

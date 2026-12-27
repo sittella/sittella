@@ -31,15 +31,15 @@ ENGINE_WORKFLOWS = ['agent_engine_check.yml', 'agent_browser_e2e.yml', 'engine_p
 # - cargo in non-bash steps is never credited as an earlier build;
 # - a sudo-wrapped cargo command never shares a build key with an unwrapped one;
 # - an owned-subject provider needs credit from the identical `--test` selection;
-# - a library-test build needs credit from a `--test '*'` or refact-app [[test]] selection, and an
+# - a library-test build needs credit from a `--test '*'` or sittella-app [[test]] selection, and an
 #   && chain credits only its own later members.
 # Unsupported `if:` conditions, `env` options other than -u before cargo, and unrecognised uses of
 # $GITHUB_ENV/$GITHUB_PATH in a job that runs cargo, raise ValueError rather than being guessed.
 # A binary a step runs straight from target/<profile>/ (optionally under a target triple).
 OWNED_SUBJECT = re.compile(r'target/(?:\$\{\{ matrix\.target \}\}/|[a-z0-9_]+-[a-z0-9_-]+/)?(?:debug|ci-test)/([\w-]+)')
 # Env that only changes how tests run or how output looks; no build script or env!() in the engine graph tracks it.
-RUNTIME_ONLY_ENV = {'RUST_MIN_STACK', 'REFACT_DAEMON_E2E', 'PYTHON3', 'REFACT_BROWSER_E2E',
-                    'REFACT_TEST_WINDOWS_POWERSHELL_CACHE',
+RUNTIME_ONLY_ENV = {'RUST_MIN_STACK', 'SITTELLA_DAEMON_E2E', 'PYTHON3', 'SITTELLA_BROWSER_E2E',
+                    'SITTELLA_TEST_WINDOWS_POWERSHELL_CACHE',
                     'CARGO_TERM_COLOR', 'CARGO_TERM_VERBOSE', 'RUST_BACKTRACE', 'NO_COLOR'}
 TARGET_DIR_ENV = ('CARGO_TARGET_DIR', 'CARGO_BUILD_TARGET_DIR')
 CARGO_VALUE_FLAGS = {'--profile', '--target', '--target-dir', '--features', '-F', '-p', '--package', '--exclude',
@@ -372,7 +372,7 @@ def build_steps(workflow, job, os_name):
 def owned_subject_violations(text, workflow_name):
     """Owned subjects must come from the workspace integration-test build, never a separate `cargo build`.
 
-    `cargo build` drops dev-dependency features, so it recompiles refact-lsp next to the integration
+    `cargo build` drops dev-dependency features, so it recompiles sittella-lsp next to the integration
     build. A provider step runs `cargo test --workspace --test ... --no-run` (a no-op once that build
     is fresh) and checks the binary with `test -x`. It must follow an earlier step on the same OS that
     builds the same key and `--test` selection, unless INITIAL_PROVIDERS names it and it is the job's
@@ -420,7 +420,7 @@ def cargo_resolution_violations(text, workflow_name=None):
     """Every engine `cargo test` in a job must share one build key per package selection and OS.
 
     Without --workspace, Cargo unifies features for the root package only. Build scripts track env such as
-    REFACT_GUI_DIR, OPENSSL_STATIC, PATH and GITHUB_SHA. A changed key recompiles refact-lsp.
+    SITTELLA_GUI_DIR, OPENSSL_STATIC, PATH and GITHUB_SHA. A changed key recompiles sittella-lsp.
     """
     import yaml
     workflow = yaml.safe_load(text)
@@ -446,27 +446,27 @@ def jobs_override(flag):
     return flag in ('--jobs', '-j') or flag.startswith(('--jobs=', '-j'))
 
 
-def refact_app_tests():
-    """refact-app's declared [[test]] targets. They link refact-app, so the plain refact-lsp library."""
+def sittella_app_tests():
+    """sittella-app's declared [[test]] targets. They link sittella-app, so the plain sittella-lsp library."""
     import tomllib
-    manifest = tomllib.loads((ci.ROOT / 'refact-agent/engine/crates/refact-app/Cargo.toml').read_text())
+    manifest = tomllib.loads((ci.ROOT / 'sittella-agent/engine/crates/sittella-app/Cargo.toml').read_text())
     return {test['name'] for test in manifest.get('test', [])}
 
 
 def library_build_order_violations(text, workflow_name=None):
     """A workspace library-test build must follow a same-OS workspace integration-test build of its key.
 
-    Both builds compile the plain refact-lsp library, identically, and add their own test harnesses.
+    Both builds compile the plain sittella-lsp library, identically, and add their own test harnesses.
     Run first, the integration-test build compiles that library alone. A library-test build (`--lib`,
     `--tests`, `--all-targets` or no target selection) without that predecessor compiles the library
-    next to refact-lsp's library-test harness, and together they exhaust a 16 GB runner. Credit comes
+    next to sittella-lsp's library-test harness, and together they exhaust a 16 GB runner. Credit comes
     only from a `cargo test --workspace` with the identical build key whose `--test` selection builds
-    the library: `'*'` or one of refact_app_tests(). It must be unconditional in an earlier step or
+    the library: `'*'` or one of sittella_app_tests(). It must be unconditional in an earlier step or
     earlier in the same step, or precede the library-test build in its && chain.
     """
     import yaml
     workflow = yaml.safe_load(text)
-    warming = {'*'} | refact_app_tests()
+    warming = {'*'} | sittella_app_tests()
 
     def warms(build):
         return (build.command == 'test' and bool(build.flags.get('--workspace'))
@@ -486,8 +486,8 @@ def library_build_order_violations(text, workflow_name=None):
                     chained = {builds[index].key for index in build.after if warms(builds[index])}
                     if library_tests and build.key not in built | chained:
                         violations.append(f'{label}: workspace library-test build with no earlier workspace '
-                                          'integration-test build of the same key on this OS that builds refact-app '
-                                          "tests compiles the plain library next to refact-lsp's library-test harness")
+                                          'integration-test build of the same key on this OS that builds sittella-app '
+                                          "tests compiles the plain library next to sittella-lsp's library-test harness")
                     if warms(build) and build.unconditional:
                         built.add(build.key)
     return violations
@@ -585,7 +585,7 @@ class InventoryTests(unittest.TestCase):
     def test_named_suite_completion_rejects_compile_only_empty_and_partial(self):
         entry = next(e for e in ci.load_inventory()['entries'] if e['id'] == 'vscode-npm-test')
         prior_suites = '\n'.join('CI_SUITE_COMPLETED ' + name + '.test.js'
-                                 for name in ('sidebar', 'refactDaemon', 'launchRustHealth', 'hostRelease'))
+                                 for name in ('sidebar', 'sittellaDaemon', 'launchRustHealth', 'hostRelease'))
         complete = prior_suites + '\nCI_SUITE_COMPLETED clientState.test.js'
         for output, expected in [('', 'FAIL'), ('compile passed; lint ok', 'FAIL'),
                                  ('CI_SUITE_COMPLETED hostRelease.test.js', 'FAIL'), (prior_suites, 'FAIL'),
@@ -656,7 +656,7 @@ class InventoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             self.assertEqual(ci.collect_results(data, needs, temporary, 'a' * 40, 'b' * 64, inputs)[1]['status'], 'BLOCKED')
             report = {**ci.report_identity(), 'source_sha': 'a' * 40, 'inventory_sha256': 'b' * 64,
-                      'kind': 'refact-tests-qualification', 'inputs': inputs, 'results': [{'id': 'fixture', 'status': 'PASS'}]}
+                      'kind': 'sittella-tests-qualification', 'inputs': inputs, 'results': [{'id': 'fixture', 'status': 'PASS'}]}
             path = Path(temporary) / 'gui-report.json'
             path.write_text(json.dumps(report))
             self.assertEqual(ci.collect_results(data, needs, temporary, 'a' * 40, 'b' * 64, inputs)[1]['status'], 'PASS')
@@ -675,7 +675,7 @@ class InventoryTests(unittest.TestCase):
     def test_rust_output_requires_execution(self):
         self.assertTrue(ci.test_output_valid('test result: ok. 12 passed; 0 failed'))
         self.assertFalse(ci.test_output_valid('test result: ok. 0 passed; 0 failed'))
-        self.assertFalse(ci.test_output_valid('skipped: set REFACT_BROWSER_E2E=1\ntest result: ok. 12 passed'))
+        self.assertFalse(ci.test_output_valid('skipped: set SITTELLA_BROWSER_E2E=1\ntest result: ok. 12 passed'))
         self.assertFalse(ci.test_output_valid('compilation finished'))
 
     def test_daemon_e2e_requires_exact_named_passes(self):
@@ -693,7 +693,7 @@ class InventoryTests(unittest.TestCase):
                 with self.subTest(output=output):
                     self.assertFalse(ci.daemon_e2e_output_valid(output))
         for output in ['', 'compilation finished', complete + summary + '\n',
-                       complete + 'skipped: set REFACT_DAEMON_E2E=1\n',
+                       complete + 'skipped: set SITTELLA_DAEMON_E2E=1\n',
                        complete + 'test daemon_e2e::unexpected::extra ... ok\n',
                        complete + 'test daemon_e2e::unexpected::extra ... ignored\n']:
             with self.subTest(output=output):
@@ -707,7 +707,7 @@ class InventoryTests(unittest.TestCase):
 
     def test_daemon_e2e_registration_requires_owned_runner(self):
         import re
-        directory = ci.ROOT / 'refact-agent/engine/crates/refact-app/tests/it'
+        directory = ci.ROOT / 'sittella-agent/engine/crates/sittella-app/tests/it'
         source = (directory / 'daemon_e2e.rs').read_text()
         modules = re.findall(r'^#\[path = "([^"\n]+)"\]\nmod (\w+);', source, re.MULTILINE)
         sources = [('', source)] + [(name + '::', (directory / path).read_text()) for path, name in modules]
@@ -737,18 +737,18 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(workflow['jobs']['check']['runs-on'], 'ubuntu-22.04')
         steps = workflow['jobs']['check']['steps']
         compile_step = next(step for step in steps if step.get('name') == 'Compile workspace integration tests')
-        build = next(step for step in steps if step.get('name') == 'Build refact daemon binary')
+        build = next(step for step in steps if step.get('name') == 'Build sittella daemon binary')
         run = next(step for step in steps if step.get('name') == 'Run daemon E2E suite')
         self.assertLess(steps.index(compile_step), steps.index(build))
         self.assertLess(steps.index(build), steps.index(run))
         self.assertIn("cargo test --workspace --profile ci-test --test '*' --no-run", compile_step['run'])
         # The daemon binary is the integration build's own artifact: a no-op unless it is stale.
-        self.assertEqual(build['run'], 'export GITHUB_SHA="$REFACT_SOURCE_SHA"\n'
+        self.assertEqual(build['run'], 'export GITHUB_SHA="$SITTELLA_SOURCE_SHA"\n'
                          "cargo test --locked --workspace --profile ci-test --test '*' --no-run\n"
-                         'test -x target/ci-test/refact\n')
+                         'test -x target/ci-test/sittella\n')
         self.assertIn('--workspace', daemon_command)
         self.assertIn('set -o pipefail', run['run'])
-        self.assertIn('REFACT_DAEMON_E2E=1 PYTHON3=python3 cargo test --workspace --profile ci-test --test it -- '
+        self.assertIn('SITTELLA_DAEMON_E2E=1 PYTHON3=python3 cargo test --workspace --profile ci-test --test it -- '
                       'daemon_e2e:: --ignored --nocapture --test-threads=1 2>&1 | tee daemon-output.txt\n'
                       'python ../../tools/dev/ci_tests.py verify-daemon-e2e daemon-output.txt\n', run['run'])
         for step in [build, run]:
@@ -782,14 +782,14 @@ class InventoryTests(unittest.TestCase):
         import re
         for name in ['agent_engine_check.yml', 'agent_browser_e2e.yml', 'engine_perf.yml']:
             text = (ci.ROOT / '.github/workflows' / name).read_text()
-            self.assertIn('  REFACT_SOURCE_SHA:', text)
+            self.assertIn('  SITTELLA_SOURCE_SHA:', text)
             for step in re.split(r'(?m)^      - ', text)[1:]:
                 if '        run:' not in step:
                     continue
                 block = step.split('        run:', 1)[1]
                 if any(token in block for token in ['cargo test', 'cargo build', 'browser_artifact_witness.py',
                                                    'browser_windows_roadmap_qualification.ps1']):
-                    expected = '$env:GITHUB_SHA = $env:REFACT_SOURCE_SHA' if 'shell: pwsh' in step else 'export GITHUB_SHA="$REFACT_SOURCE_SHA"'
+                    expected = '$env:GITHUB_SHA = $env:SITTELLA_SOURCE_SHA' if 'shell: pwsh' in step else 'export GITHUB_SHA="$SITTELLA_SOURCE_SHA"'
                     self.assertEqual(block.splitlines()[1].strip(), expected)
 
     def test_owned_subjects_reuse_the_workspace_integration_build(self):
@@ -850,34 +850,34 @@ class InventoryTests(unittest.TestCase):
         windows_smoke = 'Smoke test the native CLI launcher (Windows)'
         windows_env = (f"name: {windows_smoke}\n        if: startsWith(matrix.os, 'windows')\n"
                        "        timeout-minutes: 45\n        env:\n")
-        browser_e2e = ('export GITHUB_SHA="$REFACT_SOURCE_SHA"\n          set -o pipefail\n'
+        browser_e2e = ('export GITHUB_SHA="$SITTELLA_SOURCE_SHA"\n          set -o pipefail\n'
                        '          xvfb-run -a cargo test --workspace --test it -- browser_e2e::')
         differentiators = '          xvfb-run -a cargo test --workspace --test it -- browser_differentiators::'
         browser_job_env = '    env:\n      CARGO_BUILD_JOBS: "2"\n    steps:\n'
-        benchmark = '          set -o pipefail\n          evidence="$GITHUB_WORKSPACE/.refact/verification/'
+        benchmark = '          set -o pipefail\n          evidence="$GITHUB_WORKSPACE/.sittella/verification/'
         unix_smoke = ("cargo test --locked --workspace --profile ci-test --test '*' --target ${{ matrix.target }} --no-run\n"
-                      '          binary="target/${{ matrix.target }}/ci-test/refact"\n')
+                      '          binary="target/${{ matrix.target }}/ci-test/sittella"\n')
         check_test_line = "          cargo test --workspace --profile ci-test --test '*' --no-run\n"
         check_compile = ('      - name: Compile workspace integration tests\n        timeout-minutes: 120\n        shell: bash\n'
-                         '        run: |\n          export GITHUB_SHA="$REFACT_SOURCE_SHA"\n' + check_test_line + '\n')
+                         '        run: |\n          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"\n' + check_test_line + '\n')
         check_lib_compile = '          cargo test --workspace --profile ci-test --lib --no-run\n'
         check_lib_compile_step = ('      - name: Compile workspace library tests\n        timeout-minutes: 120\n        shell: bash\n'
-                                  '        run: |\n          export GITHUB_SHA="$REFACT_SOURCE_SHA"\n' + check_lib_compile + '\n')
+                                  '        run: |\n          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"\n' + check_lib_compile + '\n')
         check_lib_run = '          cargo test --workspace --profile ci-test --lib 2>&1 | tee test-output.txt\n'
         mutations = [
             ('daemon binary from cargo build', owned_subject_violations, check, replace((
-                "cargo test --locked --workspace --profile ci-test --test '*' --no-run\n          test -x target/ci-test/refact\n",
-                'cargo build --bin refact --profile ci-test\n'))),
+                "cargo test --locked --workspace --profile ci-test --test '*' --no-run\n          test -x target/ci-test/sittella\n",
+                'cargo build --bin sittella --profile ci-test\n'))),
             ('tool-job subject from cargo build', owned_subject_violations, check, replace((
-                "cargo test --locked --workspace --profile ci-test --test '*' --no-run\n          test -x target/ci-test/refact-lsp\n",
-                'cargo build --locked --bin refact-lsp --profile ci-test\n'))),
+                "cargo test --locked --workspace --profile ci-test --test '*' --no-run\n          test -x target/ci-test/sittella-lsp\n",
+                'cargo build --locked --bin sittella-lsp --profile ci-test\n'))),
             ('smoke without test -x', owned_subject_violations, check,
-             replace(('ci-test/refact"\n          test -x "$binary"\n', 'ci-test/refact"\n'))),
+             replace(('ci-test/sittella"\n          test -x "$binary"\n', 'ci-test/sittella"\n'))),
             ('daemon binary provider only echoes cargo', owned_subject_violations, check, replace((
-                "cargo test --locked --workspace --profile ci-test --test '*' --no-run\n          test -x target/ci-test/refact\n",
-                "echo cargo test --locked --workspace --profile ci-test --test '*' --no-run\n          test -x target/ci-test/refact\n"))),
+                "cargo test --locked --workspace --profile ci-test --test '*' --no-run\n          test -x target/ci-test/sittella\n",
+                "echo cargo test --locked --workspace --profile ci-test --test '*' --no-run\n          test -x target/ci-test/sittella\n"))),
             ('benchmark subject from cargo build', owned_subject_violations, browser,
-             replace(('cargo test --locked --workspace --test it --no-run\n', 'cargo build --locked --bin refact-lsp\n'))),
+             replace(('cargo test --locked --workspace --test it --no-run\n', 'cargo build --locked --bin sittella-lsp\n'))),
             # Reuse-only providers: the ARM smoke would compile the cold integration build under its timeout.
             ('ARM precompile runs on macOS only', owned_subject_violations, check,
              replace((arm_env, arm_env.replace(arm_if, "startsWith(matrix.os, 'macos')")))),
@@ -894,9 +894,9 @@ class InventoryTests(unittest.TestCase):
             ('ARM precompile with -Z', owned_subject_violations, check,
              replace((arm_line, arm_line.replace('cargo test', 'cargo -Zunstable-options test')))),
             ('ARM precompile with --manifest-path', owned_subject_violations, check,
-             replace((arm_line, arm_line.replace(' --no-run', ' --manifest-path crates/refact-app/Cargo.toml --no-run')))),
+             replace((arm_line, arm_line.replace(' --no-run', ' --manifest-path crates/sittella-app/Cargo.toml --no-run')))),
             ('ARM precompile only if the launcher is missing', owned_subject_violations, check, replace((
-                arm_line, 'if [[ ! -x target/${{ matrix.target }}/ci-test/refact ]]; then ' + arm_line[:-1] + '; fi\n'))),
+                arm_line, 'if [[ ! -x target/${{ matrix.target }}/ci-test/sittella ]]; then ' + arm_line[:-1] + '; fi\n'))),
             ('ARM precompile inside a multi-line if', owned_subject_violations, check, replace((
                 arm_line, 'if [[ -n "$CI" ]]; then\n            ' + arm_line + '          fi\n'))),
             ('ARM precompile behind &&', owned_subject_violations, check,
@@ -906,7 +906,7 @@ class InventoryTests(unittest.TestCase):
             ('Windows smoke above the Windows integration build', owned_subject_violations, check,
              lambda text: move_step(text, windows_smoke, 'Compile workspace integration tests (Windows)')),
             ('daemon binary above the integration build', owned_subject_violations, check,
-             lambda text: move_step(text, 'Build refact daemon binary', 'Compile workspace integration tests')),
+             lambda text: move_step(text, 'Build sittella daemon binary', 'Compile workspace integration tests')),
             ('initial provider renamed', owned_subject_violations, browser, replace((
                 'name: Build fresh owned browser benchmark subject (dev)\n', 'name: Build owned browser benchmark subject\n'))),
             ('initial provider after another engine cargo step', owned_subject_violations, browser,
@@ -927,8 +927,8 @@ class InventoryTests(unittest.TestCase):
             ('daemon E2E without --workspace', cargo_resolution_violations, check, replace((
                 'PYTHON3=python3 cargo test --workspace --profile ci-test --test it',
                 'PYTHON3=python3 cargo test --profile ci-test --test it'))),
-            ('Windows smoke without REFACT_GUI_DIR', cargo_resolution_violations, check, replace((
-                windows_env + '          REFACT_GUI_DIR: ${{ github.workspace }}\\refact-agent\\gui\n', windows_env))),
+            ('Windows smoke without SITTELLA_GUI_DIR', cargo_resolution_violations, check, replace((
+                windows_env + '          SITTELLA_GUI_DIR: ${{ github.workspace }}\\sittella-agent\\gui\n', windows_env))),
             ('Windows smoke with OPENSSL_STATIC', cargo_resolution_violations, check,
              replace((windows_env, windows_env + '          OPENSSL_STATIC: "1"\n'))),
             ('unix smoke unsets OPENSSL_STATIC', cargo_resolution_violations, check,
@@ -1027,11 +1027,11 @@ class InventoryTests(unittest.TestCase):
         for name in ['Run workspace library tests (macOS)', 'Run workspace library tests (Linux ARM)',
                      'Run workspace integration tests (macOS)', 'Run workspace integration tests (Linux ARM)']:
             self.assertEqual(steps[name]['env'], steps[precompile]['env'], name)
-        # Credit comes from builds of refact-app's tests, which link the plain refact-lsp library.
+        # Credit comes from builds of sittella-app's tests, which link the plain sittella-lsp library.
         import tomllib
-        app = tomllib.loads((ci.ROOT / 'refact-agent/engine/crates/refact-app/Cargo.toml').read_text())
-        self.assertIn('refact-lsp', app['dependencies'])
-        self.assertTrue(refact_app_tests())
+        app = tomllib.loads((ci.ROOT / 'sittella-agent/engine/crates/sittella-app/Cargo.toml').read_text())
+        self.assertIn('sittella-lsp', app['dependencies'])
+        self.assertTrue(sittella_app_tests())
 
         def replace(before, after):
             def mutate(text):
@@ -1043,9 +1043,9 @@ class InventoryTests(unittest.TestCase):
         precompile_line = "cargo test --workspace --profile ci-test --test '*' --target ${{ matrix.target }} --no-run\n"
         windows_compile = ("name: Compile workspace integration tests (Windows)\n        if: startsWith(matrix.os, 'windows')\n"
                            '        timeout-minutes: 150\n        env:\n          RUST_MIN_STACK: "67108864"\n'
-                           '          REFACT_GUI_DIR: ${{ github.workspace }}\\refact-agent\\gui\n'
+                           '          SITTELLA_GUI_DIR: ${{ github.workspace }}\\sittella-agent\\gui\n'
                            '          CMAKE_POLICY_DEFAULT_CMP0091: NEW\n          CMAKE_MSVC_RUNTIME_LIBRARY: MultiThreaded\n'
-                           '        shell: bash\n        run: |\n          export GITHUB_SHA="$REFACT_SOURCE_SHA"\n'
+                           '        shell: bash\n        run: |\n          export GITHUB_SHA="$SITTELLA_SOURCE_SHA"\n'
                            "          cargo test --locked --workspace --profile ci-test --test '*' --target ${{ matrix.target }}"
                            " --jobs 2 --no-run\n")
 
@@ -1075,9 +1075,9 @@ class InventoryTests(unittest.TestCase):
             ('precompile into another target dir', macos_lib + arm_lib,
              replace(precompile_line, precompile_line.replace(' --no-run', ' --target-dir "$RUNNER_TEMP/x" --no-run'))),
             ('precompile failure ignored', macos_lib + arm_lib, replace(precompile_line, precompile_line[:-1] + ' || true\n')),
-            ('Windows integration build without REFACT_GUI_DIR', windows_lib,
-             windows_compile_with('          REFACT_GUI_DIR: ${{ github.workspace }}\\refact-agent\\gui\n', '')),
-            # The witness must build refact-app's tests; storage_hygiene is a refact-agents-core test.
+            ('Windows integration build without SITTELLA_GUI_DIR', windows_lib,
+             windows_compile_with('          SITTELLA_GUI_DIR: ${{ github.workspace }}\\sittella-agent\\gui\n', '')),
+            # The witness must build sittella-app's tests; storage_hygiene is a sittella-agents-core test.
             ("Windows integration build of another crate's test", windows_lib,
              windows_compile_with("--test '*'", '--test storage_hygiene')),
             ("macOS and Linux ARM integration build of another crate's test", macos_lib + arm_lib,
@@ -1166,7 +1166,7 @@ class InventoryTests(unittest.TestCase):
         self.assertNotIn('unavailable', entries['python-test_chat_session_basic.py'])
         workflow = (ci.ROOT / '.github/workflows/agent_engine_check.yml').read_text()
         self.assertIn('python3 tests/owned_engine.py --binary "$binary" --binary-sha256', workflow)
-        self.assertIn('path: .refact/verification/owned-integration/', workflow)
+        self.assertIn('path: .sittella/verification/owned-integration/', workflow)
         self.assertIn('if: always()\n        uses: actions/upload-artifact@v4', workflow)
         self.assertIn('pytest==8.4.2 pytest-asyncio==0.25.3 httpx==0.28.1', workflow)
 
@@ -1177,17 +1177,17 @@ class InventoryTests(unittest.TestCase):
             entry = entries['python-' + name]
             self.assertTrue(entry['required'])
             self.assertEqual((entry['lane'], entry['kind'], entry['cwd']),
-                             ('engine', 'reusable', 'refact-agent/engine'))
+                             ('engine', 'reusable', 'sittella-agent/engine'))
             self.assertIn('tests/owned_utility_tests.py', entry['command'])
             self.assertNotIn('unavailable', entry)
         for entry in entries.values():
             if 'tests/owned_engine.py' in entry['command']:
-                self.assertEqual(entry['cwd'], 'refact-agent/engine')
+                self.assertEqual(entry['cwd'], 'sittella-agent/engine')
         for name in ['basic', 'abort', 'attachments', 'editing', 'errors', 'reliability']:
             self.assertNotIn('unavailable', entries['python-test_chat_session_' + name + '.py'])
         workflow = (ci.ROOT / '.github/workflows/agent_engine_check.yml').read_text()
         self.assertIn('python3 tests/owned_utility_tests.py --binary "$binary" --binary-sha256', workflow)
-        self.assertIn('path: .refact/verification/owned-utility/', workflow)
+        self.assertIn('path: .sittella/verification/owned-utility/', workflow)
         self.assertIn('name: Retain owned utility evidence\n        if: always()', workflow)
 
     def test_reviewed_owned_browser_benchmark_is_required_and_hash_pinned(self):
@@ -1196,14 +1196,14 @@ class InventoryTests(unittest.TestCase):
         entry = next(e for e in data['entries'] if e['id'] == 'python-test_native_browser_benchmark.py')
         self.assertTrue(entry['required'])
         self.assertEqual((entry['lane'], entry['kind'], entry['cwd'], entry['platform']),
-                         ('browser', 'reusable', 'refact-agent/engine', 'linux-x64'))
+                         ('browser', 'reusable', 'sittella-agent/engine', 'linux-x64'))
         self.assertNotIn('unavailable', entry)
         self.assertEqual(entry['source'], '.github/workflows/agent_browser_e2e.yml')
         self.assertEqual(entry['command'], [
-            'python3', 'tests/owned_browser_benchmark.py', '--binary', 'target/debug/refact-lsp',
+            'python3', 'tests/owned_browser_benchmark.py', '--binary', 'target/debug/sittella-lsp',
             '--binary-sha256', '<sha256 of freshly built subject>', '--samples', '7',
             '--actions', '24', '--transport', 'readiness_mio', '--output',
-            '../../.refact/verification/owned-browser-benchmark/details.json'])
+            '../../.sittella/verification/owned-browser-benchmark/details.json'])
         self.assertEqual(entry['commands'], [
             ['cargo', 'test', '--locked', '--workspace', '--test', 'it', '--no-run'],
             ['python3', '-m', 'pytest', '-q', 'tests/test_native_browser_benchmark.py']])
@@ -1213,10 +1213,10 @@ class InventoryTests(unittest.TestCase):
         benchmark = next(s for s in steps if s.startswith('name: Run required owned browser benchmark'))
         # The subject is the binary of the browser E2E integration build that the suites reuse.
         self.assertIn('cargo test --locked --workspace --test it --no-run\n'
-                      '          test -x target/debug/refact-lsp\n', build)
+                      '          test -x target/debug/sittella-lsp\n', build)
         self.assertNotIn('--profile', build)
         self.assertLess(workflow.index(build), workflow.index(benchmark))
-        self.assertIn('binary="$PWD/target/debug/refact-lsp"', benchmark)
+        self.assertIn('binary="$PWD/target/debug/sittella-lsp"', benchmark)
         self.assertIn('binary_sha256="$(sha256sum "$binary" | cut -d \' \' -f 1)"', benchmark)
         self.assertIn('set -o pipefail', benchmark)
         self.assertIn('xvfb-run -a python3 tests/owned_browser_benchmark.py --binary "$binary" '
@@ -1253,23 +1253,23 @@ class InventoryTests(unittest.TestCase):
             self.assertTrue(entry['required'])
             self.assertNotIn('unavailable', entry)
             self.assertEqual((entry['lane'], entry['kind'], entry['cwd'], entry['platform']),
-                             ('engine', 'reusable', 'refact-agent/engine', 'linux-x64'))
+                             ('engine', 'reusable', 'sittella-agent/engine', 'linux-x64'))
             self.assertEqual(entry['command'], [
-                'python3', 'tests/owned_chat_sessions.py', '--binary', 'target/ci-test/refact-lsp',
+                'python3', 'tests/owned_chat_sessions.py', '--binary', 'target/ci-test/sittella-lsp',
                 '--binary-sha256', '<sha256 of freshly built subject>'])
-            self.assertEqual(entry['source'], 'refact-agent/engine/tests/' + name.removeprefix('python-'))
-            self.assertEqual(entry['evidence_path'], '.refact/verification/owned-chat-sessions/')
+            self.assertEqual(entry['source'], 'sittella-agent/engine/tests/' + name.removeprefix('python-'))
+            self.assertEqual(entry['evidence_path'], '.sittella/verification/owned-chat-sessions/')
         workflow = yaml.safe_load((ci.ROOT / '.github/workflows/agent_engine_check.yml').read_text())
         steps = workflow['jobs']['check']['steps']
         build = next(step for step in steps if step.get('name') == 'Build owned tool-job fixture subject')
         chat = next(step for step in steps if step.get('name') == 'Run required owned chat session suites')
-        self.assertEqual(build['run'], 'export GITHUB_SHA="$REFACT_SOURCE_SHA"\n'
+        self.assertEqual(build['run'], 'export GITHUB_SHA="$SITTELLA_SOURCE_SHA"\n'
                          "cargo test --locked --workspace --profile ci-test --test '*' --no-run\n"
-                         'test -x target/ci-test/refact-lsp\n')
+                         'test -x target/ci-test/sittella-lsp\n')
         self.assertEqual(entries['tool-jobs-owned-stub']['commands'][0],
                          ['cargo', 'test', '--locked', '--workspace', '--profile', 'ci-test', '--test', '*', '--no-run'])
         self.assertLess(steps.index(build), steps.index(chat))
-        self.assertEqual(chat['run'], 'binary="$PWD/target/ci-test/refact-lsp"\n'
+        self.assertEqual(chat['run'], 'binary="$PWD/target/ci-test/sittella-lsp"\n'
                          'python3 tests/owned_chat_sessions.py --binary "$binary" '
                          '--binary-sha256 "$(sha256sum "$binary" | cut -d\' \' -f1)"\n')
         self.assertNotIn('if', chat)
@@ -1333,9 +1333,9 @@ class InventoryTests(unittest.TestCase):
             workflow = yaml.safe_load((ci.ROOT / '.github/workflows' / name).read_text())
             steps = [step for job in workflow['jobs'].values() for step in job.get('steps', [])
                      if step.get('uses') == 'actions/upload-artifact@v4'
-                     and step.get('with', {}).get('path', '').startswith('.refact/')]
+                     and step.get('with', {}).get('path', '').startswith('.sittella/')]
             self.assertEqual({step['with']['path'] for step in steps},
-                             {f'.refact/verification/{directory}/' for directory in directories})
+                             {f'.sittella/verification/{directory}/' for directory in directories})
             for step in steps:
                 self.assertEqual(step['if'], 'always()')
                 self.assertIs(step['with']['include-hidden-files'], True)
@@ -1363,15 +1363,15 @@ class InventoryTests(unittest.TestCase):
 
     def test_bench_feature_brings_the_test_contexts_its_binary_drives(self):
         import tomllib
-        engine = ci.ROOT / 'refact-agent/engine'
+        engine = ci.ROOT / 'sittella-agent/engine'
         core = tomllib.loads((engine / 'Cargo.toml').read_text())
-        app = tomllib.loads((engine / 'crates/refact-app/Cargo.toml').read_text())
+        app = tomllib.loads((engine / 'crates/sittella-app/Cargo.toml').read_text())
         # No CI job builds concurrent_chat_bench. It runs core through global_context::tests and the
         # perf harness, whose helpers are test-support code, so `--features bench` must enable it.
         self.assertIn('test-support', core['features']['bench'])
         bench = next(target for target in app['bin'] if target['name'] == 'concurrent_chat_bench')
         self.assertEqual(bench['required-features'], ['bench'])
-        self.assertIn('refact-lsp/bench', app['features']['bench'])
+        self.assertIn('sittella-lsp/bench', app['features']['bench'])
 
     def test_distribution_toolchains_include_rustfmt(self):
         workflow = (ci.ROOT / '.github/workflows/agent_engine_build.yml').read_text()
@@ -1415,16 +1415,16 @@ class InventoryTests(unittest.TestCase):
         import yaml
         workflow = yaml.safe_load((ci.ROOT / '.github/workflows/agent_engine_build.yml').read_text())
         steps = workflow['jobs']['dist']['steps']
-        self.assertEqual(workflow['env']['REFACT_RELEASE_RUSTFLAGS'],
-                         'profile.ci-release.package.refact-lsp.rustflags=["-Znext-solver=globally"]')
+        self.assertEqual(workflow['env']['SITTELLA_RELEASE_RUSTFLAGS'],
+                         'profile.ci-release.package.sittella-lsp.rustflags=["-Znext-solver=globally"]')
         commands = [line for step in steps for line in step.get('run', '').splitlines()
                     if '--profile ci-release' in line]
         self.assertEqual(len(commands), 4)
         for command in commands:
-            self.assertIn('-Zprofile-rustflags --config "$REFACT_RELEASE_RUSTFLAGS"', command)
+            self.assertIn('-Zprofile-rustflags --config "$SITTELLA_RELEASE_RUSTFLAGS"', command)
         arm = next(step for step in steps if step.get('name') == 'Build native linux ARM artifact')
-        self.assertIn('-e REFACT_RELEASE_RUSTFLAGS', arm['run'])
-        config = (ci.ROOT / 'refact-agent/engine/.cargo/config.toml').read_text()
+        self.assertIn('-e SITTELLA_RELEASE_RUSTFLAGS', arm['run'])
+        config = (ci.ROOT / 'sittella-agent/engine/.cargo/config.toml').read_text()
         self.assertNotIn('profile-rustflags', config)
 
     def test_cross_build_mounts_checked_out_compile_time_inputs_read_only(self):
@@ -1446,35 +1446,35 @@ class InventoryTests(unittest.TestCase):
         options = shlex.split(build['env']['CROSS_CONTAINER_OPTS'].replace('${{ github.workspace }}', workspace))
         expected_mounts = []
         for source, manifest_relative, repository_path, container_path in [
-            ('refact-agent/engine/crates/refact-self-update/src/public_release.rs', True,
+            ('sittella-agent/engine/crates/sittella-self-update/src/public_release.rs', True,
              'tools/dev/ci_test_inventory.json', '/tools/dev/ci_test_inventory.json'),
-            ('refact-agent/engine/crates/refact-app/src/daemon/runtime_coordinator.rs', False,
+            ('sittella-agent/engine/crates/sittella-app/src/daemon/runtime_coordinator.rs', False,
              'packaging/runtime-compatibility.json', '/packaging/runtime-compatibility.json'),
         ]:
             text = (ci.ROOT / source).read_text()
             if manifest_relative:
                 relative = re.search(r'include_bytes!\(concat!\(\s*env!\("CARGO_MANIFEST_DIR"\),\s*"([^"]+)"', text).group(1)
-                base = Path('/project/crates/refact-self-update')
+                base = Path('/project/crates/sittella-self-update')
                 resolved = os.path.normpath(str(base) + relative)
-                host = os.path.normpath(str(ci.ROOT / 'refact-agent/engine/crates/refact-self-update') + relative)
+                host = os.path.normpath(str(ci.ROOT / 'sittella-agent/engine/crates/sittella-self-update') + relative)
             else:
                 relative = re.search(r'include_bytes!\(\s*"([^"]+)"', text).group(1)
-                base = Path('/project/crates/refact-app/src/daemon')
+                base = Path('/project/crates/sittella-app/src/daemon')
                 resolved = os.path.normpath(base / relative)
                 host = os.path.normpath(ci.ROOT / source / '..' / relative)
             self.assertEqual(resolved, container_path)
             self.assertEqual(Path(host), ci.ROOT / repository_path)
             self.assertTrue(Path(host).is_file())
             expected_mounts.extend(['--mount', f'type=bind,source={workspace}/{repository_path},target={container_path},readonly'])
-        gui_test = Path('src/services/refact/eventBus/eventBus.test.ts')
-        gui_source = (ci.ROOT / 'refact-agent/gui' / gui_test).read_text()
+        gui_test = Path('src/services/sittella/eventBus/eventBus.test.ts')
+        gui_source = (ci.ROOT / 'sittella-agent/gui' / gui_test).read_text()
         relative = re.search(r'import engineGolden from "([^"]+)"', gui_source).group(1)
-        host_fixture = Path(os.path.normpath(ci.ROOT / 'refact-agent/gui' / gui_test.parent / relative))
+        host_fixture = Path(os.path.normpath(ci.ROOT / 'sittella-agent/gui' / gui_test.parent / relative))
         self.assertTrue(host_fixture.is_file())
         container_fixture = os.path.normpath(Path('/gui') / gui_test.parent / relative)
         expected_mounts.extend(['--mount', f'type=bind,source={workspace}/{host_fixture.relative_to(ci.ROOT)},target={container_fixture},readonly'])
-        self.assertEqual(options, ['--volume', f'{workspace}/refact-agent/gui:/gui:rw',
-                                   *expected_mounts, '--env', 'REFACT_BUILD_VERSION', '--env', 'REFACT_SOURCE_SHA'])
+        self.assertEqual(options, ['--volume', f'{workspace}/sittella-agent/gui:/gui:rw',
+                                   *expected_mounts, '--env', 'SITTELLA_BUILD_VERSION', '--env', 'SITTELLA_SOURCE_SHA'])
 
     def test_workflow_dependencies_and_sha(self):
         workflow = (ci.ROOT / '.github/workflows/tests.yml').read_text()
@@ -1549,7 +1549,7 @@ class InventoryTests(unittest.TestCase):
         execute = next(i for i, step in enumerate(steps) if step.get('name') == 'Execute required gui inventory')
         self.assertLess(install, execute)
         step = steps[install]
-        self.assertEqual(step['working-directory'], 'refact-agent/gui')
+        self.assertEqual(step['working-directory'], 'sittella-agent/gui')
         self.assertNotIn('continue-on-error', step)
         self.assertNotIn('if', step)
         with tempfile.TemporaryDirectory() as temporary:
@@ -1565,7 +1565,7 @@ class InventoryTests(unittest.TestCase):
                 sudo() { case "$1" in mktemp|tee|rm) "$@" ;; *) exit 99 ;; esac; }
                 npx() {
                     echo "npx $*"
-                    cat apt.conf.d/zz-refact-playwright-*
+                    cat apt.conf.d/zz-sittella-playwright-*
                     return "$INSTALL_STATUS"
                 }
             """
@@ -1605,12 +1605,12 @@ class InventoryTests(unittest.TestCase):
         self.assertIn('chat::perf_harness --include-ignored --test-threads=1 --nocapture', performance['run'])
         self.assertIn('coordination:: --ignored --test-threads=1 --nocapture', coordination['run'])
         # The tool-pool fixture runs its catalog tools from `python` calls, whose runtime core's own
-        # tests cannot install, so it runs from refact-app.
-        self.assertIn('cargo test -p refact-app --features perf-tests --test tool_pool -- '
+        # tests cannot install, so it runs from sittella-app.
+        self.assertIn('cargo test -p sittella-app --features perf-tests --test tool_pool -- '
                       'chat::perf_harness --include-ignored --test-threads=1 --nocapture', tool_pool['run'])
         self.assertIn('verify-output tool-pool-output.txt', tool_pool['run'])
-        # The full soak starts Buddy, which core's own tests cannot install, so it runs from refact-app.
-        self.assertIn('cargo test -p refact-app --features perf-tests --test full_soak --test full_soak_without_buddy -- '
+        # The full soak starts Buddy, which core's own tests cannot install, so it runs from sittella-app.
+        self.assertIn('cargo test -p sittella-app --features perf-tests --test full_soak --test full_soak_without_buddy -- '
                       'chat::perf_harness --include-ignored --test-threads=1 --nocapture', full_soak['run'])
         self.assertIn('verify-output full-soak-output.txt', full_soak['run'])
         for step in [performance, tool_pool, coordination, full_soak]:
@@ -1618,86 +1618,86 @@ class InventoryTests(unittest.TestCase):
             self.assertNotIn('if', step)
         upload = next(step for step in steps if step.get('name') == 'Retain benchmark comparison evidence')
         for output in ['test-output.txt', 'tool-pool-output.txt', 'coordination-output.txt', 'full-soak-output.txt']:
-            self.assertIn(f'refact-agent/engine/{output}', upload['with']['path'])
+            self.assertIn(f'sittella-agent/engine/{output}', upload['with']['path'])
 
     def test_full_soak_fixture_runs_with_every_runtime_the_binary_installs(self):
         import tomllib
-        engine = ci.ROOT / 'refact-agent/engine'
-        app = tomllib.loads((engine / 'crates/refact-app/Cargo.toml').read_text())
+        engine = ci.ROOT / 'sittella-agent/engine'
+        app = tomllib.loads((engine / 'crates/sittella-app/Cargo.toml').read_text())
         full_soak = next(target for target in app['test'] if target['name'] == 'full_soak')
         # `cargo test --workspace --test '*'` refuses a selected target whose required features are
-        # off, so no refact-app test may declare any; the benchmark gates its own file instead.
+        # off, so no sittella-app test may declare any; the benchmark gates its own file instead.
         for target in app['test']:
             self.assertNotIn('required-features', target, target['name'])
-        fixture = (engine / 'crates/refact-app' / full_soak['path']).read_text()
+        fixture = (engine / 'crates/sittella-app' / full_soak['path']).read_text()
         self.assertIn('\n#![cfg(feature = "perf-tests")]\n', fixture)
         # perf-tests brings the perf harness, which `bench` compiles.
         self.assertIn('bench', app['features']['perf-tests'])
-        self.assertIn('refact-lsp/perf-tests', app['features']['perf-tests'])
-        # The runtimes the binaries install: the list in `refact_app::install_runtimes()`, which every
+        self.assertIn('sittella-lsp/perf-tests', app['features']['perf-tests'])
+        # The runtimes the binaries install: the list in `sittella_app::install_runtimes()`, which every
         # engine binary calls, and so does the full soak.
-        lib = (engine / 'crates/refact-app/src/lib.rs').read_text()
+        lib = (engine / 'crates/sittella-app/src/lib.rs').read_text()
         helper = re.search(r'\npub fn install_runtimes\(\) \{\n(.*?)\n\}\n', lib, re.S)
         self.assertIsNotNone(helper)
-        installs = re.findall(r'\b(refact_\w+)::install\(\);', helper.group(1))
-        self.assertIn('refact_buddy', installs)
-        # Review, apps and the scheduler (refact-features) install between the background-agent
+        installs = re.findall(r'\b(sittella_\w+)::install\(\);', helper.group(1))
+        self.assertIn('sittella_buddy', installs)
+        # Review, apps and the scheduler (sittella-features) install between the background-agent
         # runtime and Buddy, as every binary does.
-        self.assertIn('refact_features', installs)
-        self.assertLess(installs.index('refact_agents_rt'), installs.index('refact_features'))
-        self.assertLess(installs.index('refact_features'), installs.index('refact_buddy'))
+        self.assertIn('sittella_features', installs)
+        self.assertLess(installs.index('sittella_agents_rt'), installs.index('sittella_features'))
+        self.assertLess(installs.index('sittella_features'), installs.index('sittella_buddy'))
         # The deliberate negative fixtures keep explicit install lists: every runtime the binaries
         # install, so each refuses only for the one it leaves out (installed late, or never).
-        for fixture, left_out in (('tests/agents_runtime_required.rs', 'refact_agents_rt'),
-                                  ('tests/server_runtime_required.rs', 'refact_server'),
-                                  ('tests/features_not_installed.rs', 'refact_features')):
-            source = (engine / 'crates/refact-app' / fixture).read_text()
+        for fixture, left_out in (('tests/agents_runtime_required.rs', 'sittella_agents_rt'),
+                                  ('tests/server_runtime_required.rs', 'sittella_server'),
+                                  ('tests/features_not_installed.rs', 'sittella_features')):
+            source = (engine / 'crates/sittella-app' / fixture).read_text()
             self.assertNotIn('install_runtimes', source, fixture)
             for runtime in installs:
-                if runtime == left_out == 'refact_features':
+                if runtime == left_out == 'sittella_features':
                     self.assertNotIn(f'{runtime}::install();', source, fixture)
                 else:
                     self.assertIn(f'{runtime}::install();', source, f'{fixture}: {runtime}')
-        for source in ('src/main.rs', 'src/bin/refact.rs', 'src/bin/concurrent_chat_bench.rs', full_soak['path']):
-            self.assertIn('refact_app::install_runtimes();', (engine / 'crates/refact-app' / source).read_text(), source)
+        for source in ('src/main.rs', 'src/bin/sittella.rs', 'src/bin/concurrent_chat_bench.rs', full_soak['path']):
+            self.assertIn('sittella_app::install_runtimes();', (engine / 'crates/sittella-app' / source).read_text(), source)
         # Its Buddy-never-starts case runs in a process of its own (shutting the fixture down closes
         # the process-wide spawn admission), with every runtime the binary installs but Buddy.
         without_buddy = next(target for target in app['test'] if target['name'] == 'full_soak_without_buddy')
-        negative = (engine / 'crates/refact-app' / without_buddy['path']).read_text()
+        negative = (engine / 'crates/sittella-app' / without_buddy['path']).read_text()
         self.assertIn('\n#![cfg(feature = "perf-tests")]\n', negative)
         for runtime in installs:
-            if runtime == 'refact_buddy':
+            if runtime == 'sittella_buddy':
                 self.assertNotIn(f'{runtime}::install();', negative)
             else:
                 self.assertIn(f'{runtime}::install();', negative)
         self.assertNotIn('fn full_soak_fixture_fails_without_measuring',
                          (engine / 'src/chat/perf_harness.rs').read_text())
-        self.assertIn('cargo test -p refact-app --features perf-tests --test full_soak --test full_soak_without_buddy',
+        self.assertIn('cargo test -p sittella-app --features perf-tests --test full_soak --test full_soak_without_buddy',
                       (ci.ROOT / 'tools/dev/perf.sh').read_text())
 
     def test_tool_pool_fixture_runs_its_python_calls_with_every_runtime_the_binary_installs(self):
         import tomllib
-        engine = ci.ROOT / 'refact-agent/engine'
-        app = tomllib.loads((engine / 'crates/refact-app/Cargo.toml').read_text())
+        engine = ci.ROOT / 'sittella-agent/engine'
+        app = tomllib.loads((engine / 'crates/sittella-app/Cargo.toml').read_text())
         tool_pool = next(target for target in app['test'] if target['name'] == 'tool_pool')
         self.assertNotIn('required-features', tool_pool)
-        fixture = (engine / 'crates/refact-app' / tool_pool['path']).read_text()
+        fixture = (engine / 'crates/sittella-app' / tool_pool['path']).read_text()
         self.assertIn('\n#![cfg(feature = "perf-tests")]\n', fixture)
         # The perf lane's chat::perf_harness filter selects it.
         self.assertIn('mod chat {\n    mod perf_harness {', fixture)
         self.assertIn('fn tool_pool_fixture_compares_real_legacy_and_pooled_operations()', fixture)
-        # The runtimes the binaries install: the list in `refact_app::install_runtimes()`, which
+        # The runtimes the binaries install: the list in `sittella_app::install_runtimes()`, which
         # the fixture calls like every engine binary does.
-        lib = (engine / 'crates/refact-app/src/lib.rs').read_text()
+        lib = (engine / 'crates/sittella-app/src/lib.rs').read_text()
         helper = re.search(r'\npub fn install_runtimes\(\) \{\n(.*?)\n\}\n', lib, re.S)
         self.assertIsNotNone(helper)
-        self.assertIn('refact_python_tool', re.findall(r'\b(refact_\w+)::install\(\);', helper.group(1)))
-        self.assertIn('refact_app::install_runtimes();', fixture)
+        self.assertIn('sittella_python_tool', re.findall(r'\b(sittella_\w+)::install\(\);', helper.group(1)))
+        self.assertIn('sittella_app::install_runtimes();', fixture)
         # Core cannot install the Python tool runtime, so the fixture's test left core's harness.
         self.assertNotIn('fn tool_pool_fixture_compares_real_legacy_and_pooled_operations',
                          (engine / 'src/chat/perf_harness.rs').read_text())
         perf = (ci.ROOT / 'tools/dev/perf.sh').read_text()
-        self.assertRegex(perf, r'cargo test -p refact-app --features perf-tests( --test \w+)* --test tool_pool\b')
+        self.assertRegex(perf, r'cargo test -p sittella-app --features perf-tests( --test \w+)* --test tool_pool\b')
 
     def test_large_builds_fit_hosted_runner_concurrency_budget(self):
         import yaml
@@ -1714,7 +1714,7 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(roadmap['env']['CARGO_BUILD_JOBS'], '1')
         for workflow, job in [('agent_browser_e2e.yml', 'browser-e2e'), ('engine_perf.yml', 'engine-perf')]:
             self.assertEqual(jobs(workflow)[job]['env']['CARGO_BUILD_JOBS'], '2')
-        # refact-lsp's library-test harness alone nearly fills the 16 GB Linux runners, so every Linux
+        # sittella-lsp's library-test harness alone nearly fills the 16 GB Linux runners, so every Linux
         # engine test job adds the same swap before its first cargo command.
         for workflow, job, condition in [('agent_engine_check.yml', 'check', None),
                                          ('agent_engine_check.yml', 'platform-tests', "startsWith(matrix.os, 'ubuntu')"),
@@ -1734,7 +1734,7 @@ class InventoryTests(unittest.TestCase):
         cross = next(step for step in steps if step.get('name') == 'Build linux-like artifact')
         arm = next(step for step in steps if step.get('name') == 'Build native linux ARM artifact')
         self.assertEqual(windows['env']['CARGO_BUILD_JOBS'], '1')
-        # The refact-lsp ci-release compile alone needs more than the 16 GB Linux runners have, and
+        # The sittella-lsp ci-release compile alone needs more than the 16 GB Linux runners have, and
         # with two jobs its dependents compile beside its codegen: both Linux builds run one job on swap.
         self.assertEqual(cross['env']['CARGO_BUILD_JOBS'], '1')
         self.assertEqual(arm['env']['CARGO_BUILD_JOBS'], '1')
@@ -1758,7 +1758,7 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(compile_step['timeout-minutes'], 150)
         self.assertEqual(run_step['timeout-minutes'], 60)
         expected_env = {'RUST_MIN_STACK': '67108864',
-                        'REFACT_GUI_DIR': '${{ github.workspace }}\\refact-agent\\gui',
+                        'SITTELLA_GUI_DIR': '${{ github.workspace }}\\sittella-agent\\gui',
                         'CMAKE_POLICY_DEFAULT_CMP0091': 'NEW',
                         'CMAKE_MSVC_RUNTIME_LIBRARY': 'MultiThreaded'}
         for step in [compile_step, run_step]:
@@ -1766,9 +1766,9 @@ class InventoryTests(unittest.TestCase):
             self.assertEqual(step['shell'], 'bash')
             self.assertEqual(step['env'], expected_env)
             self.assertNotIn('continue-on-error', step)
-        prefix = 'export GITHUB_SHA="$REFACT_SOURCE_SHA"\n'
+        prefix = 'export GITHUB_SHA="$SITTELLA_SOURCE_SHA"\n'
         command = "cargo test --locked --workspace --profile ci-test --test '*' --target ${{ matrix.target }}"
-        # Two jobs: see the step's comment (codegen of the plain refact-lsp library in time).
+        # Two jobs: see the step's comment (codegen of the plain sittella-lsp library in time).
         self.assertEqual(compile_step['run'], prefix + command + ' --jobs 2 --no-run\n')
         self.assertEqual(run_step['run'], prefix + 'set -o pipefail\n' + command
                          + ' --no-fail-fast -- --nocapture --test-threads=1 2>&1 | tee test-output.txt\n'
@@ -1785,10 +1785,10 @@ class InventoryTests(unittest.TestCase):
     def test_windows_native_compilation_precedes_isolated_test_profiles(self):
         import yaml
         script = (ci.ROOT / 'tools/dev/browser_windows_roadmap_qualification.ps1').read_text()
-        packages = "'-p','refact-integrations-rt','-p','refact-tools',"
+        packages = "'-p','sittella-integrations-rt','-p','sittella-tools',"
         library = ("Run-Logged 'precompile-browser-lib-tests' 'cargo' @('test','--locked','--profile','ci-test',"
                    + packages + "'--lib','--no-run')")
-        engine = "Run-Logged 'precompile-engine' 'cargo' @('build','--locked','--profile','ci-test','--bin','refact-lsp')"
+        engine = "Run-Logged 'precompile-engine' 'cargo' @('build','--locked','--profile','ci-test','--bin','sittella-lsp')"
         isolation = "$env:HOME = Join-Path $owned 'home'"
         self.assertLess(script.index('$env:LIBCLANG_PATH ='), script.index(library))
         self.assertLess(script.index(library), script.index(engine))
@@ -1796,14 +1796,14 @@ class InventoryTests(unittest.TestCase):
         for name in ['windows-profiles', 'named-sessions', 'named-live-chrome', 'tool-chrome']:
             self.assertLess(script.index(isolation), script.index(f"Run-Logged '{name}'"))
         self.assertNotIn('--no-default-features', script)
-        crates = ci.ROOT / 'refact-agent/engine/crates'
+        crates = ci.ROOT / 'sittella-agent/engine/crates'
         for name, test_filter, source, marker in [
                 ('named-sessions', 'integrations::browser_runtime::named_sessions::tests',
-                 'refact-integrations-rt/src/integrations/named_sessions.rs', 'mod tests'),
+                 'sittella-integrations-rt/src/integrations/named_sessions.rs', 'mod tests'),
                 ('named-live-chrome', 'live_named_children_are_isolated_and_generation_fenced',
-                 'refact-integrations-rt/src/integrations/named_sessions.rs',
+                 'sittella-integrations-rt/src/integrations/named_sessions.rs',
                  'fn live_named_children_are_isolated_and_generation_fenced()'),
-                ('tool-chrome', 'tools::tool_chrome::tests', 'refact-tools/src/tools/tool_chrome.rs', 'mod tests')]:
+                ('tool-chrome', 'tools::tool_chrome::tests', 'sittella-tools/src/tools/tool_chrome.rs', 'mod tests')]:
             self.assertIn(f"Run-Logged '{name}' 'cargo' @('test','--locked','--profile','ci-test',{packages}"
                           f"'--lib','{test_filter}','--','--include-ignored','--nocapture','--test-threads=1') $true",
                           script)
@@ -1853,7 +1853,7 @@ class InventoryTests(unittest.TestCase):
         for arg in ['--headless', '--disable-gpu', '--log-level=2', '--remote-debugging-port=0']:
             self.assertIn(f"'{arg}'", body)
         self.assertIn("Run-Logged 'named-live-chrome' 'cargo' @('test','--locked','--profile','ci-test',"
-                      "'-p','refact-integrations-rt','-p','refact-tools','--lib',"
+                      "'-p','sittella-integrations-rt','-p','sittella-tools','--lib',"
                       "'live_named_children_are_isolated_and_generation_fenced','--','--include-ignored',"
                       "'--nocapture','--test-threads=1') $true", script)
         self.assertIn('no unknown process was killed', script)
@@ -1866,7 +1866,7 @@ class InventoryTests(unittest.TestCase):
                       'total_count = $profiles.Count', 'records = $records.ToArray()',
                       'omitted_count = [Math]::Max(0, $profiles.Count - $records.Count)',
                       "classification = 'fixture_or_other'", "$record.classification = 'engine'",
-                      "'home/.cache/refact/named_browser_profiles'", 'DirectorySeparatorChar',
+                      "'home/.cache/sittella/named_browser_profiles'", 'DirectorySeparatorChar',
                       '$record.inspection_error = "$_"; Fail', "'profile-leftovers.json'"]:
             self.assertIn(token, body)
         for forbidden in ['Get-Content', 'Remove-Item', '-Recurse', 'New-Item', 'Set-Acl']:

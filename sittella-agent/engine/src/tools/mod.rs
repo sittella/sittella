@@ -1,0 +1,72 @@
+//! The tool catalog and the builtin tools core owns. The other builtin tool implementations live
+//! in `sittella-tools` and, for the agent and task-board tools, `sittella-agents-rt`; they reach the
+//! catalog through `crate::wiring::tools`.
+
+#[cfg(test)]
+mod cancel_agent_discard_tests;
+#[cfg(test)]
+mod cancel_agent_stop_tests;
+pub(crate) mod command_checkout;
+pub mod native_enrichment;
+pub mod planner_delivery;
+pub mod scope_utils;
+pub mod shell_gate;
+pub mod shell_gate_llm;
+pub mod tools_description;
+pub mod tools_list;
+
+pub mod task_tool_helpers;
+pub mod tool_helpers;
+pub mod tool_name_alias;
+
+mod role_history;
+pub mod tool_activate_skill;
+pub mod tool_agent_approval;
+pub mod tool_agent_lifecycle;
+pub mod tool_agent_planner_qna;
+pub mod tool_cat;
+pub mod tool_chrome;
+#[cfg(test)]
+pub mod tool_cmdline;
+pub mod tool_codegraph;
+pub mod tool_config_subagent;
+pub mod tool_get_goal;
+pub mod tool_glob;
+pub mod tool_goal_pursuit_controls;
+pub mod tool_mcp_search;
+pub mod tool_mv;
+pub mod tool_pause;
+pub mod tool_process;
+pub mod tool_rm;
+pub mod tool_set_goal;
+pub mod tool_shell;
+pub(crate) use tool_shell::approval_request as shell_approval_request;
+pub(crate) use tool_process::approval_request as process_approval_request;
+pub(crate) use tool_shell::approval_request_without_cache as shell_approval_request_without_cache;
+pub(crate) use tool_process::approval_request_without_cache as process_approval_request_without_cache;
+#[cfg(test)]
+mod plan_history_archive_tests;
+pub(crate) mod tool_sleep;
+pub mod tool_tool_job;
+pub mod tool_update_goal;
+pub mod tool_validate_goal;
+pub mod tool_wait;
+pub mod tool_work_inspect;
+pub mod tool_work_overview;
+
+pub mod file_edit;
+#[cfg(any(test, feature = "test-support"))]
+pub mod settings_guard;
+pub mod tool_ask_questions;
+pub mod tool_mcp_call;
+pub mod tool_task_agent;
+pub mod tool_task_agent_finish;
+pub mod tool_task_check_agents;
+pub mod tool_task_documents;
+pub mod tool_task_memory;
+pub mod tool_task_spawn_agent;
+pub mod tool_worktree_create;
+pub mod tool_worktree_merge;
+pub mod worktree_landing;
+
+pub mod tool_python;

@@ -1,0 +1,193 @@
+.page {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  flex-direction: column;
+  gap: var(--st-space-5);
+}
+
+.pageHeader {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--st-space-3);
+}
+
+.pageHeader h2,
+.pageHeader p,
+.muted,
+.groupEmpty,
+.groupError {
+  margin: 0;
+}
+
+.pageHeader h2 {
+  font-size: var(--st-text-5);
+  font-weight: var(--st-weight-semibold);
+}
+
+.pageHeader p,
+.muted,
+.groupEmpty {
+  color: var(--st-color-muted);
+  font-size: var(--st-text-2);
+}
+
+.pageHeader p {
+  margin-top: var(--st-space-1);
+}
+
+.headerSide {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+.groupList {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--st-space-3);
+}
+
+.group {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--st-space-2);
+  padding: var(--st-space-3) var(--st-space-4);
+}
+
+.groupHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--st-space-3);
+}
+
+.groupToggle {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  gap: var(--st-space-2);
+  color: inherit;
+  cursor: pointer;
+}
+
+.groupTitle {
+  font-size: var(--st-text-3);
+  font-weight: var(--st-weight-semibold);
+}
+
+.groupBadges {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+.groupError {
+  color: var(--st-color-danger);
+  font-size: var(--st-text-2);
+}
+
+.jobList {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  list-style: none;
+}
+
+.jobList li + li {
+  border-top: var(--st-hairline) solid var(--st-border);
+}
+
+.jobRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--st-space-3);
+  padding: var(--st-space-3) var(--st-space-1);
+}
+
+.jobCopy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--st-space-1);
+}
+
+.jobHeadline {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+.jobHeadline strong {
+  font-size: var(--st-text-3);
+  font-weight: var(--st-weight-medium);
+}
+
+.jobSchedule {
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+}
+
+.jobBadges {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+.jobNextFire {
+  color: var(--st-color-muted);
+  font-size: var(--st-text-1);
+}
+
+.jobActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+.dialogBody {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--st-space-3);
+  margin-top: var(--st-space-3);
+}
+
+.wakeHint {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--st-space-2);
+}
+
+@media (max-width: 560px) {
+  .pageHeader,
+  .jobRow {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

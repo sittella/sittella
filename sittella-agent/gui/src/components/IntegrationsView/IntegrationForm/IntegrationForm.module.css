@@ -1,0 +1,209 @@
+.root {
+  width: 100%;
+  min-width: 0;
+  padding-bottom: var(--st-space-6);
+}
+
+.description {
+  margin: 0 0 var(--st-space-2);
+}
+
+.formSurface {
+  width: 100%;
+  min-width: 0;
+  padding: var(--st-space-4);
+}
+
+.formGrid {
+  display: grid;
+  min-width: 0;
+  gap: var(--st-space-3);
+}
+
+.button {
+  cursor: pointer;
+  padding-inline: var(--st-space-3);
+  transition:
+    background-color var(--st-dur-med) var(--st-ease-standard),
+    color var(--st-dur-med) var(--st-ease-standard),
+    opacity var(--st-dur-med) var(--st-ease-standard);
+}
+
+.disabledButton {
+  cursor: not-allowed;
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+.DockerIcon {
+  max-width: 40px;
+  object-fit: cover;
+}
+
+.advancedButton {
+  align-self: flex-start;
+  min-width: 0;
+  overflow: hidden;
+  text-decoration: underline;
+  text-wrap: nowrap;
+}
+
+.confirmationWrap {
+  display: flex;
+  min-width: 0;
+  gap: var(--st-space-4);
+}
+
+.actionBar {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.actionBar > * {
+  pointer-events: auto;
+}
+
+.stickyActionBar {
+  position: sticky;
+  right: var(--st-space-4);
+  bottom: var(--st-space-4);
+}
+
+.fixedActionBar {
+  position: fixed;
+  right: var(--st-space-5);
+  bottom: var(--st-space-4);
+  left: var(--st-space-3);
+  width: auto;
+  z-index: var(--st-z-fixed);
+}
+
+.applyButton {
+  min-width: 140px;
+}
+
+.divider {
+  width: 100%;
+  min-width: 0;
+  border-top: var(--st-hairline) solid var(--st-border);
+}
+
+.switchInline {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--st-space-3);
+  margin-bottom: var(--st-space-3);
+}
+
+.gridContainer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--st-space-3);
+}
+
+.availabilityRow {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--st-space-3);
+}
+
+.availabilityToggle {
+  min-width: 0;
+}
+
+.availabilityLabel {
+  cursor: pointer;
+}
+
+.smartlinks {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: var(--st-space-3);
+}
+
+.smartlinksRow {
+  min-width: 0;
+}
+
+.smartlinksActions {
+  min-width: 0;
+  flex: 1;
+}
+
+.smartlinksHeading {
+  margin: 0;
+  color: var(--st-color-fg);
+  font-size: var(--st-text-2);
+  font-weight: var(--st-weight-medium);
+  line-height: var(--st-line-2);
+}
+
+.errorSurface {
+  width: 100%;
+  min-width: 0;
+  padding: var(--st-space-4);
+}
+
+.errorActions {
+  min-width: 0;
+}
+
+.logs {
+  min-width: 0;
+}
+
+.logsTitle {
+  margin: 0;
+  color: var(--st-color-fg);
+  font-size: var(--st-text-3);
+  font-weight: var(--st-weight-semibold);
+  line-height: var(--st-line-3);
+}
+
+.logsScroll {
+  width: 100%;
+  min-width: 0;
+}
+
+.logsBox {
+  max-height: 250px;
+  min-width: 0;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .disabledButton {
+    backdrop-filter: none;
+  }
+}
+
+@media (max-width: 538px) {
+  .formSurface {
+    padding: var(--st-space-3);
+  }
+
+  .applyButton {
+    width: 50%;
+  }
+}
+
+@media (max-width: 368px) {
+  .switchInline {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--st-space-1);
+    margin-bottom: var(--st-space-3);
+  }
+}
+
+@media (max-width: 238px) {
+  .applyButton {
+    width: 100%;
+  }
+}

@@ -1,0 +1,28 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  min-width: 0;
+  border-top: var(--st-hairline) solid var(--st-border);
+}
+
+.item:first-child {
+  border-top: 0;
+}
+
+.talk.talk:hover:not(:disabled) {
+  border-color: var(--st-color-accent);
+  background: var(--st-color-accent-soft);
+}
+
+.talkError {
+  flex: 1 1 100%;
+  min-width: 0;
+  color: var(--st-color-danger);
+}

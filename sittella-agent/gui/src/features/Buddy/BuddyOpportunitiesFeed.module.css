@@ -1,0 +1,16 @@
+.list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item {
+  min-width: 0;
+}
+
+.item + .item {
+  border-top: var(--st-hairline) solid var(--st-border);
+}

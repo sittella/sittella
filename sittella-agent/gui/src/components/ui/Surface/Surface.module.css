@@ -1,0 +1,77 @@
+.surface {
+  min-width: 0;
+  color: var(--st-color-fg);
+  font-family: var(--st-font-ui);
+}
+
+.plain {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.surface1,
+.surface2,
+.surface3,
+.glass,
+.overlay,
+.selected {
+  border: var(--st-hairline) solid var(--st-border);
+}
+
+.surface1 {
+  background: var(--st-surface-1);
+}
+
+.surface2 {
+  background: var(--st-surface-2);
+}
+
+.surface3 {
+  border-color: var(--st-border-strong);
+  background: var(--st-surface-3);
+}
+
+.glass {
+  background: var(--st-surface-glass);
+  box-shadow: var(--st-elev-panel);
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+.overlay {
+  background: var(--st-surface-overlay);
+  box-shadow: var(--st-elev-overlay);
+  backdrop-filter: blur(var(--st-blur-overlay));
+}
+
+.selected {
+  border-color: var(--st-color-accent);
+  background: var(--st-color-accent-soft);
+}
+
+.radiusNone {
+  border-radius: 0;
+}
+
+.radiusChip {
+  border-radius: var(--st-radius-chip);
+}
+
+.radiusControl {
+  border-radius: var(--st-radius-ctl);
+}
+
+.radiusCard {
+  border-radius: var(--st-radius-card);
+}
+
+.radiusPill {
+  border-radius: var(--st-radius-pill);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .overlay {
+    backdrop-filter: none;
+  }
+}

@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an improvement or new capability for Refact
+description: Suggest an improvement or new capability for Sittella
 title: "[Feature]: "
 labels: ["type/feature", "needs-triage"]
 body:
@@ -9,7 +9,7 @@ body:
       label: Component
       description: Which part of the project does this request relate to?
       options:
-        - Engine (refact-lsp)
+        - Engine (sittella-lsp)
         - Chat GUI
         - VS Code extension
         - JetBrains plugin

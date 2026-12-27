@@ -1,0 +1,141 @@
+schema_version: 33
+id: learn
+title: Learn
+description: Understand code with clear explanations
+specific: false
+
+thread_defaults:
+  include_project_info: true
+  auto_approve_editing_tools: false
+  auto_approve_dangerous_commands: false
+
+ui:
+  order: 15
+  tags: [guided, educational]
+
+prompt: |
+  @sittella-workflow-prompt
+
+allow_integrations: false
+allow_mcp: true
+allow_subagents: true
+
+tools:
+  - python
+  - app
+  - app_build
+  - app_state
+  - app_binding
+  - app_layout
+  - app_view
+  - app_source
+  - app_event
+  - app_inspect
+  - app_screenshot
+  - set_trajectory_label
+  - list_threads
+  - read_thread
+  - add_reaction
+  - remove_reaction
+  - list_decisions
+  - read_decision
+  - propose_decision
+  - codegraph_overview
+  - code_health
+  - git_risk
+  - code_why
+  - code_duplication
+  - dead_code
+  - security_scan
+  - pr_blast
+  - code_map
+  - tree
+  - cat
+  - add_workspace_folder
+  - glob
+  - search_pattern
+  - search_symbol_definition
+  - activate_skill
+  - knowledge
+  - search_trajectories
+  - get_trajectory_context
+  - web
+  - web_search
+  - chrome
+  - ui_probe
+  - mark_elements
+  - contrast_audit
+  - image_region
+  - visual_diff
+  - shell
+  - process_start
+  - process_list
+  - process_read
+  - wait
+  - process_kill
+  - process_write_stdin
+  - schedule
+  - subagent
+  - agents_overview
+  - agent_message
+  - agent_mailbox
+  - agent_peer_grant
+  - agent_list
+  - agent_status
+  - agent_result
+  - agent_cancel
+  - ask_questions
+
+  - agent_lifecycle
+tool_confirm:
+  rules:
+    - match: "agent_lifecycle"
+      action: ask
+    - match: "codegraph_overview"
+      action: auto
+    - match: "code_health"
+      action: auto
+    - match: "git_risk"
+      action: auto
+    - match: "code_why"
+      action: auto
+    - match: "code_duplication"
+      action: auto
+    - match: "dead_code"
+      action: auto
+    - match: "security_scan"
+      action: auto
+    - match: "pr_blast"
+      action: auto
+    - match: "code_map"
+      action: auto
+    - match: "schedule"
+      action: ask
+    - match: "process_start"
+      action: ask
+    - match: "process_kill"
+      action: ask
+    - match: "subagent"
+      action: auto
+    - match: "agents_overview"
+      action: auto
+    - match: "agent_message"
+      action: auto
+    - match: "agent_peer_grant"
+      action: ask
+    - match: "list_threads"
+      action: auto
+    - match: "read_thread"
+      action: auto
+    - match: "add_reaction"
+      action: auto
+    - match: "remove_reaction"
+      action: auto
+    - match: "list_decisions"
+      action: auto
+    - match: "read_decision"
+      action: auto
+    - match: "propose_decision"
+      action: auto
+    - match: "*"
+      action: auto

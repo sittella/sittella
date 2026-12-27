@@ -4,8 +4,8 @@ profile-rustflags = true
 [build]
 jobs = 4
 
-[profile.dev.package.refact-lsp]
+[profile.dev.package.sittella-lsp]
 rustflags = ["-Zunstable-options", "--jobs-frontend=4"]
 
-[profile.ci-test.package.refact-lsp]
+[profile.ci-test.package.sittella-lsp]
 rustflags = []

@@ -1,0 +1,291 @@
+button.triggerActive {
+  color: var(--st-color-success);
+}
+
+.triggerInner,
+.badgeRow,
+.loadingRow,
+.inlineActions,
+.checkboxRow {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.fieldControl {
+  padding: 0 var(--st-space-2);
+}
+
+.resultLine {
+  padding: 0 var(--st-space-2);
+  overflow-wrap: anywhere;
+}
+
+.triggerInner {
+  gap: var(--st-space-1);
+}
+
+.triggerText,
+.path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.triggerText {
+  min-width: 4ch;
+}
+
+.labelText,
+.errorTitle {
+  font-family: var(--st-font-ui);
+  font-size: var(--st-text-2);
+  font-weight: var(--st-weight-semibold);
+  line-height: var(--st-line-2);
+}
+
+.branchIcon {
+  flex: 0 0 auto;
+}
+
+.diffStatsBadge,
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--st-space-1);
+}
+
+.diffStatsBadge {
+  margin-left: var(--st-space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.diffStatsAdd {
+  color: var(--st-color-success);
+}
+
+.diffStatsRemove {
+  color: var(--st-color-danger);
+}
+
+.modalFields,
+.field,
+.fieldLabelGroup,
+.fieldControl,
+.dialogOverlayText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.modalFields {
+  gap: var(--st-space-3);
+}
+
+.field,
+.dialogOverlayText {
+  gap: var(--st-space-1);
+}
+
+.helpText,
+.metaText,
+.emptyText,
+.warningText {
+  margin: 0;
+  font-family: var(--st-font-ui);
+  font-size: var(--st-text-1);
+  line-height: var(--st-line-1);
+}
+
+.helpText,
+.metaText,
+.emptyText {
+  color: var(--st-color-muted);
+}
+
+.fieldError {
+  margin: 0;
+}
+
+.formError {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--st-space-1);
+  margin: 0;
+  padding: 0 var(--st-space-2);
+  color: var(--st-color-danger);
+  font-family: var(--st-font-ui);
+  font-size: var(--st-text-1);
+  font-weight: var(--st-weight-semibold);
+  line-height: var(--st-line-1);
+}
+
+.formError svg {
+  width: var(--st-icon-sm);
+  height: var(--st-icon-sm);
+  flex: none;
+}
+
+.path {
+  max-width: min(300px, calc(100vw - 2 * var(--st-space-3)));
+  color: var(--st-color-muted);
+  font-family: var(--st-font-mono);
+  font-size: var(--st-text-1);
+}
+
+.dialogContentWrapper {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-direction: column;
+  gap: var(--st-space-3);
+}
+
+.field {
+  width: 100%;
+}
+
+.branchPicker {
+  position: relative;
+}
+
+.branchPicker,
+.branchPicker input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.branchOptions {
+  composes: scrollbarThin from "../../components/shared/scrollbar.module.css";
+  max-height: calc(var(--st-transcript-row-h) * 4);
+  margin-top: var(--st-space-1);
+  overflow-y: auto;
+  position: absolute;
+  z-index: var(--st-z-popover);
+  top: calc(100% + var(--st-space-1));
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--st-popup-inset);
+  border: var(--st-hairline) solid var(--st-border-strong);
+  border-radius: var(--st-radius-card);
+  background: var(--st-surface-overlay);
+  box-shadow: var(--st-elev-overlay);
+}
+
+.checkboxRow {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--st-space-2);
+  color: var(--st-color-fg);
+  font-family: var(--st-font-ui);
+  font-size: var(--st-text-2);
+  line-height: var(--st-line-2);
+}
+
+.checkboxRow input {
+  accent-color: var(--st-color-accent);
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--st-space-3);
+}
+
+.badgeRow,
+.inlineActions,
+.loadingRow {
+  gap: var(--st-space-2);
+  flex-wrap: wrap;
+}
+
+.inlineActions {
+  padding: var(--st-space-1) var(--st-space-2);
+}
+
+.warningBox,
+.errorBox {
+  border: var(--st-hairline) solid var(--st-border);
+  border-radius: var(--st-radius-card);
+  padding: var(--st-space-2);
+  background: transparent;
+}
+
+.errorBox {
+  color: var(--st-color-danger);
+}
+
+.warningBox,
+.warningText {
+  color: var(--st-color-warning);
+}
+
+.spinner {
+  width: var(--st-icon);
+  height: var(--st-icon);
+  border: var(--st-hairline) solid var(--st-border-strong);
+  border-top-color: var(--st-color-accent);
+  border-radius: var(--st-radius-pill);
+  animation: spin var(--st-dur-slow) linear infinite;
+}
+
+@media (width <= 680px) {
+  .modalActions,
+  .inlineActions {
+    justify-content: stretch;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.menuPanel {
+  max-height: min(520px, calc(100dvh - var(--st-space-6)));
+}
+
+.helpButton {
+  display: inline-grid;
+  width: var(--st-control-h-sm);
+  height: var(--st-control-h-sm);
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: var(--st-radius-ctl);
+  background: transparent;
+  color: var(--st-color-faint);
+  cursor: help;
+}
+
+.helpButton:hover,
+.helpButton:focus-visible {
+  background: var(--st-surface-2);
+  color: var(--st-color-fg);
+}
+
+.recordList {
+  composes: scrollbarThin from "../../components/shared/scrollbar.module.css";
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow-y: auto;
+  gap: var(--st-space-2);
+  padding: var(--st-space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    transition: none;
+    animation: none;
+  }
+}

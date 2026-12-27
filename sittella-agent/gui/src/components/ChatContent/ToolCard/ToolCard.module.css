@@ -1,0 +1,76 @@
+.card {
+  overflow: visible;
+}
+
+.titleRow {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: var(--st-space-2);
+}
+
+.iconWrapper {
+  display: flex;
+  flex: 0 0 auto;
+  width: var(--st-icon);
+  min-width: var(--st-icon);
+  align-items: center;
+  justify-content: center;
+  color: var(--st-color-muted);
+}
+
+.iconWrapper svg {
+  width: var(--st-icon-sm);
+  height: var(--st-icon-sm);
+}
+
+.summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  flex: 0 10 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--st-color-muted);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card[data-density="compact"] .meta {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.content {
+  --st-code-block-bg: transparent;
+  --st-code-block-border-width: 0;
+  --st-code-block-margin: 0;
+  --st-code-block-padding: 0;
+  --st-code-block-radius: 0;
+
+  display: grid;
+  gap: var(--st-space-2);
+  min-width: 0;
+  max-width: 100%;
+  line-height: var(--st-line);
+}
+
+.running .titleRow {
+  color: var(--st-color-muted);
+}
+
+.running .summary {
+  color: var(--st-color-muted);
+}
+
+.error .summary {
+  color: var(--st-color-danger);
+}

@@ -1,0 +1,94 @@
+.root {
+  width: 100%;
+  min-width: 0;
+  padding-bottom: var(--st-space-6);
+}
+
+.loadingSurface,
+.unavailableSurface {
+  width: 100%;
+  min-width: 0;
+  padding: var(--st-space-4);
+}
+
+.title {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--st-space-2);
+  margin: 0;
+  color: var(--st-color-fg);
+  font-size: var(--st-text-4);
+  font-weight: var(--st-weight-semibold);
+  line-height: var(--st-line-4);
+}
+
+.version {
+  flex-shrink: 0;
+}
+
+.divider {
+  width: 100%;
+  min-width: 0;
+  border-top: var(--st-hairline) solid var(--st-border);
+}
+
+.section {
+  width: 100%;
+  min-width: 0;
+  padding: var(--st-space-3);
+}
+
+.section + .section {
+  margin-top: var(--st-space-3);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--st-color-fg);
+  cursor: pointer;
+  gap: var(--st-space-3);
+  padding: 0;
+  text-align: left;
+}
+
+.sectionHeader:hover {
+  color: var(--st-color-accent);
+}
+
+.sectionContent {
+  min-width: 0;
+  padding-top: var(--st-space-3);
+}
+
+.connectionStatus {
+  width: 100%;
+  min-width: 0;
+}
+
+.statusError {
+  width: 100%;
+  margin: 0;
+}
+
+.list {
+  min-width: 0;
+}
+
+.listItem {
+  min-width: 0;
+  padding: var(--st-space-2) 0;
+}
+
+.resourceName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--st-font-mono);
+}

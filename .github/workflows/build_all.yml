@@ -117,7 +117,7 @@ jobs:
           python3 tools/dev/runtime_manifest.py build-inputs --root . --rust-toolchain "$TOOLCHAIN" \
             --node-version "$NODE_VERSION" --profile "$BUILD_PROFILE" > build-inputs.json
           if [[ "$CHANNEL" == stable ]]; then
-            cargo_version="$(sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' refact-agent/engine/Cargo.toml)"
+            cargo_version="$(sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' sittella-agent/engine/Cargo.toml)"
             [[ "$cargo_version" == "$VERSION" ]] || { echo "Cargo version $cargo_version != $VERSION" >&2; exit 1; }
             python3 -I trusted/tools/dev/runtime_manifest.py verify-qualification --root . --source-sha "$SOURCE_SHA" \
               --rust-toolchain "$TOOLCHAIN" --node-version "$NODE_VERSION" --profile "$BUILD_PROFILE" \
@@ -156,7 +156,7 @@ jobs:
     needs: [resolve, gui]
     runs-on: ubuntu-latest
     env:
-      REFACT_BUILD_VERSION: ${{ needs.resolve.outputs.version }}
+      SITTELLA_BUILD_VERSION: ${{ needs.resolve.outputs.version }}
     defaults:
       run:
         shell: bash
@@ -175,7 +175,7 @@ jobs:
           node-version: ${{ needs.resolve.outputs.node_version }}
       - uses: actions/download-artifact@v4
         with:
-          pattern: lts-refact-chat-js-*.tgz
+          pattern: lts-sittella-chat-js-*.tgz
           path: plugins/vscode/chat_package
           merge-multiple: true
       - name: Install locked dependencies and the built GUI package
@@ -186,11 +186,11 @@ jobs:
           [[ ${#packages[@]} -eq 1 ]] || { echo "expected exactly one GUI package" >&2; exit 1; }
           npm ci --ignore-scripts
           npm install "${packages[0]}" --no-save --ignore-scripts
-          REFACT_CHAT_JS_VERSION=$(node -p "require('./node_modules/refact-chat-js/package.json').version")
-          npm pkg set "dependencies.refact-chat-js=${REFACT_CHAT_JS_VERSION}"
-          npm pkg set "refactRuntimeVersion=${REFACT_BUILD_VERSION}"
+          SITTELLA_CHAT_JS_VERSION=$(node -p "require('./node_modules/sittella-chat-js/package.json').version")
+          npm pkg set "dependencies.sittella-chat-js=${SITTELLA_CHAT_JS_VERSION}"
+          npm pkg set "sittellaRuntimeVersion=${SITTELLA_BUILD_VERSION}"
           rm -rf ./chat_package
-          test "$(node -p "require('./package.json').version")" = "${REFACT_BUILD_VERSION%%-*}"
+          test "$(node -p "require('./package.json').version")" = "${SITTELLA_BUILD_VERSION%%-*}"
       - name: Package universal VSIX
         env:
           CHANNEL: ${{ needs.resolve.outputs.channel }}
@@ -198,11 +198,11 @@ jobs:
           set -euo pipefail
           flags=()
           [[ "$CHANNEL" == stable ]] || flags=(--pre-release)
-          npx --yes @vscode/vsce@3.9.2 package "${flags[@]}" --out "codify-${REFACT_BUILD_VERSION}.vsix"
+          npx --yes @vscode/vsce@3.9.2 package "${flags[@]}" --out "sittella-${SITTELLA_BUILD_VERSION}.vsix"
       - uses: actions/upload-artifact@v4
         with:
           name: vscode-plugin
-          path: plugins/vscode/codify-${{ needs.resolve.outputs.version }}.vsix
+          path: plugins/vscode/sittella-${{ needs.resolve.outputs.version }}.vsix
           if-no-files-found: error
           compression-level: 0
 
@@ -211,7 +211,7 @@ jobs:
     needs: [resolve, gui]
     runs-on: ubuntu-latest
     env:
-      REFACT_BUILD_VERSION: ${{ needs.resolve.outputs.version }}
+      SITTELLA_BUILD_VERSION: ${{ needs.resolve.outputs.version }}
     defaults:
       run:
         shell: bash
@@ -230,7 +230,7 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
       - uses: actions/download-artifact@v4
         with:
-          pattern: lts-refact-chat-js-*.tgz
+          pattern: lts-sittella-chat-js-*.tgz
           path: plugins/intellij/chat_package
           merge-multiple: true
       - name: Embed GUI webview bundle
@@ -255,7 +255,7 @@ jobs:
           shopt -s nullglob
           zips=(build/distributions/*.zip)
           [[ ${#zips[@]} -eq 1 ]] || { echo "expected exactly one plugin ZIP" >&2; exit 1; }
-          [[ "$(basename "${zips[0]}")" == *"-${REFACT_BUILD_VERSION}.zip" ]] || { echo "plugin ZIP version mismatch" >&2; exit 1; }
+          [[ "$(basename "${zips[0]}")" == *"-${SITTELLA_BUILD_VERSION}.zip" ]] || { echo "plugin ZIP version mismatch" >&2; exit 1; }
           ./gradlew printProductsReleases --console=plain
       - uses: actions/cache@v4
         with:
@@ -306,7 +306,7 @@ jobs:
           path: ${{ runner.temp }}/engine-dist
       - uses: actions/download-artifact@v4
         with:
-          pattern: lts-refact-chat-js-*.tgz
+          pattern: lts-sittella-chat-js-*.tgz
           path: ${{ runner.temp }}/plugins
           merge-multiple: true
       - uses: actions/download-artifact@v4
@@ -381,10 +381,11 @@ jobs:
             # produce strictly verified these exact bytes against the Tests digest and inventory.
             cp "$report" "$out/tests-qualification.json"
             verification_args=(--root "$GITHUB_WORKSPACE" --trusted-inventory "$GITHUB_WORKSPACE/trusted/tools/dev/ci_test_inventory.json"
-              --qualification-sha256 "$QUALIFICATION_SHA256" --qualification-artifact-id "$QUALIFICATION_ID" --repository-id "$REPOSITORY_ID")
+              --qualification-sha256 "$QUALIFICATION_SHA256" --qualification-artifact-id "$QUALIFICATION_ID")
           fi
           mv "$RUNNER_TEMP/runtime-manifest.json" "$out/runtime-manifest.json"
           python3 tools/dev/runtime_manifest.py verify-bundle --manifest "$out/runtime-manifest.json" --dir "$out" \
+            --repository "$REPOSITORY_FULL" --repository-id "$REPOSITORY_ID" \
             --source-sha "$SOURCE_SHA" --channel "$CHANNEL" --version "$VERSION" --workflow-path "$workflow_path" \
             --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --assets-out "$RUNNER_TEMP/assets.txt" "${verification_args[@]}"
           echo "release_artifact=release-bundle" >> "$GITHUB_OUTPUT"

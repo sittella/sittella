@@ -12,7 +12,7 @@ plugins {
 }
 
 group = providers.gradleProperty("pluginGroup").get()
-version = providers.environmentVariable("REFACT_BUILD_VERSION").orNull
+version = providers.environmentVariable("SITTELLA_BUILD_VERSION").orNull
     ?.takeIf { it.isNotBlank() }
     ?: getVersionString(providers.gradleProperty("pluginVersion").get())
 
@@ -146,16 +146,16 @@ tasks {
     }
 
     // Isolate tests from the developer's real daemon home so they never register
-    // /tmp/unitTest_* projects in ~/.cache/refact/daemon/projects.json.
+    // /tmp/unitTest_* projects in ~/.cache/sittella/daemon/projects.json.
     withType<Test> {
         val isolatedDaemonHome = layout.buildDirectory.dir("test-daemon-home").get().asFile
-        systemProperty("refact.daemon.dir", isolatedDaemonHome.absolutePath)
-        environment("REFACT_DAEMON_DIR", isolatedDaemonHome.absolutePath)
+        systemProperty("sittella.daemon.dir", isolatedDaemonHome.absolutePath)
+        environment("SITTELLA_DAEMON_DIR", isolatedDaemonHome.absolutePath)
         doFirst { isolatedDaemonHome.mkdirs() }
     }
 
-    // Bundled engine binaries must be loose files in the plugin directory (refact/bin/...),
-    // not resources inside the jar, so RefactBinaryResolver can execute them directly.
+    // Bundled engine binaries must be loose files in the plugin directory (sittella/bin/...),
+    // not resources inside the jar, so SittellaBinaryResolver can execute them directly.
     processResources {
         exclude("bin/**")
     }

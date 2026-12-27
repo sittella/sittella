@@ -1,0 +1,40 @@
+.graphContainer {
+  display: flex;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.graphCanvas {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+}
+
+.loadingState,
+.emptyState {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 320px;
+  place-items: center;
+  align-content: center;
+  gap: var(--st-space-3);
+  padding: var(--st-space-4);
+  color: var(--st-color-muted);
+  text-align: center;
+}
+
+.emptyStateText {
+  margin: 0;
+  color: var(--st-color-muted);
+  font: var(--st-weight-medium) var(--st-text-3) / var(--st-line)
+    var(--st-font-ui);
+}

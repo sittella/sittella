@@ -1,0 +1,71 @@
+.callout_text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: var(--st-text-2);
+  line-height: var(--st-line-2);
+}
+
+.callout_box {
+  visibility: hidden;
+  padding: var(--st-space-2) var(--st-space-3);
+  opacity: 0;
+  transform: translateY(calc(var(--st-space-4) * -1));
+  transition:
+    transform var(--st-dur-med) var(--st-ease-standard),
+    visibility var(--st-dur-med) var(--st-ease-standard),
+    opacity var(--st-dur-med) var(--st-ease-standard);
+  will-change: transform, opacity, visibility;
+}
+
+.callout_box_error {
+  border-color: var(--st-color-danger);
+}
+
+.callout_box_info {
+  border-color: var(--st-color-accent);
+}
+
+.callout_box_warning {
+  border-color: var(--st-color-warning);
+}
+
+.callout_box_opened {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.callout_from_top {
+  position: absolute;
+  z-index: var(--st-z-sticky);
+  overflow-wrap: anywhere;
+  padding: var(--st-space-2) var(--st-space-3);
+  animation: rollin_from_top var(--st-dur-fast) var(--st-ease-entrance);
+}
+
+.callout_box_inner {
+  left: 0;
+  width: calc(100% - (var(--st-space-2) * 2));
+}
+
+.retryText {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .callout_box,
+  .callout_from_top {
+    animation: none;
+    transition: none;
+  }
+}
+
+@keyframes rollin_from_top {
+  from {
+    transform: translateY(-100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
