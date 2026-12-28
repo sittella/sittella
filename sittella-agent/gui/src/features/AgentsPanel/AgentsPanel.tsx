@@ -52,9 +52,9 @@ import { formatCostUsd } from "./agentActivity";
 import { buildAgentCommunication } from "./agentCommunication";
 import { selectAgentDigestScope, useDigestCursor } from "./agentDigestCursor";
 import { buildAgentDigest, buildAgentTimeline } from "./agentTimeline";
-import { AgentCommunication } from "./AgentCommunication";
+import { AgentCommunication } from "./AgentCommunicationView";
 import { AgentDigest } from "./AgentDigest";
-import { AgentTimeline } from "./AgentTimeline";
+import { AgentTimeline } from "./AgentTimelineView";
 import { AgentTreeNode, type AgentReveal } from "./AgentTreeNode";
 import {
   useAgentChatNavigation,

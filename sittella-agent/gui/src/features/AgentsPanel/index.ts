@@ -5,7 +5,7 @@ export {
   type AgentTreeNodeProps,
 } from "./AgentTreeNode";
 export { AgentDigest, type AgentDigestProps } from "./AgentDigest";
-export { AgentTimeline, type AgentTimelineProps } from "./AgentTimeline";
+export { AgentTimeline, type AgentTimelineProps } from "./AgentTimelineView";
 export * from "./agentsPanelSlice";
 export * from "./agentActivity";
 export * from "./agentTimeline";

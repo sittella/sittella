@@ -45,7 +45,7 @@ import {
 } from "../Workspace/workspaceSlice";
 import { WORKSPACE_NARROW_QUERY } from "../Workspace/workspaceBreakpoints";
 import { AppStudio, AppStudioCreate } from "./AppStudio";
-import { AppMarketplace } from "./AppMarketplace";
+import { AppMarketplace } from "./AppMarketplaceView";
 import { catalogAppFromRecord } from "./appStudioCommands";
 
 type Props = {
